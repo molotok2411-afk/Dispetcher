@@ -241,11 +241,14 @@
       return "";
     }
 
-    function renderDriverList() {
+        function renderDriverList() {
       let driversSet = new Set();
       let unassignedList = [];
 
       for (let i = 1; i < tableData.length; i++) {
+        // Пропускаем пустые строки без даты и адреса
+        if (!isFilled(tableData[i][0]) && !isFilled(tableData[i][6])) continue;
+
         let driverName = tableData[i][13];
         if (driverName && String(driverName).trim() !== "") {
           driversSet.add(String(driverName).trim());
@@ -257,10 +260,8 @@
 
       let sortedDrivers = Array.from(driversSet).sort();
       const container = document.getElementById("driver-list-container");
-
       let html = "";
 
-      // Вывод нераспределенных заявок
       unassignedList.forEach(item => {
         html += `
           <button class="driver-btn" style="border-left-color: #ef4444;" onclick="openUnassignedPage(${item.rowIndex})">
@@ -269,59 +270,44 @@
         `;
       });
 
-      // Вывод распределенных водителей
       html += sortedDrivers.map(driver => `
         <button class="driver-btn" onclick="openDriverPage('${driver.replace(/'/g, "\\'")}')">
           <span>👤 ${driver}</span>
         </button>
       `).join('');
 
-      container.innerHTML = html;
+      container.innerHTML = html || '<div class="status-msg">📋 Активных заявок пока нет</div>';
     }
 
     function renderRecordCard(i, isUnassigned = false) {
       let cardBorderStyle = isUnassigned ? 'border-left: 8px solid #ef4444;' : '';
       let html = '<div class="info-card" style="' + cardBorderStyle + '">';
-      
-      let firstCellContent = getCellText(i);
-      if (firstCellContent) {
-        html += '<p><strong>📌 Дата:</strong> ' + firstCellContent + '</p>';
+
+      let dateStr = getCellText(i);
+      let timeStr = isFilled(tableData[i][1]) ? String(tableData[i][1]).trim() : "";
+      if (dateStr || timeStr) {
+        html += '<p><strong>📌 Дата и время:</strong> ' + (dateStr + ' ' + timeStr).trim() + '</p>';
       }
 
       let dep = isFilled(tableData[i][3]) ? String(tableData[i][3]).trim() : "";
       let fio = isFilled(tableData[i][4]) ? String(tableData[i][4]).trim() : "";
-      let depFio = "";
-      if (dep && fio) { depFio = dep + " / " + fio; }
-      else if (dep) { depFio = dep; }
-      else if (fio) { depFio = fio; }
-      
+      let tel = isFilled(tableData[i][5]) ? String(tableData[i][5]).trim() : "";
+      let depFio = [dep, fio, tel ? '(' + tel + ')' : ''].filter(Boolean).join(' ');
       if (depFio) {
         html += '<p><strong>🏢 Заказчик:</strong> ' + depFio + '</p>';
       }
 
       if (isFilled(tableData[i][6])) {
-        html += '<p><strong>📍 Пункт назначения:</strong> ' + tableData[i][6] + '</p>';
+        let addr = String(tableData[i][6]).trim();
+        let mapUrl = 'https://yandex.ru' + encodeURIComponent(addr);
+        html += '<p><strong>📍 Пункт назначения:</strong> <a href="' + mapUrl + '" target="_blank" style="color:#2563eb; text-decoration:underline;">' + addr + ' 🗺</a></p>';
       }
-      
-      if (isFilled(tableData[i][7])) {
-        html += '<p><strong>📝 Примечания:</strong> ' + tableData[i][7] + '</p>';
-      }
-      
-      if (isFilled(tableData[i][8])) {
-        html += '<p><strong>📦 Габариты:</strong> ' + tableData[i][8] + '</p>';
-      }
-      
-      if (isFilled(tableData[i][9])) {
-        html += '<p><strong>⚖️ Вес:</strong> ' + tableData[i][9] + ' кг</p>';
-      }
-      
-      if (isFilled(tableData[i][10])) {
-        html += '<p><strong>👥 Пассажиры:</strong> ' + tableData[i][10] + ' чел.</p>';
-      }
-      
-      if (isFilled(tableData[i][12])) {
-        html += '<p><strong>🚗 Гос. номер:</strong> ' + tableData[i][12] + '</p>';
-      }
+
+      if (isFilled(tableData[i][7])) html += '<p><strong>📝 Примечания:</strong> ' + tableData[i][7] + '</p>';
+      if (isFilled(tableData[i][8])) html += '<p><strong>📦 Габариты:</strong> ' + tableData[i][8] + '</p>';
+      if (isFilled(tableData[i][9])) html += '<p><strong>⚖️ Вес:</strong> ' + tableData[i][9] + ' кг</p>';
+      if (isFilled(tableData[i][10])) html += '<p><strong>👥 Пассажиры:</strong> ' + tableData[i][10] + ' чел.</p>';
+      if (isFilled(tableData[i][12])) html += '<p><strong>🚗 Гос. номер:</strong> ' + tableData[i][12] + '</p>';
 
       html += '</div>';
       return html;
