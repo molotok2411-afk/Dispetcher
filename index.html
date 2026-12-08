@@ -362,8 +362,8 @@
       const baseNum = match.slice(1, 2).pop();
       const regNum = match.slice(2, 3).pop();
       const regStyle = "border-left:1.5px solid #1e293b;padding:2px 5px;font-size:10px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;background:#f8fafc;line-height:1;";
-      const flagStyle = "display:block;width:12px;height:3px;margin-top:2px;background:linear-gradient(to bottom,#fff 33%,#0039a6 33%,#0039a6 66%,#d52b1e 66%);border:0.5px solid #cbd5e1;";
-      return `<span style="${wrapStyle}"><span style="display:inline-flex;align-items:center;padding:3px 6px;letter-spacing:0.5px;">${baseNum}</span><span style="${regStyle}"><span>${regNum}</span><span style="${flagStyle}"></span></span></span>`;
+      const flagHtml = `<span style="display:flex;flex-direction:column;width:13px;height:6px;margin-top:2px;border:0.5px solid #cbd5e1;overflow:hidden;"><span style="height:2px;background:#ffffff;display:block;"></span><span style="height:2px;background:#0039a6;display:block;"></span><span style="height:2px;background:#d52b1e;display:block;"></span></span>`;
+      return `<span style="${wrapStyle}"><span style="display:inline-flex;align-items:center;padding:3px 6px;letter-spacing:0.5px;">${baseNum}</span><span style="${regStyle}"><span>${regNum}</span>${flagHtml}</span></span>`;
     }
 
     function getAvatarProps(name) {
