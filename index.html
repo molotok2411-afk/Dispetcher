@@ -301,7 +301,7 @@
       const initials = ((parts[0] ? parts[0][0] : "") + (parts[1] ? parts[1][0] : "")).toUpperCase() || "В";
       return { bg: bg, initials: initials };
     }
-    function splitSmartAddresses(rawAddr) {
+     function splitSmartAddresses(rawAddr) {
       if (!rawAddr) return [];
       let cleaned = String(rawAddr).replace(/^\d+\s*!+\s*/, "").trim();
       if (!cleaned) return [];
