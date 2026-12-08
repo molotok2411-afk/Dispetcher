@@ -5,386 +5,234 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0f172a">
-  <title>Диспетчерская — ТРАНСМАШ</title>
+  <meta name="theme-color" content="#090d16">
+  <title>ТРАНСМАШ — Логистика и Диспетчерская</title>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(circle at top right, #1e293b, #0f172a 70%);
+      background: #090d16;
+      background-image: radial-gradient(circle at 85% 0%, rgba(37, 99, 235, 0.22) 0%, transparent 45%),
+                        radial-gradient(circle at 10% 30%, rgba(16, 185, 129, 0.08) 0%, transparent 40%);
       background-attachment: fixed;
-      margin: 0;
-      padding: 0;
-      color: #0f172a;
-      min-height: 100vh;
+      margin: 0; padding: 0; color: #0f172a; min-height: 100vh;
     }
-
-    .app-screen {
-      width: 100%;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
+    .app-screen { width: 100%; min-height: 100vh; display: flex; flex-direction: column; }
     .app-header {
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: #ffffff;
-      padding: 16px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      background: rgba(9, 13, 22, 0.85);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      color: #ffffff; padding: 14px 20px; position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
     }
-
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
+    .header-left { display: flex; align-items: center; gap: 12px; }
     .logo-badge {
-      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      width: 40px; height: 40px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
     }
-
-    .app-header h1 {
-      margin: 0;
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-      color: #f8fafc;
-    }
-
-    .header-sub {
-      font-size: 12px;
-      color: #94a3b8;
-      font-weight: 600;
-    }
-
+    .app-header h1 { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -0.4px; color: #f8fafc; }
+    .header-sub { font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
     .refresh-btn {
-      background: rgba(255, 255, 255, 0.1);
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      background: rgba(255, 255, 255, 0.08); color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14); padding: 9px 14px;
+      border-radius: 11px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
+    .refresh-btn:active { background: rgba(255, 255, 255, 0.2); transform: scale(0.95); }
+    .content-padding { padding: 16px; flex: 1; max-width: 780px; width: 100%; margin: 0 auto; }
+    .screen-page { display: none; animation: fadeIn 0.22s ease; }
+    .screen-page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    .refresh-btn:active {
-      background: rgba(255, 255, 255, 0.25);
-      transform: scale(0.95);
+    /* KPI Сводка */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .kpi-card {
+      background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px; padding: 12px 14px; cursor: pointer; transition: all 0.15s ease;
     }
+    .kpi-card:active { transform: scale(0.97); }
+    .kpi-card.active-kpi { border-color: #3b82f6; background: rgba(37, 99, 235, 0.2); }
+    .kpi-val { font-size: 22px; font-weight: 900; color: #ffffff; line-height: 1.1; }
+    .kpi-lbl { font-size: 11px; font-weight: 700; color: #94a3b8; margin-top: 4px; text-transform: uppercase; }
 
-    .content-padding {
-      padding: 16px;
-      flex: 1;
-      max-width: 760px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .screen-page {
-      display: none;
-      animation: fadeIn 0.2s ease;
-    }
-
-    .screen-page.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .search-wrap {
-      position: relative;
-      margin-bottom: 18px;
-    }
-
+    /* Поиск и Фильтры-чипсы */
     .search-box {
-      width: 100%;
-      padding: 15px 18px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 16px;
-      font-weight: 600;
-      background: rgba(30, 41, 59, 0.9);
-      color: #ffffff;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-      outline: none;
+      width: 100%; padding: 14px 16px; border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12); font-size: 15px; font-weight: 600;
+      background: rgba(15, 23, 42, 0.9); color: #ffffff; margin-bottom: 12px; outline: none;
     }
-
-    .search-box::placeholder {
-      color: #94a3b8;
+    .search-box::placeholder { color: #64748b; }
+    .search-box:focus { border-color: #3b82f6; }
+    .filter-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
+    .filter-tabs::-webkit-scrollbar { display: none; }
+    .tab-chip {
+      background: rgba(30, 41, 59, 0.7); color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.1); padding: 8px 14px;
+      border-radius: 20px; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer;
     }
-
-    .search-box:focus {
-      border-color: #3b82f6;
-      background: #1e293b;
-    }
-
-    .section-title {
-      color: #94a3b8;
-      font-size: 13px;
-      font-weight: 800;
-      margin: 4px 0 12px 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-    }
-
-    .driver-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      width: 100%;
-    }
-
+    .tab-chip.active { background: #3b82f6; color: #ffffff; border-color: #3b82f6; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35); }
+/* Карточки водителей в списке */
+    .driver-list { display: flex; flex-direction: column; gap: 10px; width: 100%; }
     .driver-btn {
-      background: #ffffff;
-      color: #0f172a;
-      padding: 16px 18px;
-      border-radius: 16px;
-      font-size: 17px;
-      font-weight: 700;
-      cursor: pointer;
-      border: none;
-      border-left: 6px solid #3b82f6;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-      text-align: left;
+      background: #ffffff; color: #0f172a; padding: 14px 16px; border-radius: 16px;
+      cursor: pointer; border: none; display: flex; align-items: center;
+      justify-content: space-between; width: 100%; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      transition: transform 0.12s ease; text-align: left;
     }
-
-    .driver-btn:active {
-      transform: scale(0.98);
-      background: #f1f5f9;
+    .driver-btn:active { transform: scale(0.98); background: #f8fafc; }
+    .driver-left-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .avatar-circle {
+      width: 44px; height: 44px; border-radius: 13px; color: #ffffff;
+      font-weight: 800; font-size: 15px; display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0;
     }
-
-    .driver-info-left {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .driver-car-sub {
-      font-size: 13px;
-      color: #64748b;
-      font-weight: 600;
-    }
-
+    .driver-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .driver-name-txt { font-size: 16px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .badge-count {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #bfdbfe;
-      padding: 5px 11px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 800;
-      margin-left: 10px;
-      white-space: nowrap;
+      background: #f1f5f9; color: #334155; padding: 6px 11px; border-radius: 10px;
+      font-size: 12px; font-weight: 800; margin-left: 8px; white-space: nowrap;
     }
 
+    /* Мини-госномер РФ */
+    .ru-plate {
+      display: inline-flex; align-items: center; background: #ffffff;
+      border: 1.5px solid #1e293b; border-radius: 5px; font-family: monospace;
+      font-weight: 900; font-size: 12px; color: #0f172a; overflow: hidden; width: fit-content;
+    }
+    .ru-plate-num { padding: 1px 5px; letter-spacing: 0.5px; text-transform: lowercase; }
+    .ru-plate-reg {
+      border-left: 1.5px solid #1e293b; padding: 1px 4px; font-size: 10px;
+      display: flex; flex-direction: column; align-items: center; line-height: 1; background: #f8fafc;
+    }
+    .ru-flag { width: 10px; height: 3px; background: linear-gradient(to bottom, #fff 33%, #0039a6 33%, #0039a6 66%, #d52b1e 66%); margin-top: 1px; }
+
+    /* Детальная страница и Timeline маршрута */
     .action-btn {
-      border: none;
-      padding: 15px 20px;
-      border-radius: 14px;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 14px;
-      width: 100%;
-      text-decoration: none;
-      color: #ffffff;
-      transition: transform 0.12s ease;
+      border: none; padding: 14px 18px; border-radius: 14px; font-size: 15px; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-bottom: 12px; width: 100%; text-decoration: none; color: #ffffff;
     }
-
-    .action-btn:active {
-      transform: scale(0.98);
-    }
-
-    .back-btn {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #f8fafc;
-    }
-
-    .route-all-btn {
-      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
-    }
-
-    .driver-hero {
-      color: #ffffff;
-      font-size: 22px;
-      font-weight: 900;
-      margin: 4px 0 16px 0;
-    }
-
+    .back-btn { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.15); color: #f8fafc; }
+    .route-all-btn { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45); }
+    .driver-hero { color: #ffffff; font-size: 21px; font-weight: 900; margin: 4px 0 14px 0; }
     .info-card {
-      background: #ffffff;
-      border-radius: 18px;
-      padding: 18px 20px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-      border-left: 6px solid #3b82f6;
+      background: #ffffff; border-radius: 18px; padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); border-top: 4px solid #3b82f6;
     }
+    .card-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .date-pill { background: #f1f5f9; color: #1e293b; padding: 5px 10px; border-radius: 8px; font-size: 13px; font-weight: 800; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tag-urgent { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 900; }
+    .tag-multi { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; }
 
-    .card-top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding-bottom: 12px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid #f1f5f9;
+    /* Вертикальная линия точек маршрута */
+    .timeline { position: relative; padding-left: 22px; margin: 12px 0; }
+    .timeline::before { content: ''; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; background: #cbd5e1; }
+    .tl-item { position: relative; margin-bottom: 10px; }
+    .tl-item:last-child { margin-bottom: 0; }
+    .tl-dot {
+      position: absolute; left: -20px; top: 10px; width: 10px; height: 10px;
+      border-radius: 50%; background: #3b82f6; border: 2px solid #ffffff; box-shadow: 0 0 0 2px #3b82f6;
     }
-
-    .date-pill {
-      background: #f1f5f9;
-      color: #334155;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .car-pill {
-      background: #eff6ff;
-      color: #1e40af;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .info-card p {
-      margin: 10px 0;
-      line-height: 1.45;
-      font-size: 16px;
-      color: #1e293b;
-    }
-
-    .info-card strong {
-      color: #475569;
-      font-weight: 700;
-      font-size: 14px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
-    .addr-block {
-      font-size: 18px;
-      font-weight: 800;
-      color: #0f172a;
-      margin: 8px 0 14px 0;
-    }
-
-    .urgent-tag {
-      display: inline-block;
-      background: #fef2f2;
-      color: #dc2626;
-      border: 1px solid #fecaca;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 900;
-      margin-bottom: 10px;
-    }
-
+    .tl-item:first-child .tl-dot { background: #10b981; box-shadow: 0 0 0 2px #10b981; }
     .map-link {
-      color: #2563eb;
-      text-decoration: none;
-      background: #eff6ff;
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: 700;
-      display: block;
-      margin-top: 6px;
-      border: 1px solid #dbeafe;
+      color: #0f172a; text-decoration: none; background: #f8fafc; padding: 9px 12px;
+      border-radius: 10px; font-size: 15px; font-weight: 700; display: flex;
+      justify-content: space-between; align-items: center; border: 1px solid #e2e8f0;
     }
+    .map-link:active { background: #eff6ff; border-color: #93c5fd; }
 
-    .map-link:active {
-      background: #dbeafe;
+    /* Бейджи характеристик и кнопка копирования */
+    .specs-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    .spec-pill { background: #f1f5f9; color: #334155; padding: 5px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+    .detail-row { font-size: 14px; color: #334155; margin: 8px 0; line-height: 1.4; }
+    .detail-lbl { font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; }
+    .copy-btn {
+      width: 100%; margin-top: 12px; padding: 11px; border-radius: 10px;
+      border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b;
+      font-size: 14px; font-weight: 700; cursor: pointer;
     }
+    .copy-btn:active { background: #f1f5f9; }
 
-    .status-msg {
-      text-align: center;
-      color: #cbd5e1;
-      padding: 40px 20px;
-      font-size: 17px;
-      font-weight: 600;
-      background: rgba(30, 41, 59, 0.6);
-      border-radius: 18px;
-      border: 1px dashed rgba(255, 255, 255, 0.2);
+    /* Скелетоны загрузки и Toast */
+    .skeleton {
+      height: 72px; border-radius: 16px; margin-bottom: 10px;
+      background: linear-gradient(90deg, rgba(30,41,59,0.6) 25%, rgba(51,65,85,0.8) 50%, rgba(30,41,59,0.6) 75%);
+      background-size: 200% 100%; animation: shimmer 1.4s infinite;
     }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #ffffff; padding: 12px 20px; border-radius: 12px;
+      font-size: 14px; font-weight: 800; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      z-index: 999; display: none;
+    }
+    .status-msg { text-align: center; color: #94a3b8; padding: 36px 20px; font-size: 15px; font-weight: 600; background: rgba(30, 41, 59, 0.5); border-radius: 16px; }
   </style>
 </head>
 <body>
-
   <div class="app-screen">
     <div class="app-header">
       <div class="header-left">
         <div class="logo-badge">🚛</div>
         <div>
           <h1>ТРАНСМАШ</h1>
-          <div class="header-sub">Диспетчерская панель</div>
+          <div class="header-sub">Диспетчерская</div>
         </div>
       </div>
       <button class="refresh-btn" onclick="loadData(true)" id="refreshBtn">🔄 Обновить</button>
     </div>
 
     <div class="content-padding">
-      <div id="loader" class="status-msg">⏳ Загрузка актуальных рейсов...</div>
+      <div id="loader">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+      </div>
 
       <div id="page-list" class="screen-page">
-        <div class="search-wrap">
-          <input type="text" id="searchInput" class="search-box" placeholder="🔍 Поиск по водителю, авто, адресу..." oninput="renderDriverList()">
+        <div class="kpi-grid">
+          <div class="kpi-card active-kpi" id="kpi-all" onclick="setFilter('all')">
+            <div class="kpi-val" id="stat-total">0</div>
+            <div class="kpi-lbl">Всего рейсов</div>
+          </div>
+          <div class="kpi-card" id="kpi-assigned" onclick="setFilter('assigned')">
+            <div class="kpi-val" style="color:#34d399;" id="stat-assigned">0</div>
+            <div class="kpi-lbl">В работе</div>
+          </div>
+          <div class="kpi-card" id="kpi-unassigned" onclick="setFilter('unassigned')">
+            <div class="kpi-val" style="color:#f87171;" id="stat-unassigned">0</div>
+            <div class="kpi-lbl">Без авто</div>
+          </div>
         </div>
-        <div class="section-title">Водители и активные заявки</div>
+
+        <input type="text" id="searchInput" class="search-box" placeholder="🔍 Поиск: водитель, госномер, адрес, цех..." oninput="renderDriverList()">
+
+        <div class="filter-tabs">
+          <div class="tab-chip active" id="tab-all" onclick="setFilter('all')">Все заявки</div>
+          <div class="tab-chip" id="tab-unassigned" onclick="setFilter('unassigned')">⚠️ Без водителя</div>
+          <div class="tab-chip" id="tab-cargo" onclick="setFilter('cargo')">📦 С грузом</div>
+          <div class="tab-chip" id="tab-pass" onclick="setFilter('pass')">👥 Пассажирские</div>
+        </div>
+
         <div id="driver-list-container" class="driver-list"></div>
       </div>
 
       <div id="page-details" class="screen-page">
-        <button class="action-btn back-btn" onclick="openListPage()">⬅️ Назад к списку</button>
+        <button class="action-btn back-btn" onclick="openListPage()">⬅️ Вернуться к списку</button>
         <div id="driver-details-content"></div>
       </div>
     </div>
   </div>
 
+  <div class="toast" id="toastMsg">✅ Скопировано в буфер обмена</div>
+
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxlSHdkO8OWYtCwpdkIrwtrwzj17j_AI_svixpz-7i9TsvHuid18TRjamjIz3OVN8d75g/exec";
+    const API_URL = "https://google.com";
     let tableData = [];
+    let currentFilter = "all";
 
     function getCell(arr, idx) {
       if (!arr || arr[idx] === undefined || arr[idx] === null) return "";
@@ -399,7 +247,7 @@
         tableData = await response.json();
 
         if (tableData && tableData.error) {
-          document.getElementById("loader").innerHTML = "❌ " + tableData.error;
+          document.getElementById("loader").innerHTML = '<div class="status-msg">❌ ' + tableData.error + '</div>';
           return;
         }
 
@@ -409,10 +257,23 @@
           document.getElementById("page-list").classList.add("active");
         }
       } catch (err) {
-        document.getElementById("loader").innerHTML = "❌ Ошибка загрузки данных. Проверьте ссылку API.";
+        document.getElementById("loader").innerHTML = '<div class="status-msg">❌ Ошибка загрузки данных. Проверьте ссылку API.</div>';
       } finally {
         btn.innerText = "🔄 Обновить";
       }
+    }
+
+    function setFilter(mode) {
+      currentFilter = mode;
+      document.querySelectorAll(".tab-chip").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".kpi-card").forEach(el => el.classList.remove("active-kpi"));
+
+      const tabEl = document.getElementById("tab-" + mode);
+      if (tabEl) tabEl.classList.add("active");
+      const kpiEl = document.getElementById("kpi-" + mode);
+      if (kpiEl) kpiEl.classList.add("active-kpi");
+
+      renderDriverList();
     }
 
     function isFilled(val) {
@@ -421,12 +282,31 @@
       return str !== "" && str !== "0" && str !== "0.0";
     }
 
+    function formatRuPlate(rawCar) {
+      if (!rawCar) return "";
+      const clean = String(rawCar).replace(/\s+/g, "").toLowerCase();
+      const match = clean.match(/^([а-яa-z]\d{3}[а-яa-z]{2})(\d{2,3})$/i);
+      if (!match) {
+        return `<span class="ru-plate"><span class="ru-plate-num">${clean}</span></span>`;
+      }
+      return `<span class="ru-plate"><span class="ru-plate-num">${match[1]}</span><span class="ru-plate-reg"><span>${match[2]}</span><span class="ru-flag"></span></span></span>`;
+    }
+
+    function getAvatarProps(name) {
+      const colors = ["#2563eb", "#059669", "#d97706", "#7c3aed", "#db2777", "#0891b2", "#4f46e5"];
+      let hash = 0;
+      for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+      const bg = colors[Math.abs(hash) % colors.length];
+      const parts = name.trim().split(/\s+/);
+      const initials = ((parts[0] ? parts[0][0] : "") + (parts[1] ? parts[1][0] : "")).toUpperCase() || "В";
+      return { bg: bg, initials: initials };
+    }
     function splitSmartAddresses(rawAddr) {
       if (!rawAddr) return [];
       let cleaned = String(rawAddr).replace(/^\d+\s*!+\s*/, "").trim();
       if (!cleaned) return [];
 
-      let roughParts = cleaned.split("+").join("|||").split(";").join("|||").split("\n").join("|||").split("|||");
+      let roughParts = cleaned.split("+").join("|||").split(";").join("|||").split("|||");
       let result = [];
 
       for (let i = 0; i < roughParts.length; i++) {
@@ -464,7 +344,6 @@
           result.push(currentAddr.join(" ").replace(/(,|\.|;)+$/, "").trim());
         }
       }
-
       return result.filter(Boolean);
     }
 
@@ -472,23 +351,32 @@
       const query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
       let driverInfo = {};
       let unassignedList = [];
+      let totalCnt = 0, assignedCnt = 0, unassignedCnt = 0;
 
       for (let i = 1; i < tableData.length; i++) {
         const row = getCell(tableData, i);
         if (!row || (!isFilled(getCell(row, 0)) && !isFilled(getCell(row, 6)))) continue;
+
+        let driverName = isFilled(getCell(row, 13)) ? String(getCell(row, 13)).trim() : "";
+        let carNum = isFilled(getCell(row, 12)) ? String(getCell(row, 12)).trim() : "";
+        let hasCargo = isFilled(getCell(row, 9));
+        let hasPass = isFilled(getCell(row, 10));
+
+        totalCnt++;
+        if (driverName) assignedCnt++; else unassignedCnt++;
+
+        if (currentFilter === "assigned" && !driverName) continue;
+        if (currentFilter === "unassigned" && driverName) continue;
+        if (currentFilter === "cargo" && !hasCargo) continue;
+        if (currentFilter === "pass" && !hasPass) continue;
 
         if (query) {
           const rowText = row.slice(0, 14).join(" ").toLowerCase();
           if (!rowText.includes(query)) continue;
         }
 
-        let driverName = isFilled(getCell(row, 13)) ? String(getCell(row, 13)).trim() : "";
-        let carNum = isFilled(getCell(row, 12)) ? String(getCell(row, 12)).trim() : "";
-
         if (driverName) {
-          if (!driverInfo[driverName]) {
-            driverInfo[driverName] = { count: 0, car: carNum };
-          }
+          if (!driverInfo[driverName]) driverInfo[driverName] = { count: 0, car: carNum };
           driverInfo[driverName].count += 1;
           if (!driverInfo[driverName].car && carNum) driverInfo[driverName].car = carNum;
         } else {
@@ -497,91 +385,114 @@
         }
       }
 
+      document.getElementById("stat-total").innerText = totalCnt;
+      document.getElementById("stat-assigned").innerText = assignedCnt;
+      document.getElementById("stat-unassigned").innerText = unassignedCnt;
+
       let sortedDrivers = Object.keys(driverInfo).sort();
       const container = document.getElementById("driver-list-container");
       let html = "";
 
       unassignedList.forEach(item => {
         html += `
-          <button class="driver-btn" style="border-left-color: #ef4444;" onclick="openUnassignedPage(${item.rowIndex})">
-            <div class="driver-info-left">
-              <span style="color: #dc2626; font-weight: 800;">⚠️ Не распределено</span>
-              <span class="driver-car-sub">${item.destination}</span>
+          <button class="driver-btn" style="border-left: 5px solid #ef4444;" onclick="openUnassignedPage(${item.rowIndex})">
+            <div class="driver-left-wrap">
+              <div class="avatar-circle" style="background:#ef4444;">⚠️</div>
+              <div class="driver-meta">
+                <span class="driver-name-txt" style="color:#dc2626;">Не распределено</span>
+                <span style="font-size:13px; color:#64748b;">${item.destination}</span>
+              </div>
             </div>
-            <span class="badge-count" style="background:#fef2f2; color:#dc2626; border-color:#fecaca;">Назначить</span>
+            <span class="badge-count" style="background:#fef2f2; color:#dc2626;">Открыть</span>
           </button>
         `;
       });
 
       html += sortedDrivers.map(driver => {
         const info = driverInfo[driver];
+        const av = getAvatarProps(driver);
         const cnt = info.count;
         const label = cnt === 1 ? "1 рейс" : (cnt < 5 ? cnt + " рейса" : cnt + " рейсов");
-        const carSub = info.car ? `<span class="driver-car-sub">🚗 ${info.car}</span>` : "";
         return `
           <button class="driver-btn" onclick="openDriverPage('${driver.replace(/'/g, "\\'")}')">
-            <div class="driver-info-left">
-              <span>👤 ${driver}</span>
-              ${carSub}
+            <div class="driver-left-wrap">
+              <div class="avatar-circle" style="background:${av.bg};">${av.initials}</div>
+              <div class="driver-meta">
+                <span class="driver-name-txt">${driver}</span>
+                ${formatRuPlate(info.car)}
+              </div>
             </div>
             <span class="badge-count">${label}</span>
           </button>
         `;
       }).join('');
 
-      container.innerHTML = html || '<div class="status-msg">📋 По вашему запросу заявок не найдено</div>';
+      container.innerHTML = html || '<div class="status-msg">📋 По выбранному фильтру рейсов не найдено</div>';
     }
 
-    function formatAddressesHtml(rawAddr) {
-      const parts = splitSmartAddresses(rawAddr);
-      if (parts.length <= 1) {
-        const single = parts[0] || String(rawAddr).trim();
-        const url = "https://yandex.ru" + encodeURIComponent(single);
-        return `<a class="map-link" href="${url}" target="_blank">📍 ${single} ↗</a>`;
-      }
-      return parts.map((p, idx) => {
-        const url = "https://yandex.ru" + encodeURIComponent(p);
-        return `<a class="map-link" href="${url}" target="_blank">${idx + 1}. ${p} ↗</a>`;
-      }).join("");
-    }
+    function copyRouteText(rowIndex) {
+      const row = getCell(tableData, rowIndex);
+      const pts = splitSmartAddresses(getCell(row, 6)).join(" -> ");
+      const txt = [
+        "🚚 Рейс: " + (getCell(row, 0) + " " + getCell(row, 1)).trim(),
+        "🚗 Авто: " + (getCell(row, 12) || "—") + " (" + (getCell(row, 13) || "—") + ")",
+        "🏁 Маршрут: " + pts,
+        isFilled(getCell(row, 7)) ? "📝 Примечание: " + getCell(row, 7) : ""
+      ].filter(Boolean).join("\n");
 
-    function renderRecordCard(i, isUnassigned) {
+      navigator.clipboard.writeText(txt).then(() => {
+        const t = document.getElementById("toastMsg");
+        t.style.display = "block";
+        setTimeout(() => { t.style.display = "none"; }, 2200);
+      });
+    }
+     function renderRecordCard(i, isUnassigned) {
       const row = getCell(tableData, i);
       const rawAddr = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "";
-      const isUrgent = /!!/.test(rawAddr) || /срочн/i.test(String(getCell(row, 7) || ""));
-      let cardBorderStyle = isUnassigned ? 'border-left-color: #ef4444;' : (isUrgent ? 'border-left-color: #f59e0b;' : '');
+      const points = splitSmartAddresses(rawAddr);
+      const isUrgent = /срочн/i.test(String(getCell(row, 7) || "")) || /!!!/.test(rawAddr);
 
-      let html = '<div class="info-card" style="' + cardBorderStyle + '">';
-      if (isUrgent) html += '<div class="urgent-tag">🔥 СРОЧНАЯ ЗАЯВКА</div>';
+      let html = '<div class="info-card" style="' + (isUnassigned ? 'border-top-color:#ef4444;' : (isUrgent ? 'border-top-color:#f59e0b;' : '')) + '">';
 
-      let dateStr = isFilled(getCell(row, 0)) ? String(getCell(row, 0)).trim() : "";
-      let timeStr = isFilled(getCell(row, 1)) ? String(getCell(row, 1)).trim() : "";
-      let carStr  = isFilled(getCell(row, 12)) ? String(getCell(row, 12)).trim() : "";
-
-      if (dateStr || timeStr || carStr) {
-        html += '<div class="card-top-bar">';
-        if (dateStr || timeStr) html += '<span class="date-pill">⏰ ' + (dateStr + ' ' + timeStr).trim() + '</span>';
-        if (carStr) html += '<span class="car-pill">🚗 ' + carStr + '</span>';
+      if (isUrgent || points.length > 1) {
+        html += '<div class="tag-row">';
+        if (isUrgent) html += '<span class="tag-urgent">🔥 СРОЧНО</span>';
+        if (points.length > 1) html += '<span class="tag-multi">📍 Сборный маршрут (' + points.length + ' точки)</span>';
         html += '</div>';
       }
 
-      if (rawAddr) {
-        html += '<div class="addr-block"><strong>Пункт назначения:</strong>' + formatAddressesHtml(rawAddr) + '</div>';
+      let dateStr = isFilled(getCell(row, 0)) ? String(getCell(row, 0)).trim() : "";
+      let timeStr = isFilled(getCell(row, 1)) ? String(getCell(row, 1)).trim() : "";
+      html += '<div class="card-top-bar">';
+      html += '<span class="date-pill">⏰ ' + ((dateStr + ' ' + timeStr).trim() || 'Время не указано') + '</span>';
+      html += formatRuPlate(getCell(row, 12));
+      html += '</div>';
+
+      if (points.length > 0) {
+        html += '<div class="timeline">';
+        points.forEach((pt, idx) => {
+          const url = "https://yandex.ru" + encodeURIComponent(pt);
+          html += `<div class="tl-item"><span class="tl-dot"></span><a class="map-link" href="${url}" target="_blank"><span>${idx + 1}. ${pt}</span><span>🗺 ↗</span></a></div>`;
+        });
+        html += '</div>';
+      }
+
+      let specs = [];
+      if (isFilled(getCell(row, 9))) specs.push('⚖️ ' + getCell(row, 9) + ' кг');
+      if (isFilled(getCell(row, 10))) specs.push('👥 ' + getCell(row, 10) + ' чел.');
+      if (isFilled(getCell(row, 8))) specs.push('📦 ' + getCell(row, 8));
+      if (specs.length > 0) {
+        html += '<div class="specs-grid">' + specs.map(s => `<span class="spec-pill">${s}</span>`).join('') + '</div>';
       }
 
       let dep = isFilled(getCell(row, 3)) ? String(getCell(row, 3)).trim() : "";
       let fio = isFilled(getCell(row, 4)) ? String(getCell(row, 4)).trim() : "";
       let tel = isFilled(getCell(row, 5)) ? String(getCell(row, 5)).trim() : "";
       let depFio = [dep, fio, tel ? '(тел. ' + tel + ')' : ''].filter(Boolean).join(' ');
-      if (depFio) {
-        html += '<p><strong>🏢 Заказчик:</strong><br>' + depFio + '</p>';
-      }
+      if (depFio) html += '<div class="detail-row"><span class="detail-lbl">🏢 Заказчик</span>' + depFio + '</div>';
+      if (isFilled(getCell(row, 7))) html += '<div class="detail-row"><span class="detail-lbl">📝 Примечание</span>' + getCell(row, 7) + '</div>';
 
-      if (isFilled(getCell(row, 7))) html += '<p><strong>📝 Примечания:</strong><br>' + getCell(row, 7) + '</p>';
-      if (isFilled(getCell(row, 8))) html += '<p><strong>📦 Габариты:</strong> ' + getCell(row, 8) + '</p>';
-      if (isFilled(getCell(row, 9))) html += '<p><strong>⚖️ Вес:</strong> ' + getCell(row, 9) + ' кг</p>';
-      if (isFilled(getCell(row, 10))) html += '<p><strong>👥 Пассажиры:</strong> ' + getCell(row, 10) + ' чел.</p>';
-
+      html += `<button class="copy-btn" onclick="copyRouteText(${i})">📋 Скопировать данные рейса</button>`;
       html += '</div>';
       return html;
     }
@@ -613,31 +524,36 @@
         html += `<a class="action-btn route-all-btn" href="${fullMapUrl}" target="_blank">🧭 Единый маршрут на день (${allPoints.length} точек)</a>`;
       }
 
-html += cardsHtml || 'По этому водителю нет активных заявок.';
-detailsContent.innerHTML = html;
-listPage.classList.remove("active");
-detailsPage.classList.add("active");
-window.scrollTo(0, 0);
-}
-function openUnassignedPage(rowIndex) {
-const listPage = document.getElementById("page-list");
-const detailsPage = document.getElementById("page-details");
-const detailsContent = document.getElementById("driver-details-content");
-const row = getCell(tableData, rowIndex);
-let destination = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "Пункт не указан";
-let html = '⚠️ Не распределено: ' + destination + '';
-html += renderRecordCard(rowIndex, true);
-detailsContent.innerHTML = html;
-listPage.classList.remove("active");
-detailsPage.classList.add("active");
-window.scrollTo(0, 0);
-}
-function openListPage() {
-document.getElementById("page-details").classList.remove("active");
-document.getElementById("page-list").classList.add("active");
-window.scrollTo(0, 0);
-}
-loadData(false);
+      html += cardsHtml || '<div class="status-msg">По этому водителю нет активных заявок.</div>';
+      detailsContent.innerHTML = html;
+      listPage.classList.remove("active");
+      detailsPage.classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    function openUnassignedPage(rowIndex) {
+      const listPage = document.getElementById("page-list");
+      const detailsPage = document.getElementById("page-details");
+      const detailsContent = document.getElementById("driver-details-content");
+
+      const row = getCell(tableData, rowIndex);
+      let destination = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "Пункт не указан";
+      let html = '<div class="driver-hero" style="color:#f87171;">⚠️ Не распределено: ' + destination + '</div>';
+      html += renderRecordCard(rowIndex, true);
+
+      detailsContent.innerHTML = html;
+      listPage.classList.remove("active");
+      detailsPage.classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    function openListPage() {
+      document.getElementById("page-details").classList.remove("active");
+      document.getElementById("page-list").classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    loadData(false);
   </script>
 </body>
 </html>
