@@ -759,61 +759,6 @@
       }
     }
     
-    function openDriverPage(driverName) {
-      const listPage = document.getElementById("page-list");
-      const detailsPage = document.getElementById("page-details");
-      const detailsContent = document.getElementById("driver-details-content");
-
-      let html = '<div class="driver-hero">🚚 ' + driverName + '</div>';
-      let cardsHtml = '';
-      let allPoints = [];
-      let allCoords = [];
-
-      for (let i = 1; i < tableData.length; i++) {
-        const row = getCell(tableData, i);
-        if (!row || (!isFilled(getCell(row, 0)) && !isFilled(getCell(row, 6)))) continue;
-        if (String(getCell(row, 13)).trim() === driverName) {
-          cardsHtml += renderRecordCard(i, false);
-          if (isFilled(getCell(row, 6))) {
-            splitSmartAddresses(getCell(row, 6)).forEach(pt => {
-              if (pt) allPoints.push(pt);
-            });
-          }
-          const gpsStr = String(getCell(row, 15) || "").trim();
-          if (gpsStr) {
-            gpsStr.split("~").forEach(c => { if (c) allCoords.push(c); });
-          }
-        }
-      }
-
-      if (allPoints.length > 0) {
-        const host = "https:" + "//yandex.ru";
-        const mapsPath = "/" + "maps/";
-        let finalUrl = "";
-
-        if (allPoints.length === 1) {
-          const singleQ = refineAddressForMap(allPoints.shift());
-          finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(singleQ);
-        } else if (allCoords.length > 0) {
-          finalUrl = host + mapsPath + "?mode=routes&rtext=~" + allCoords.join("~") + "~55.781389,37.593611&rtt=auto";
-        } else {
-          const firstQ = refineAddressForMap(allPoints.shift());
-          finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(firstQ);
-        }
-
-        const btnLabel = allPoints.length === 1
-          ? "🧭 Построить маршрут к точке"
-          : "🧭 Единый маршрут на день (" + allPoints.length + " точек)";
-        html += `<a class="action-btn route-all-btn" href="${finalUrl}">${btnLabel}</a>`;
-      }
-
-      html += cardsHtml || '<div class="status-msg">По этому водителю нет активных заявок.</div>';
-      detailsContent.innerHTML = html;
-      listPage.classList.remove("active");
-      detailsPage.classList.add("active");
-      window.scrollTo(0, 0);
-    }
-
     function openUnassignedPage(rowIndex) {
       hapticTap(15);
       const listPage = document.getElementById("page-list");
