@@ -6,7 +6,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#090d16">
-  <title>ТРАНСМАШ — Логистика и Диспетчерская</title>
+  <link rel="apple-touch-icon" id="appTouchIcon">
+  <link rel="icon" type="image/png" id="appFavIcon">
+  <title>АО МТЗ ТРАНСМАШ — Логистика и Диспетчерская</title>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -728,7 +730,175 @@
         window.location.href = "https://yandex.ru" + encodeURIComponent(refineAddressForMap(rawPoints[0]));
       }
     }
+ // Детализированная 3D-иконка в стиле ночного навигатора для iPhone и Android
+    (function generateAppIcon() {
+      try {
+        const c = document.createElement("canvas");
+        c.width = 512;
+        c.height = 512;
+        const ctx = c.getContext("2d");
 
+        // 1. Глубокий ночной фон
+        const bgGrad = ctx.createRadialGradient(256, 180, 40, 256, 256, 380);
+        bgGrad.addColorStop(0, "#1e3a8a");
+        bgGrad.addColorStop(0.55, "#0f172a");
+        bgGrad.addColorStop(1, "#060913");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // 2. Сетка ночной карты
+        ctx.save();
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(0, 120); ctx.lineTo(512, 60);
+        ctx.moveTo(0, 240); ctx.lineTo(512, 190);
+        ctx.moveTo(0, 360); ctx.lineTo(512, 330);
+        ctx.moveTo(110, 0); ctx.lineTo(60, 512);
+        ctx.moveTo(270, 0); ctx.lineTo(230, 512);
+        ctx.moveTo(420, 0); ctx.lineTo(390, 512);
+        ctx.stroke();
+
+        // 3. Неоновая линия маршрута
+        ctx.shadowColor = "#38bdf8";
+        ctx.shadowBlur = 18;
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 10;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(75, 290);
+        ctx.lineTo(185, 220);
+        ctx.lineTo(295, 235);
+        ctx.lineTo(395, 130);
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. 3D Гео-пин в конце маршрута
+        ctx.save();
+        ctx.shadowColor = "rgba(239, 68, 68, 0.7)";
+        ctx.shadowBlur = 20;
+        const pinGrad = ctx.createLinearGradient(375, 65, 415, 135);
+        pinGrad.addColorStop(0, "#ff6b6b");
+        pinGrad.addColorStop(1, "#dc2626");
+        ctx.fillStyle = pinGrad;
+        ctx.beginPath();
+        ctx.arc(395, 95, 26, Math.PI * 0.8, Math.PI * 2.2);
+        ctx.lineTo(395, 142);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(395, 95, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 5. Свет фар грузовика
+        ctx.save();
+        const beamGrad = ctx.createLinearGradient(415, 315, 512, 330);
+        beamGrad.addColorStop(0, "rgba(253, 224, 71, 0.75)");
+        beamGrad.addColorStop(1, "rgba(253, 224, 71, 0)");
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(418, 305);
+        ctx.lineTo(512, 265);
+        ctx.lineTo(512, 375);
+        ctx.lineTo(418, 328);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // 6. Тень под грузовиком
+        ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+        ctx.beginPath();
+        ctx.ellipse(250, 368, 185, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 7. 3D Кузов
+        const bodyGrad = ctx.createLinearGradient(75, 185, 75, 330);
+        bodyGrad.addColorStop(0, "#ffffff");
+        bodyGrad.addColorStop(0.75, "#e2e8f0");
+        bodyGrad.addColorStop(1, "#94a3b8");
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.roundRect(75, 185, 235, 145, 18);
+        ctx.fill();
+
+        const stripeGrad = ctx.createLinearGradient(75, 240, 310, 240);
+        stripeGrad.addColorStop(0, "#1d4ed8");
+        stripeGrad.addColorStop(1, "#3b82f6");
+        ctx.fillStyle = stripeGrad;
+        ctx.fillRect(75, 242, 235, 26);
+
+        // 8. 3D Кабина
+        const cabGrad = ctx.createLinearGradient(320, 215, 320, 330);
+        cabGrad.addColorStop(0, "#3b82f6");
+        cabGrad.addColorStop(0.6, "#1d4ed8");
+        cabGrad.addColorStop(1, "#1e3a8a");
+        ctx.fillStyle = cabGrad;
+        ctx.beginPath();
+        ctx.roundRect(320, 218, 102, 112, [6, 26, 14, 6]);
+        ctx.fill();
+
+        const glassGrad = ctx.createLinearGradient(340, 230, 410, 278);
+        glassGrad.addColorStop(0, "#0f172a");
+        glassGrad.addColorStop(0.5, "#1e293b");
+        glassGrad.addColorStop(1, "#38bdf8");
+        ctx.fillStyle = glassGrad;
+        ctx.beginPath();
+        ctx.roundRect(342, 230, 68, 46, [4, 16, 6, 4]);
+        ctx.fill();
+
+        ctx.save();
+        ctx.shadowColor = "#fef08a";
+        ctx.shadowBlur = 15;
+        ctx.fillStyle = "#fef9c3";
+        ctx.beginPath();
+        ctx.roundRect(410, 304, 12, 18, 4);
+        ctx.fill();
+        ctx.restore();
+
+        // 9. Колёса
+        const drawWheel = function(wx, wy) {
+          ctx.fillStyle = "#090d16";
+          ctx.beginPath(); ctx.arc(wx, wy, 38, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#334155"; ctx.lineWidth = 4; ctx.stroke();
+
+          const rimGrad = ctx.createRadialGradient(wx - 5, wy - 5, 3, wx, wy, 20);
+          rimGrad.addColorStop(0, "#f8fafc");
+          rimGrad.addColorStop(1, "#64748b");
+          ctx.fillStyle = rimGrad;
+          ctx.beginPath(); ctx.arc(wx, wy, 19, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = "#1d4ed8";
+          ctx.beginPath(); ctx.arc(wx, wy, 7, 0, Math.PI * 2); ctx.fill();
+        };
+        drawWheel(135, 336);
+        drawWheel(250, 336);
+        drawWheel(372, 336);
+
+        // 10. Плашка ТРАНСМАШ
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.beginPath();
+        ctx.roundRect(96, 405, 320, 52, 14);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "900 32px Inter, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("ТРАНСМАШ", 256, 442);
+
+        const pngData = c.toDataURL("image/png");
+        const touchIcon = document.getElementById("appTouchIcon");
+        const favIcon = document.getElementById("appFavIcon");
+        if (touchIcon) touchIcon.href = pngData;
+        if (favIcon) favIcon.href = pngData;
+      } catch (e) {}
+    })();
+    
     loadData(false);
   </script>
 </body>
