@@ -546,26 +546,45 @@
       return addr;
     }
 
-    async function launchSmartDayRoute() {
+   async function launchSmartDayRoute() {
       const btn = document.getElementById("buildRouteBtn");
       const rawPoints = window.currentDriverPoints || [];
       if (rawPoints.length === 0) return;
 
-      btn.innerText = "⏳ Строим маршрут по точкам...";
+      btn.innerText = "⏳ Строим маршрут...";
       btn.disabled = true;
 
       const coords = [];
       for (let i = 0; i < rawPoints.length; i++) {
-        const q = refineAddressForMap(rawPoints[i]);
+        const raw = rawPoints[i];
+        const low = raw.toLowerCase();
+
+        // Быстрые точные координаты для частых точек
+        if (low.indexOf("еремино") !== -1 || low.indexOf("ерёмино") !== -1) {
+          coords.push("55.986944,37.541667");
+          continue;
+        }
+        if (low.indexOf("першино") !== -1) {
+          coords.push("56.113611,38.784722");
+          continue;
+        }
+
+        const q = refineAddressForMap(raw);
         try {
-          const res = await fetch("https:" + "https://openstreetmap.org" + encodeURIComponent(q));
+          const geoUrl = "https:" + "https://komoot.io" + encodeURIComponent(q);
+          const res = await fetch(geoUrl);
           const data = await res.json();
-          if (data && data.length > 0) {
-            coords.push(data[0].lat + "," + data[0].lon);
+          if (data && data.features && data.features.length > 0) {
+            const firstFeature = data.features.shift();
+            const c = firstFeature.geometry.coordinates; // в Photon порядок [долгота, широта]
+            const lon = c.slice(0, 1).pop();
+            const lat = c.slice(1, 2).pop();
+            coords.push(lat + "," + lon);
           }
         } catch (e) {}
       }
 
+      // Конечная точка: возврат на базу (Москва, Лесная 28с3)
       coords.push("55.781389,37.593611");
 
       btn.innerText = "🧭 Единый маршрут на день (" + rawPoints.length + " точек)";
@@ -575,9 +594,11 @@
       if (coords.length > 1) {
         window.location.href = baseMap + "?mode=routes&rtext=~" + coords.join("~") + "&rtt=auto";
       } else {
-        window.location.href = baseMap + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(rawPoints[0]));
+        const firstPoint = rawPoints.slice(0, 1).pop();
+        window.location.href = baseMap + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(firstPoint));
       }
     }
+    
     function openDriverPage(driverName) {
       const listPage = document.getElementById("page-list");
       const detailsPage = document.getElementById("page-details");
