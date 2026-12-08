@@ -96,6 +96,10 @@
       background: #f1f5f9; color: #334155; padding: 6px 11px; border-radius: 10px;
       font-size: 12px; font-weight: 800; margin-left: 8px; white-space: nowrap;
     }
+    .date-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; background: rgba(30, 41, 59, 0.75); padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.1); }
+    .date-bar label { color: #94a3b8; font-size: 13px; font-weight: 800; white-space: nowrap; }
+    .date-select { flex: 1; background: #0f172a; color: #ffffff; border: 1px solid rgba(59, 130, 246, 0.45); padding: 9px 12px; border-radius: 10px; font-size: 14px; font-weight: 700; outline: none; }
+    }
 
     /* Мини-госномер РФ */
     .ru-plate {
@@ -195,6 +199,12 @@
       </div>
 
       <div id="page-list" class="screen-page">
+        <div class="date-bar">
+  <label>📅 Смена / Архив:</label>
+  <select id="dateSelect" class="date-select" onchange="onDateChange(this.value)">
+    <option value="current">🟢 Актуальные (Сегодня)</option>
+  </select>
+</div>
         <div class="kpi-grid">
           <div class="kpi-card active-kpi" id="kpi-all" onclick="setFilter('all')">
             <div class="kpi-val" id="stat-total">0</div>
@@ -241,29 +251,57 @@
       return arr[idx];
     }
 
-    async function loadData(isManual) {
-      const btn = document.getElementById("refreshBtn");
-      if (isManual) btn.innerText = "⏳ ...";
-      try {
-        const response = await fetch(API_URL);
-        tableData = await response.json();
+    let selectedDate = "current";
 
-        if (tableData && tableData.error) {
-          document.getElementById("loader").innerHTML = '<div class="status-msg">❌ ' + tableData.error + '</div>';
-          return;
-        }
+ function onDateChange(val) {
+   selectedDate = val;
+   document.getElementById("loader").style.display = "block";
+   document.getElementById("page-list").classList.remove("active");
+   loadData(true);
+ }
 
-        renderDriverList();
-        document.getElementById("loader").style.display = "none";
-        if (!document.getElementById("page-details").classList.contains("active")) {
-          document.getElementById("page-list").classList.add("active");
-        }
-      } catch (err) {
-        document.getElementById("loader").innerHTML = '<div class="status-msg">❌ Ошибка загрузки данных. Проверьте ссылку API.</div>';
-      } finally {
-        btn.innerText = "🔄 Обновить";
-      }
-    }
+ async function loadData(isManual) {
+   const btn = document.getElementById("refreshBtn");
+   if (isManual) btn.innerText = "⏳ ...";
+   try {
+     const fetchUrl = selectedDate === "current"
+       ? API_URL
+       : API_URL + "?date=" + encodeURIComponent(selectedDate);
+     const response = await fetch(fetchUrl);
+     const payload = await response.json();
+
+     if (payload && payload.error) {
+       document.getElementById("loader").innerHTML = '<div class="status-msg">❌ ' + payload.error + '</div>';
+       return;
+     }
+
+     // Поддержка и нового формата {rows, dates}, и старого массива
+     tableData = Array.isArray(payload) ? payload : (payload.rows || []);
+
+     // Заполняем выпадающий список дат из листа "История"
+     if (payload && Array.isArray(payload.dates)) {
+       const sel = document.getElementById("dateSelect");
+       if (sel) {
+         let opts = '<option value="current">🟢 Актуальные (Сегодня)</option>';
+         payload.dates.forEach(d => {
+           const isSel = (d === selectedDate) ? " selected" : "";
+           opts += `<option value="${d}"${isSel}>📁 Архив за ${d}</option>`;
+         });
+         sel.innerHTML = opts;
+       }
+     }
+
+     renderDriverList();
+     document.getElementById("loader").style.display = "none";
+     if (!document.getElementById("page-details").classList.contains("active")) {
+       document.getElementById("page-list").classList.add("active");
+     }
+   } catch (err) {
+     document.getElementById("loader").innerHTML = '<div class="status-msg">❌ Ошибка загрузки данных. Проверьте ссылку API.</div>';
+   } finally {
+     btn.innerText = "🔄 Обновить";
+   }
+ }
 
     function setFilter(mode) {
       currentFilter = mode;
