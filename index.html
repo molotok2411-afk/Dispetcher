@@ -20,7 +20,13 @@
       background-attachment: fixed;
       margin: 0; padding: 0; color: #0f172a; min-height: 100vh;
     }
-    .app-screen { width: 100%; min-height: 100vh; display: flex; flex-direction: column; }
+    body::before {
+      content: ''; position: fixed; top: -120px; left: 50%; transform: translateX(-50%);
+      width: 140%; height: 340px;
+      background: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.28) 0%, rgba(16, 185, 129, 0.1) 45%, transparent 75%);
+      pointer-events: none; z-index: 0;
+    }
+    .app-screen { width: 100%; min-height: 100vh; display: flex; flex-direction: column; position: relative; z-index: 1; }
     .app-header {
       background: rgba(9, 13, 22, 0.85);
       backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
@@ -37,6 +43,16 @@
     }
     .app-header h1 { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -0.4px; color: #f8fafc; }
     .header-sub { font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
+    .live-dot {
+      display: inline-block; width: 8px; height: 8px; background: #10b981;
+      border-radius: 50%; margin-right: 6px; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulseLive 2s infinite;
+    }
+    @keyframes pulseLive {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
+      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
     .refresh-btn {
       background: rgba(255, 255, 255, 0.08); color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.14); padding: 9px 14px;
@@ -48,18 +64,21 @@
     .screen-page.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* KPI Сводка */
+    .date-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; background: rgba(30, 41, 59, 0.75); padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.1); }
+    .date-bar label { color: #94a3b8; font-size: 13px; font-weight: 800; white-space: nowrap; }
+    .date-select { flex: 1; background: #0f172a; color: #ffffff; border: 1px solid rgba(59, 130, 246, 0.45); padding: 9px 12px; border-radius: 10px; font-size: 14px; font-weight: 700; outline: none; }
+
     .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
     .kpi-card {
+      position: relative; overflow: hidden; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px; padding: 12px 14px; cursor: pointer; transition: all 0.15s ease;
+      border-radius: 14px; padding: 12px 14px; cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, background 0.2s ease;
     }
     .kpi-card:active { transform: scale(0.97); }
     .kpi-card.active-kpi { border-color: #3b82f6; background: rgba(37, 99, 235, 0.2); }
     .kpi-val { font-size: 22px; font-weight: 900; color: #ffffff; line-height: 1.1; }
     .kpi-lbl { font-size: 11px; font-weight: 700; color: #94a3b8; margin-top: 4px; text-transform: uppercase; }
-
-    /* Поиск и Фильтры-чипсы */
     .search-box {
       width: 100%; padding: 14px 16px; border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.12); font-size: 15px; font-weight: 600;
@@ -73,17 +92,28 @@
       background: rgba(30, 41, 59, 0.7); color: #cbd5e1;
       border: 1px solid rgba(255, 255, 255, 0.1); padding: 8px 14px;
       border-radius: 20px; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease;
     }
     .tab-chip.active { background: #3b82f6; color: #ffffff; border-color: #3b82f6; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35); }
-    /* Карточки водителей в списке */
+
     .driver-list { display: flex; flex-direction: column; gap: 10px; width: 100%; }
-    .driver-btn {
-      background: #ffffff; color: #0f172a; padding: 14px 16px; border-radius: 16px;
-      cursor: pointer; border: none; display: flex; align-items: center;
-      justify-content: space-between; width: 100%; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-      transition: transform 0.12s ease; text-align: left;
+    .driver-btn, .info-card {
+      will-change: transform, opacity; transform: translateZ(0);
+      animation: cardSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
     }
-    .driver-btn:active { transform: scale(0.98); background: #f8fafc; }
+    @keyframes cardSlideUp {
+      from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.98); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    .driver-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      color: #0f172a; padding: 14px 16px; border-radius: 16px;
+      cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.6); display: flex; align-items: center;
+      justify-content: space-between; width: 100%;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      text-align: left;
+    }
+    .driver-btn:active { transform: scale(0.98); background: #f1f5f9; }
     .driver-left-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .avatar-circle {
       width: 44px; height: 44px; border-radius: 13px; color: #ffffff;
@@ -92,58 +122,9 @@
     }
     .driver-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
     .driver-name-txt { font-size: 16px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .badge-count {
-      background: #f1f5f9; color: #334155; padding: 6px 11px; border-radius: 10px;
-      font-size: 12px; font-weight: 800; margin-left: 8px; white-space: nowrap;
-    }
-    .date-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; background: rgba(30, 41, 59, 0.75); padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.1); }
-    .date-bar label { color: #94a3b8; font-size: 13px; font-weight: 800; white-space: nowrap; }
-    .date-select { flex: 1; background: #0f172a; color: #ffffff; border: 1px solid rgba(59, 130, 246, 0.45); padding: 9px 12px; border-radius: 10px; font-size: 14px; font-weight: 700; outline: none; }
-    }
+    .route-preview-mini { font-size: 12px; font-weight: 600; color: #475569; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+    .badge-count { background: #f1f5f9; color: #334155; padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 800; margin-left: 8px; white-space: nowrap; }
 
-  /* Мини-госномер РФ */
-    .ru-plate {
-      display: inline-flex !important;
-      flex-direction: row !important;
-      align-items: stretch !important;
-      background: #ffffff;
-      border: 1.5px solid #1e293b;
-      border-radius: 5px;
-      font-family: 'Courier New', monospace;
-      font-weight: 900;
-      font-size: 13px;
-      color: #0f172a;
-      overflow: hidden;
-      width: fit-content;
-      line-height: 1;
-    }
-    .ru-plate-num {
-      display: flex;
-      align-items: center;
-      padding: 3px 6px;
-      letter-spacing: 0.5px;
-      text-transform: lowercase;
-    }
-    .ru-plate-reg {
-      border-left: 1.5px solid #1e293b;
-      padding: 2px 5px;
-      font-size: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      line-height: 1;
-      background: #f8fafc;
-    }
-    .ru-flag {
-      width: 12px;
-      height: 3px;
-      background: linear-gradient(to bottom, #ffffff 33%, #0039a6 33%, #0039a6 66%, #d52b1e 66%);
-      margin-top: 2px;
-      border: 0.5px solid #cbd5e1;
-    }
-
-    /* Детальная страница и Timeline маршрута */
     .action-btn {
       border: none; padding: 14px 18px; border-radius: 14px; font-size: 15px; font-weight: 800;
       cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -153,8 +134,10 @@
     .route-all-btn { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45); }
     .driver-hero { color: #ffffff; font-size: 21px; font-weight: 900; margin: 4px 0 14px 0; }
     .info-card {
-      background: #ffffff; border-radius: 18px; padding: 18px; margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); border-top: 4px solid #3b82f6;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border-radius: 18px; padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 #ffffff;
+      border-top: 4px solid #3b82f6;
     }
     .card-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
     .date-pill { background: #f1f5f9; color: #1e293b; padding: 5px 10px; border-radius: 8px; font-size: 13px; font-weight: 800; }
@@ -162,130 +145,31 @@
     .tag-urgent { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 900; }
     .tag-multi { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; }
 
-    /* Вертикальная линия точек маршрута */
     .timeline { position: relative; padding-left: 22px; margin: 12px 0; }
     .timeline::before { content: ''; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; background: #cbd5e1; }
     .tl-item { position: relative; margin-bottom: 10px; }
     .tl-item:last-child { margin-bottom: 0; }
-    .tl-dot {
-      position: absolute; left: -20px; top: 10px; width: 10px; height: 10px;
-      border-radius: 50%; background: #3b82f6; border: 2px solid #ffffff; box-shadow: 0 0 0 2px #3b82f6;
-    }
+    .tl-dot { position: absolute; left: -20px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: #3b82f6; border: 2px solid #ffffff; box-shadow: 0 0 0 2px #3b82f6; }
     .tl-item:first-child .tl-dot { background: #10b981; box-shadow: 0 0 0 2px #10b981; }
-    .map-link {
-      color: #0f172a; text-decoration: none; background: #f8fafc; padding: 9px 12px;
-      border-radius: 10px; font-size: 15px; font-weight: 700; display: flex;
-      justify-content: space-between; align-items: center; border: 1px solid #e2e8f0;
-    }
+    .map-link { color: #0f172a; text-decoration: none; background: #f8fafc; padding: 9px 12px; border-radius: 10px; font-size: 15px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; border: 1px solid #e2e8f0; }
     .map-link:active { background: #eff6ff; border-color: #93c5fd; }
 
-    /* Бейджи характеристик и кнопка копирования */
     .specs-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
     .spec-pill { background: #f1f5f9; color: #334155; padding: 5px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; }
     .detail-row { font-size: 14px; color: #334155; margin: 8px 0; line-height: 1.4; }
     .detail-lbl { font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; }
-    .copy-btn {
-      width: 100%; margin-top: 12px; padding: 11px; border-radius: 10px;
-      border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b;
-      font-size: 14px; font-weight: 700; cursor: pointer;
+    .call-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+      margin-top: 12px; padding: 12px 16px; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff; font-size: 15px; font-weight: 800; text-decoration: none;
+      border: none; cursor: pointer; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
     }
-    .copy-btn:active { background: #f1f5f9; }
-
-    /* Скелетоны загрузки и Toast */
-    .skeleton {
-      height: 72px; border-radius: 16px; margin-bottom: 10px;
-      background: linear-gradient(90deg, rgba(30,41,59,0.6) 25%, rgba(51,65,85,0.8) 50%, rgba(30,41,59,0.6) 75%);
-      background-size: 200% 100%; animation: shimmer 1.4s infinite;
-    }
+    .copy-btn { width: 100%; margin-top: 10px; padding: 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .skeleton { height: 72px; border-radius: 16px; margin-bottom: 10px; background: linear-gradient(90deg, rgba(30,41,59,0.6) 25%, rgba(51,65,85,0.8) 50%, rgba(30,41,59,0.6) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
     @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-    .toast {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-      background: #10b981; color: #ffffff; padding: 12px 20px; border-radius: 12px;
-      font-size: 14px; font-weight: 800; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-      z-index: 999; display: none;
-    }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #10b981; color: #ffffff; padding: 12px 20px; border-radius: 12px; font-size: 14px; font-weight: 800; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 999; display: none; }
     .status-msg { text-align: center; color: #94a3b8; padding: 36px 20px; font-size: 15px; font-weight: 600; background: rgba(30, 41, 59, 0.5); border-radius: 16px; }
-  /* 1. Живой пульсирующий индикатор смены в шапке */
-    .live-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      background: #10b981;
-      border-radius: 50%;
-      margin-right: 6px;
-      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-      animation: pulseLive 2s infinite;
-    }
-    @keyframes pulseLive {
-      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
-      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-    }
-
-    /* Аппаратно-ускоренное каскадное выплывание карточек (Android / iOS) */
-    .driver-btn, .info-card {
-      will-change: transform, opacity;
-      transform: translateZ(0);
-      animation: cardSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    }
-    @keyframes cardSlideUp {
-      from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.98); }
-      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-    }
-
-    /* 3. Стеклянный блик и пружинящее нажатие на KPI и чипсы */
-    .kpi-card {
-      position: relative;
-      overflow: hidden;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, background 0.2s ease;
-    }
-    .kpi-card::after {
-      content: '';
-      position: absolute;
-      top: 0; left: -100%; width: 50%; height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
-      transform: skewX(-20deg);
-      animation: glassSweep 6s infinite;
-    }
-    @keyframes glassSweep {
-      0%, 75% { left: -100%; }
-      100% { left: 200%; }
-    }
-    .tab-chip, .driver-btn, .action-btn {
-      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease;
-    }
-    /* Премиальный эффект "Аврора" и световые грани карточек */
-    body::before {
-      content: '';
-      position: fixed;
-      top: -120px; left: 50%; transform: translateX(-50%);
-      width: 140%; height: 340px;
-      background: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.28) 0%, rgba(16, 185, 129, 0.1) 45%, transparent 75%);
-      pointer-events: none;
-      z-index: 0;
-    }
-    .app-screen { position: relative; z-index: 1; }
-    .driver-btn {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    }
-    .route-preview-mini {
-      font-size: 12px;
-      font-weight: 600;
-      color: #475569;
-      margin-top: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 220px;
-    }
-    .info-card {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 #ffffff;
-    }
   </style>
 </head>
 <body>
@@ -310,11 +194,12 @@
 
       <div id="page-list" class="screen-page">
         <div class="date-bar">
-  <label>📅 Смена / Архив:</label>
-  <select id="dateSelect" class="date-select" onchange="onDateChange(this.value)">
-    <option value="current">🟢 Актуальные (Сегодня)</option>
-  </select>
-</div>
+          <label>📅 Смена / Архив:</label>
+          <select id="dateSelect" class="date-select" onchange="onDateChange(this.value)">
+            <option value="current">🟢 Актуальные (Сегодня)</option>
+          </select>
+        </div>
+
         <div class="kpi-grid">
           <div class="kpi-card active-kpi" id="kpi-all" onclick="setFilter('all')">
             <div class="kpi-val" id="stat-total">0</div>
@@ -348,15 +233,15 @@
       </div>
     </div>
   </div>
-
   <div class="toast" id="toastMsg">✅ Скопировано в буфер обмена</div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxYxFzoQuudQxEQwLQc8ujRpKGDSNpsLGQ46YoHO2G1zy-kYr8j6ntrKBeEtdY_PinE/exec";
+    const API_URL = "https://google.com";
     let tableData = [];
+    let tableAddrDict = {};
     let currentFilter = "all";
+    let selectedDate = "current";
 
-     // Тактильный виброотклик для Android при нажатии на кнопки и вкладки
     function hapticTap(ms) {
       try {
         if (navigator && typeof navigator.vibrate === "function") {
@@ -370,72 +255,65 @@
       return arr[idx];
     }
 
-    let selectedDate = "current";
-
- function onDateChange(val) {
-   selectedDate = val;
-   document.getElementById("loader").style.display = "block";
-   document.getElementById("page-list").classList.remove("active");
-   loadData(true);
- }
-
- async function loadData(isManual) {
-   const btn = document.getElementById("refreshBtn");
-   if (isManual) btn.innerText = "⏳ ...";
-   try {
-     const fetchUrl = selectedDate === "current"
-       ? API_URL
-       : API_URL + "?date=" + encodeURIComponent(selectedDate);
-     const response = await fetch(fetchUrl);
-     const payload = await response.json();
-
-     if (payload && payload.error) {
-       document.getElementById("loader").innerHTML = '<div class="status-msg">❌ ' + payload.error + '</div>';
-       return;
-     }
-
-     // Поддержка и нового формата {rows, dates}, и старого массива
-     tableData = Array.isArray(payload) ? payload : (payload.rows || []);
-     if (payload && payload.addrDict) {
-      tableAddrDict = payload.addrDict;
+    function onDateChange(val) {
+      selectedDate = val;
+      document.getElementById("loader").style.display = "block";
+      document.getElementById("page-list").classList.remove("active");
+      loadData(true);
     }
 
-     // Заполняем выпадающий список дат из листа "История"
-     if (payload && Array.isArray(payload.dates)) {
-       const sel = document.getElementById("dateSelect");
-       if (sel) {
-         let opts = '<option value="current">🟢 Актуальные (Сегодня)</option>';
-         payload.dates.forEach(d => {
-           const isSel = (d === selectedDate) ? " selected" : "";
-           opts += `<option value="${d}"${isSel}>📁 Архив за ${d}</option>`;
-         });
-         sel.innerHTML = opts;
-       }
-     }
+    async function loadData(isManual) {
+      const btn = document.getElementById("refreshBtn");
+      if (isManual) btn.innerText = "⏳ ...";
+      try {
+        const fetchUrl = selectedDate === "current"
+          ? API_URL
+          : API_URL + "?date=" + encodeURIComponent(selectedDate);
+        const response = await fetch(fetchUrl);
+        const payload = await response.json();
 
-     renderDriverList();
-     document.getElementById("loader").style.display = "none";
-     if (!document.getElementById("page-details").classList.contains("active")) {
-       document.getElementById("page-list").classList.add("active");
-     }
-   } catch (err) {
-     document.getElementById("loader").innerHTML = '<div class="status-msg">❌ Ошибка загрузки данных. Проверьте ссылку API.</div>';
-   } finally {
-     btn.innerText = "🔄 Обновить";
-   }
- }
+        if (payload && payload.error) {
+          document.getElementById("loader").innerHTML = '<div class="status-msg">❌ ' + payload.error + '</div>';
+          return;
+        }
 
+        tableData = Array.isArray(payload) ? payload : (payload.rows || []);
+        if (payload && payload.addrDict) {
+          tableAddrDict = payload.addrDict;
+        }
+
+        if (payload && Array.isArray(payload.dates)) {
+          const sel = document.getElementById("dateSelect");
+          if (sel) {
+            let opts = '<option value="current">🟢 Актуальные (Сегодня)</option>';
+            payload.dates.forEach(d => {
+              const isSel = (d === selectedDate) ? " selected" : "";
+              opts += `<option value="${d}"${isSel}>📁 Архив за ${d}</option>`;
+            });
+            sel.innerHTML = opts;
+          }
+        }
+
+        renderDriverList();
+        document.getElementById("loader").style.display = "none";
+        if (!document.getElementById("page-details").classList.contains("active")) {
+          document.getElementById("page-list").classList.add("active");
+        }
+      } catch (err) {
+        document.getElementById("loader").innerHTML = '<div class="status-msg">❌ Ошибка загрузки данных. Проверьте ссылку API.</div>';
+      } finally {
+        btn.innerText = "🔄 Обновить";
+      }
+    }
     function setFilter(mode) {
       hapticTap(10);
       currentFilter = mode;
       document.querySelectorAll(".tab-chip").forEach(el => el.classList.remove("active"));
       document.querySelectorAll(".kpi-card").forEach(el => el.classList.remove("active-kpi"));
-
       const tabEl = document.getElementById("tab-" + mode);
       if (tabEl) tabEl.classList.add("active");
       const kpiEl = document.getElementById("kpi-" + mode);
       if (kpiEl) kpiEl.classList.add("active-kpi");
-
       renderDriverList();
     }
 
@@ -459,7 +337,7 @@
       const rusFlagHtml = `<span style="display:inline-flex;align-items:center;gap:2px;margin-top:2px;"><span style="font-size:6px;font-weight:900;letter-spacing:-0.2px;color:#1e293b;">RUS</span><span style="display:flex;flex-direction:column;width:10px;height:6px;border:0.5px solid #cbd5e1;overflow:hidden;"><span style="height:2px;background:#ffffff;display:block;"></span><span style="height:2px;background:#0039a6;display:block;"></span><span style="height:2px;background:#d52b1e;display:block;"></span></span></span>`;
       return `<span style="${wrapStyle}"><span style="display:inline-flex;align-items:center;padding:3px 6px;letter-spacing:0.5px;">${baseNum}</span><span style="${regStyle}"><span>${regNum}</span>${rusFlagHtml}</span></span>`;
     }
-    
+
     function getAvatarProps(name) {
       const colors = ["#2563eb", "#059669", "#d97706", "#7c3aed", "#db2777", "#0891b2", "#4f46e5"];
       let hash = 0;
@@ -469,36 +347,30 @@
       const initials = ((parts[0] ? parts[0][0] : "") + (parts[1] ? parts[1][0] : "")).toUpperCase() || "В";
       return { bg: bg, initials: initials };
     }
-     function splitSmartAddresses(rawAddr) {
+
+    function splitSmartAddresses(rawAddr) {
       if (!rawAddr) return [];
       let cleaned = String(rawAddr).replace(/^\d+\s*!+\s*/, "").trim();
       if (!cleaned) return [];
-
       let roughParts = cleaned.split("+").join("|||").split(";").join("|||").split("|||");
       let result = [];
-
       for (let i = 0; i < roughParts.length; i++) {
         let part = getCell(roughParts, i).trim();
         if (!part) continue;
-
         let words = part.split(" ");
         let currentAddr = [];
-
         for (let w = 0; w < words.length; w++) {
           let word = getCell(words, w);
           if (!word) continue;
-
           if (currentAddr.length > 0) {
             let prev = currentAddr[currentAddr.length - 1];
             let prevClean = prev.replace(/(,|\.|;)+$/, "");
             let wordClean = word.replace(/^(,|\.|;)+/, "");
             let firstChar = wordClean.charAt(0);
-
             let prevHasDigit = /\d/.test(prevClean) && prevClean.length !== 6;
             let prevEndsComma = prev.slice(-1) === ",";
             let startsCapital = firstChar && firstChar !== firstChar.toLowerCase() && firstChar === firstChar.toUpperCase();
             let isSubPart = /^(стр|корп|кв|оф|пом|эт|лит|вл|секц|под|обл|р-н|г\.|п\.|дер|ул\.|пер\.|пр-т|ш\.)/i.test(wordClean);
-
             if ((prevHasDigit || prevEndsComma) && startsCapital && !isSubPart && currentAddr.length >= 2) {
               result.push(currentAddr.join(" ").replace(/(,|\.|;)+$/, "").trim());
               currentAddr = [wordClean];
@@ -507,7 +379,6 @@
           }
           currentAddr.push(word);
         }
-
         if (currentAddr.length > 0) {
           result.push(currentAddr.join(" ").replace(/(,|\.|;)+$/, "").trim());
         }
@@ -544,9 +415,14 @@
         }
 
         if (driverName) {
-          if (!driverInfo[driverName]) driverInfo[driverName] = { count: 0, car: carNum };
+          if (!driverInfo[driverName]) driverInfo[driverName] = { count: 0, car: carNum, preview: [] };
           driverInfo[driverName].count += 1;
           if (!driverInfo[driverName].car && carNum) driverInfo[driverName].car = carNum;
+          if (isFilled(getCell(row, 6))) {
+            splitSmartAddresses(getCell(row, 6)).forEach(pt => {
+              if (pt && driverInfo[driverName].preview.length < 3) driverInfo[driverName].preview.push(pt);
+            });
+          }
         } else {
           let destination = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "Пункт не указан";
           unassignedList.push({ rowIndex: i, destination: destination });
@@ -576,19 +452,21 @@
         `;
       });
 
-       html += sortedDrivers.map((driver, idx) => {
+      html += sortedDrivers.map((driver, idx) => {
         const info = driverInfo[driver];
         const av = getAvatarProps(driver);
         const cnt = info.count;
         const label = cnt === 1 ? "1 рейс" : (cnt < 5 ? cnt + " рейса" : cnt + " рейсов");
         const delay = Math.min(idx * 35, 350);
+        const previewHtml = info.preview.length > 0 ? `<div class="route-preview-mini">📍 ${info.preview.join(" → ")}</div>` : "";
         return `
           <button class="driver-btn" style="animation-delay:${delay}ms;" onclick="openDriverPage('${driver.replace(/'/g, "\\'")}')">
             <div class="driver-left-wrap">
-              <div class="avatar-circle" style="background:${av.bg};">${av.initials}</div>
+              <div class="avatar-circle" style="background:${av.bg}; box-shadow: 0 4px 10px ${av.bg}55;">${av.initials}</div>
               <div class="driver-meta">
                 <span class="driver-name-txt">${driver}</span>
                 ${formatRuPlate(info.car)}
+                ${previewHtml}
               </div>
             </div>
             <span class="badge-count">${label}</span>
@@ -597,6 +475,17 @@
       }).join('');
 
       container.innerHTML = html || '<div class="status-msg">📋 По выбранному фильтру рейсов не найдено</div>';
+    }
+    function copyPhoneExt(ext) {
+      hapticTap(25);
+      navigator.clipboard.writeText(ext).then(() => {
+        const t = document.getElementById("toastMsg");
+        if (t) {
+          t.innerText = "☎️ Номер " + ext + " скопирован";
+          t.style.display = "block";
+          setTimeout(() => { t.style.display = "none"; t.innerText = "✅ Скопировано в буфер обмена"; }, 2200);
+        }
+      });
     }
 
     function copyRouteText(rowIndex) {
@@ -616,6 +505,7 @@
         setTimeout(() => { t.style.display = "none"; }, 2200);
       });
     }
+
     function renderRecordCard(i, isUnassigned) {
       const row = getCell(tableData, i);
       const rawAddr = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "";
@@ -659,9 +549,22 @@
       let dep = isFilled(getCell(row, 3)) ? String(getCell(row, 3)).trim() : "";
       let fio = isFilled(getCell(row, 4)) ? String(getCell(row, 4)).trim() : "";
       let tel = isFilled(getCell(row, 5)) ? String(getCell(row, 5)).trim() : "";
-      let depFio = [dep, fio, tel ? '(тел. ' + tel + ')' : ''].filter(Boolean).join(' ');
+      let depFio = [dep, fio].filter(Boolean).join(' — ');
       if (depFio) html += '<div class="detail-row"><span class="detail-lbl">🏢 Заказчик</span>' + depFio + '</div>';
       if (isFilled(getCell(row, 7))) html += '<div class="detail-row"><span class="detail-lbl">📝 Примечание</span>' + getCell(row, 7) + '</div>';
+
+      if (tel) {
+        const digits = tel.replace(/\D/g, "");
+        if (digits.length >= 7) {
+          let dialNum = digits;
+          if (dialNum.length === 11 && dialNum.charAt(0) === "8") dialNum = "+7" + dialNum.slice(1);
+          else if (dialNum.length === 10) dialNum = "+7" + dialNum;
+          else if (dialNum.length === 7) dialNum = "+7495" + dialNum;
+          html += `<a class="call-btn" href="tel:${dialNum}" onclick="hapticTap(20)">📞 Позвонить заказчику (${tel})</a>`;
+        } else {
+          html += `<button class="call-btn" onclick="copyPhoneExt('${tel.replace(/'/g, "\\'")}')">☎️ Внутренний тел.: ${tel} (скопировать)</button>`;
+        }
+      }
 
       html += `<button class="copy-btn" onclick="copyRouteText(${i})">📋 Скопировать данные рейса</button>`;
       html += '</div>';
@@ -685,14 +588,10 @@
         if (String(getCell(row, 13)).trim() === driverName) {
           cardsHtml += renderRecordCard(i, false);
           if (isFilled(getCell(row, 6))) {
-            splitSmartAddresses(getCell(row, 6)).forEach(pt => {
-              if (pt) allPoints.push(pt);
-            });
+            splitSmartAddresses(getCell(row, 6)).forEach(pt => { if (pt) allPoints.push(pt); });
           }
           const gpsStr = String(getCell(row, 15) || "").trim();
-          if (gpsStr) {
-            gpsStr.split("~").forEach(c => { if (c) allCoords.push(c); });
-          }
+          if (gpsStr) gpsStr.split("~").forEach(c => { if (c) allCoords.push(c); });
         }
       }
 
@@ -703,18 +602,14 @@
         let finalUrl = "";
 
         if (totalPoints === 1) {
-          const singleQ = refineAddressForMap(allPoints.shift());
-          finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(singleQ);
+          finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(allPoints.shift()));
         } else if (allCoords.length > 0) {
           finalUrl = host + mapsPath + "?mode=routes&rtext=~" + allCoords.join("~") + "~55.781389,37.593611&rtt=auto";
         } else {
-          const firstQ = refineAddressForMap(allPoints.shift());
-          finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(firstQ);
+          finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(allPoints.shift()));
         }
 
-        const btnLabel = totalPoints === 1
-          ? "🧭 Построить маршрут к точке (1 точка)"
-          : "🧭 Единый маршрут на день (" + totalPoints + " точек)";
+        const btnLabel = totalPoints === 1 ? "🧭 Построить маршрут к точке (1 точка)" : "🧭 Единый маршрут на день (" + totalPoints + " точек)";
         html += `<a class="action-btn route-all-btn" href="${finalUrl}">${btnLabel}</a>`;
       }
 
@@ -724,89 +619,15 @@
       detailsPage.classList.add("active");
       window.scrollTo(0, 0);
     }
-
-    function refineAddressForMap(addr) {
-   if (!addr) return "";
-   const low = addr.toLowerCase().trim();
-
-   // 1. Сначала ищем сокращение в словаре с листа "Адреса" вашей Google Таблицы
-   for (const key in tableAddrDict) {
-     if (key && low.indexOf(key.toLowerCase()) !== -1) {
-       return tableAddrDict[key];
-     }
-   }
-
-   // 2. Резервные уточнения, если в листе "Адреса" этого слова ещё нет
-   if (!/(обл|химки|подольск|белев|белёв|тверь|тула|серпухов|брянск|люберцы|мытищи|г\.)/i.test(addr)) {
-     return "Москва, " + addr;
-   }
-   return addr;
- }
-
-   async function launchSmartDayRoute() {
-      const btn = document.getElementById("buildRouteBtn");
-      const rawPoints = window.currentDriverPoints || [];
-      if (rawPoints.length === 0) return;
-
-      btn.innerText = "⏳ Строим маршрут...";
-      btn.disabled = true;
-
-      const coords = [];
-      for (let i = 0; i < rawPoints.length; i++) {
-        const raw = rawPoints[i];
-        const low = raw.toLowerCase();
-
-        // Быстрые точные координаты для частых точек
-        if (low.indexOf("еремино") !== -1 || low.indexOf("ерёмино") !== -1) {
-          coords.push("55.986944,37.541667");
-          continue;
-        }
-        if (low.indexOf("першино") !== -1) {
-          coords.push("56.113611,38.784722");
-          continue;
-        }
-
-        const q = refineAddressForMap(raw);
-        try {
-          const geoUrl = "https:" + "https://komoot.io" + encodeURIComponent(q);
-          const res = await fetch(geoUrl);
-          const data = await res.json();
-          if (data && data.features && data.features.length > 0) {
-            const firstFeature = data.features.shift();
-            const c = firstFeature.geometry.coordinates; // в Photon порядок [долгота, широта]
-            const lon = c.slice(0, 1).pop();
-            const lat = c.slice(1, 2).pop();
-            coords.push(lat + "," + lon);
-          }
-        } catch (e) {}
-      }
-
-      // Конечная точка: возврат на базу (Москва, Лесная 28с3)
-      coords.push("55.781389,37.593611");
-
-      btn.innerText = "🧭 Единый маршрут на день (" + rawPoints.length + " точек)";
-      btn.disabled = false;
-
-      const baseMap = "https:" + "//yandex.ru" + "/" + "maps/";
-      if (coords.length > 1) {
-        window.location.href = baseMap + "?mode=routes&rtext=~" + coords.join("~") + "&rtt=auto";
-      } else {
-        const firstPoint = rawPoints.slice(0, 1).pop();
-        window.location.href = baseMap + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(firstPoint));
-      }
-    }
-    
     function openUnassignedPage(rowIndex) {
       hapticTap(15);
       const listPage = document.getElementById("page-list");
       const detailsPage = document.getElementById("page-details");
       const detailsContent = document.getElementById("driver-details-content");
-
       const row = getCell(tableData, rowIndex);
       let destination = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "Пункт не указан";
       let html = '<div class="driver-hero" style="color:#f87171;">⚠️ Не распределено: ' + destination + '</div>';
       html += renderRecordCard(rowIndex, true);
-
       detailsContent.innerHTML = html;
       listPage.classList.remove("active");
       detailsPage.classList.add("active");
@@ -821,12 +642,10 @@
     }
 
     function refineAddressForMap(addr) {
-      const low = addr.toLowerCase();
-      if (low.indexOf("еремино") !== -1 || low.indexOf("ерёмино") !== -1) {
-        return "Московская область, городской округ Мытищи, деревня Ерёмино";
-      }
-      if (low.indexOf("першино") !== -1) {
-        return "Владимирская область, Киржачский район, поселок Першино, Школьная улица, 3";
+      if (!addr) return "";
+      const low = addr.toLowerCase().trim();
+      for (const key in tableAddrDict) {
+        if (key && low.indexOf(key.toLowerCase()) !== -1) return tableAddrDict[key];
       }
       if (!/(обл|химки|подольск|белев|белёв|тверь|тула|серпухов|брянск|люберцы|мытищи|г\.)/i.test(addr)) {
         return "Москва, " + addr;
@@ -834,200 +653,45 @@
       return addr;
     }
 
-    // Превращает текстовые адреса в координаты и открывает Яндекс.Карты без черного экрана
-    async function launchSmartDayRoute() {
-      const btn = document.getElementById("buildRouteBtn");
-      const rawPoints = window.currentDriverPoints || [];
-      if (rawPoints.length === 0) return;
-
-      btn.innerText = "⏳ Строим маршрут по точкам...";
-      btn.disabled = true;
-
-      const coords = [];
-      for (let i = 0; i < rawPoints.length; i++) {
-        const q = refineAddressForMap(rawPoints[i]);
-        try {
-          const res = await fetch("https://openstreetmap.org" + encodeURIComponent(q));
-          const data = await res.json();
-          if (data && data.length > 0) {
-            coords.push(data[0].lat + "," + data[0].lon);
-          }
-        } catch (e) {}
-      }
-
-      // Добавляем координаты базы (Москва, Лесная 28с3)
-      coords.push("55.781389,37.593611");
-
-      btn.innerText = "🧭 Единый маршрут на день (" + rawPoints.length + " точек)";
-      btn.disabled = false;
-
-      if (coords.length > 1) {
-        window.location.href = "https://yandex.ru" + coords.join("~") + "&rtt=auto";
-      } else {
-        window.location.href = "https://yandex.ru" + encodeURIComponent(refineAddressForMap(rawPoints[0]));
-      }
-    }
- // Детализированная 3D-иконка в стиле ночного навигатора для iPhone и Android
     (function generateAppIcon() {
       try {
         const c = document.createElement("canvas");
-        c.width = 512;
-        c.height = 512;
+        c.width = 512; c.height = 512;
         const ctx = c.getContext("2d");
-
-        // 1. Глубокий ночной фон
         const bgGrad = ctx.createRadialGradient(256, 180, 40, 256, 256, 380);
-        bgGrad.addColorStop(0, "#1e3a8a");
-        bgGrad.addColorStop(0.55, "#0f172a");
-        bgGrad.addColorStop(1, "#060913");
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, 512, 512);
-
-        // 2. Сетка ночной карты
-        ctx.save();
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.moveTo(0, 120); ctx.lineTo(512, 60);
-        ctx.moveTo(0, 240); ctx.lineTo(512, 190);
-        ctx.moveTo(0, 360); ctx.lineTo(512, 330);
-        ctx.moveTo(110, 0); ctx.lineTo(60, 512);
-        ctx.moveTo(270, 0); ctx.lineTo(230, 512);
-        ctx.moveTo(420, 0); ctx.lineTo(390, 512);
-        ctx.stroke();
-
-        // 3. Неоновая линия маршрута
-        ctx.shadowColor = "#38bdf8";
-        ctx.shadowBlur = 18;
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 10;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        ctx.moveTo(75, 290);
-        ctx.lineTo(185, 220);
-        ctx.lineTo(295, 235);
-        ctx.lineTo(395, 130);
-        ctx.stroke();
-        ctx.restore();
-
-        // 4. 3D Гео-пин в конце маршрута
-        ctx.save();
-        ctx.shadowColor = "rgba(239, 68, 68, 0.7)";
-        ctx.shadowBlur = 20;
-        const pinGrad = ctx.createLinearGradient(375, 65, 415, 135);
-        pinGrad.addColorStop(0, "#ff6b6b");
-        pinGrad.addColorStop(1, "#dc2626");
-        ctx.fillStyle = pinGrad;
-        ctx.beginPath();
-        ctx.arc(395, 95, 26, Math.PI * 0.8, Math.PI * 2.2);
-        ctx.lineTo(395, 142);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(395, 95, 10, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // 5. Свет фар грузовика
-        ctx.save();
-        const beamGrad = ctx.createLinearGradient(415, 315, 512, 330);
-        beamGrad.addColorStop(0, "rgba(253, 224, 71, 0.75)");
-        beamGrad.addColorStop(1, "rgba(253, 224, 71, 0)");
-        ctx.fillStyle = beamGrad;
-        ctx.beginPath();
-        ctx.moveTo(418, 305);
-        ctx.lineTo(512, 265);
-        ctx.lineTo(512, 375);
-        ctx.lineTo(418, 328);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-
-        // 6. Тень под грузовиком
-        ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
-        ctx.beginPath();
-        ctx.ellipse(250, 368, 185, 18, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 7. 3D Кузов
-        const bodyGrad = ctx.createLinearGradient(75, 185, 75, 330);
-        bodyGrad.addColorStop(0, "#ffffff");
-        bodyGrad.addColorStop(0.75, "#e2e8f0");
-        bodyGrad.addColorStop(1, "#94a3b8");
-        ctx.fillStyle = bodyGrad;
-        ctx.beginPath();
-        ctx.roundRect(75, 185, 235, 145, 18);
-        ctx.fill();
-
-        const stripeGrad = ctx.createLinearGradient(75, 240, 310, 240);
-        stripeGrad.addColorStop(0, "#1d4ed8");
-        stripeGrad.addColorStop(1, "#3b82f6");
-        ctx.fillStyle = stripeGrad;
-        ctx.fillRect(75, 242, 235, 26);
-
-        // 8. 3D Кабина
-        const cabGrad = ctx.createLinearGradient(320, 215, 320, 330);
-        cabGrad.addColorStop(0, "#3b82f6");
-        cabGrad.addColorStop(0.6, "#1d4ed8");
-        cabGrad.addColorStop(1, "#1e3a8a");
-        ctx.fillStyle = cabGrad;
-        ctx.beginPath();
-        ctx.roundRect(320, 218, 102, 112, [6, 26, 14, 6]);
-        ctx.fill();
-
-        const glassGrad = ctx.createLinearGradient(340, 230, 410, 278);
-        glassGrad.addColorStop(0, "#0f172a");
-        glassGrad.addColorStop(0.5, "#1e293b");
-        glassGrad.addColorStop(1, "#38bdf8");
-        ctx.fillStyle = glassGrad;
-        ctx.beginPath();
-        ctx.roundRect(342, 230, 68, 46, [4, 16, 6, 4]);
-        ctx.fill();
-
-        ctx.save();
-        ctx.shadowColor = "#fef08a";
-        ctx.shadowBlur = 15;
-        ctx.fillStyle = "#fef9c3";
-        ctx.beginPath();
-        ctx.roundRect(410, 304, 12, 18, 4);
-        ctx.fill();
-        ctx.restore();
-
-        // 9. Колёса
+        bgGrad.addColorStop(0, "#1e3a8a"); bgGrad.addColorStop(0.55, "#0f172a"); bgGrad.addColorStop(1, "#060913");
+        ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, 512, 512);
+        ctx.save(); ctx.strokeStyle = "rgba(56, 189, 248, 0.14)"; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(0, 120); ctx.lineTo(512, 60); ctx.moveTo(0, 240); ctx.lineTo(512, 190); ctx.moveTo(0, 360); ctx.lineTo(512, 330); ctx.moveTo(110, 0); ctx.lineTo(60, 512); ctx.moveTo(270, 0); ctx.lineTo(230, 512); ctx.moveTo(420, 0); ctx.lineTo(390, 512); ctx.stroke();
+        ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 18; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 10; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(75, 290); ctx.lineTo(185, 220); ctx.lineTo(295, 235); ctx.lineTo(395, 130); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.shadowColor = "rgba(239, 68, 68, 0.7)"; ctx.shadowBlur = 20;
+        const pinGrad = ctx.createLinearGradient(375, 65, 415, 135); pinGrad.addColorStop(0, "#ff6b6b"); pinGrad.addColorStop(1, "#dc2626");
+        ctx.fillStyle = pinGrad; ctx.beginPath(); ctx.arc(395, 95, 26, Math.PI * 0.8, Math.PI * 2.2); ctx.lineTo(395, 142); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(395, 95, 10, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        ctx.save(); const beamGrad = ctx.createLinearGradient(415, 315, 512, 330); beamGrad.addColorStop(0, "rgba(253, 224, 71, 0.75)"); beamGrad.addColorStop(1, "rgba(253, 224, 71, 0)");
+        ctx.fillStyle = beamGrad; ctx.beginPath(); ctx.moveTo(418, 305); ctx.lineTo(512, 265); ctx.lineTo(512, 375); ctx.lineTo(418, 328); ctx.closePath(); ctx.fill(); ctx.restore();
+        ctx.fillStyle = "rgba(0, 0, 0, 0.65)"; ctx.beginPath(); ctx.ellipse(250, 368, 185, 18, 0, 0, Math.PI * 2); ctx.fill();
+        const bodyGrad = ctx.createLinearGradient(75, 185, 75, 330); bodyGrad.addColorStop(0, "#ffffff"); bodyGrad.addColorStop(0.75, "#e2e8f0"); bodyGrad.addColorStop(1, "#94a3b8");
+        ctx.fillStyle = bodyGrad; ctx.beginPath(); ctx.roundRect(75, 185, 235, 145, 18); ctx.fill();
+        const stripeGrad = ctx.createLinearGradient(75, 240, 310, 240); stripeGrad.addColorStop(0, "#1d4ed8"); stripeGrad.addColorStop(1, "#3b82f6");
+        ctx.fillStyle = stripeGrad; ctx.fillRect(75, 242, 235, 26);
+        const cabGrad = ctx.createLinearGradient(320, 215, 320, 330); cabGrad.addColorStop(0, "#3b82f6"); cabGrad.addColorStop(0.6, "#1d4ed8"); cabGrad.addColorStop(1, "#1e3a8a");
+        ctx.fillStyle = cabGrad; ctx.beginPath(); ctx.roundRect(320, 218, 102, 112, [6, 26, 14, 6]); ctx.fill();
+        const glassGrad = ctx.createLinearGradient(340, 230, 410, 278); glassGrad.addColorStop(0, "#0f172a"); glassGrad.addColorStop(0.5, "#1e293b"); glassGrad.addColorStop(1, "#38bdf8");
+        ctx.fillStyle = glassGrad; ctx.beginPath(); ctx.roundRect(342, 230, 68, 46, [4, 16, 6, 4]); ctx.fill();
+        ctx.save(); ctx.shadowColor = "#fef08a"; ctx.shadowBlur = 15; ctx.fillStyle = "#fef9c3"; ctx.beginPath(); ctx.roundRect(410, 304, 12, 18, 4); ctx.fill(); ctx.restore();
         const drawWheel = function(wx, wy) {
-          ctx.fillStyle = "#090d16";
-          ctx.beginPath(); ctx.arc(wx, wy, 38, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#090d16"; ctx.beginPath(); ctx.arc(wx, wy, 38, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = "#334155"; ctx.lineWidth = 4; ctx.stroke();
-
-          const rimGrad = ctx.createRadialGradient(wx - 5, wy - 5, 3, wx, wy, 20);
-          rimGrad.addColorStop(0, "#f8fafc");
-          rimGrad.addColorStop(1, "#64748b");
-          ctx.fillStyle = rimGrad;
-          ctx.beginPath(); ctx.arc(wx, wy, 19, 0, Math.PI * 2); ctx.fill();
-
-          ctx.fillStyle = "#1d4ed8";
-          ctx.beginPath(); ctx.arc(wx, wy, 7, 0, Math.PI * 2); ctx.fill();
+          const rimGrad = ctx.createRadialGradient(wx - 5, wy - 5, 3, wx, wy, 20); rimGrad.addColorStop(0, "#f8fafc"); rimGrad.addColorStop(1, "#64748b");
+          ctx.fillStyle = rimGrad; ctx.beginPath(); ctx.arc(wx, wy, 19, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#1d4ed8"; ctx.beginPath(); ctx.arc(wx, wy, 7, 0, Math.PI * 2); ctx.fill();
         };
-        drawWheel(135, 336);
-        drawWheel(250, 336);
-        drawWheel(372, 336);
-
-        // 10. Плашка ТРАНСМАШ
-        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-        ctx.beginPath();
-        ctx.roundRect(96, 405, 320, 52, 14);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "900 32px Inter, Arial, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("ТРАНСМАШ", 256, 442);
-
+        drawWheel(135, 336); drawWheel(250, 336); drawWheel(372, 336);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)"; ctx.beginPath(); ctx.roundRect(96, 405, 320, 52, 14); ctx.fill();
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.4)"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#f8fafc"; ctx.font = "900 32px Inter, Arial, sans-serif"; ctx.textAlign = "center"; ctx.fillText("ТРАНСМАШ", 256, 442);
         const pngData = c.toDataURL("image/png");
         const touchIcon = document.getElementById("appTouchIcon");
         const favIcon = document.getElementById("appFavIcon");
@@ -1035,7 +699,7 @@
         if (favIcon) favIcon.href = pngData;
       } catch (e) {}
     })();
-    
+
     loadData(false);
   </script>
 </body>
