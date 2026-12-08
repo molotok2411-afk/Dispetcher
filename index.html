@@ -628,7 +628,10 @@
 
       if (allPoints.length > 0) {
         window.currentDriverPoints = allPoints;
-        html += `<button class="action-btn route-all-btn" id="buildRouteBtn" onclick="launchSmartDayRoute()">🧭 Единый маршрут на день (${allPoints.length} точек)</button>`;
+        const btnLabel = allPoints.length === 1
+          ? "🧭 Построить маршрут к точке"
+          : "🧭 Единый маршрут на день (" + allPoints.length + " точек)";
+        html += `<button class="action-btn route-all-btn" id="dayRouteBtn" onclick="openDayRoute()">${btnLabel}</button>`;
       }
 
       html += cardsHtml || '<div class="status-msg">По этому водителю нет активных заявок.</div>';
@@ -636,6 +639,40 @@
       listPage.classList.remove("active");
       detailsPage.classList.add("active");
       window.scrollTo(0, 0);
+    }
+
+    async function openDayRoute() {
+      const pts = window.currentDriverPoints || [];
+      if (pts.length === 0) return;
+
+      const host = "https:" + "//yandex.ru";
+      const mapsPath = "/" + "maps/";
+
+      // Если точка одна — сразу открываем проверенный поиск без ошибки Safari
+      if (pts.length === 1) {
+        const q = refineAddressForMap(pts[0]);
+        window.location.href = host + mapsPath + "?mode=search&text=" + encodeURIComponent(q);
+        return;
+      }
+
+      // Если точек несколько — запрашиваем точные GPS-координаты через наш Google Apps Script
+      const btn = document.getElementById("dayRouteBtn");
+      const oldText = btn.innerText;
+      btn.innerText = "⏳ Строим маршрут по точкам...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(API_URL + "?geo=" + encodeURIComponent(JSON.stringify(pts)));
+        const data = await res.json();
+        if (data && data.coords && data.coords.length > 1) {
+          window.location.href = host + mapsPath + "?mode=routes&rtext=~" + data.coords.join("~") + "&rtt=auto";
+          return;
+        }
+      } catch (e) {}
+
+      btn.innerText = oldText;
+      btn.disabled = false;
+      window.location.href = host + mapsPath + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(pts[0]));
     }
 
     function openUnassignedPage(rowIndex) {
