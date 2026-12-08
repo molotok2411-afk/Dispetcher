@@ -241,6 +241,7 @@
     let tableAddrDict = {};
     let currentFilter = "all";
     let selectedDate = "current";
+    const COMPANY_MAIN_PHONE = "+74957803760"; // Укажите общий городской номер компании
 
     function hapticTap(ms) {
       try {
@@ -553,18 +554,19 @@
       if (depFio) html += '<div class="detail-row"><span class="detail-lbl">🏢 Заказчик</span>' + depFio + '</div>';
       if (isFilled(getCell(row, 7))) html += '<div class="detail-row"><span class="detail-lbl">📝 Примечание</span>' + getCell(row, 7) + '</div>';
 
-      if (tel) {
-        const digits = tel.replace(/\D/g, "");
-        if (digits.length >= 7) {
-          let dialNum = digits;
-          if (dialNum.length === 11 && dialNum.charAt(0) === "8") dialNum = "+7" + dialNum.slice(1);
-          else if (dialNum.length === 10) dialNum = "+7" + dialNum;
-          else if (dialNum.length === 7) dialNum = "+7495" + dialNum;
-          html += `<a class="call-btn" href="tel:${dialNum}" onclick="hapticTap(20)">📞 Позвонить заказчику (${tel})</a>`;
-        } else {
-          html += `<button class="call-btn" onclick="copyPhoneExt('${tel.replace(/'/g, "\\'")}')">☎️ Внутренний тел.: ${tel} (скопировать)</button>`;
-        }
-      }
+     if (tel) {
+     const digits = tel.replace(/\D/g, "");
+     if (digits.length >= 7) {
+       let dialNum = digits;
+       if (dialNum.length === 11 && dialNum.charAt(0) === "8") dialNum = "+7" + dialNum.slice(1);
+       else if (dialNum.length === 10) dialNum = "+7" + dialNum;
+       else if (dialNum.length === 7) dialNum = "+7495" + dialNum;
+       html += `<a class="call-btn" href="tel:${dialNum}" onclick="hapticTap(20)">📞 Позвонить заказчику (${tel})</a>`;
+     } else if (digits.length > 0) {
+       const fullExtDial = COMPANY_MAIN_PHONE + "," + digits;
+       html += `<a class="call-btn" href="tel:${fullExtDial}" onclick="hapticTap(20)">📞 Позвонить (${COMPANY_MAIN_PHONE}, доб. ${tel})</a>`;
+     }
+   }
 
       html += `<button class="copy-btn" onclick="copyRouteText(${i})">📋 Скопировать данные рейса</button>`;
       html += '</div>';
