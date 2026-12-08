@@ -116,6 +116,11 @@
     const API_URL = "https://google.com";
     let tableData = [];
 
+    function col(arr, idx) {
+      if (!arr || !Array.isArray(arr)) return "";
+      return arr.slice(idx, idx + 1).pop();
+    }
+
     async function loadData(isManual) {
       const btn = document.getElementById("refreshBtn");
       if (isManual) btn.innerText = "⏳ ...";
@@ -134,7 +139,7 @@
           document.getElementById("page-list").classList.add("active");
         }
       } catch (err) {
-        document.getElementById("loader").innerHTML = "❌ Ошибка загрузки данных. Проверьте ссылку API.";
+        document.getElementById("loader").innerHTML = "❌ Ошибка загрузки данных: " + err.message;
       } finally {
         btn.innerText = "🔄 Обновить";
       }
@@ -146,26 +151,23 @@
       return str !== "" && str !== "0" && str !== "0.0";
     }
 
-    // Безопасное умное разделение нескольких адресов без сложных регулярных выражений
     function splitSmartAddresses(rawAddr) {
       if (!rawAddr) return [];
       let cleaned = String(rawAddr).replace(/^\d+\s*!+\s*/, "").trim();
       if (!cleaned) return [];
 
-      // 1. Делим по "+", ";" и переносу строки
       let roughParts = cleaned.split("+").join("|||").split(";").join("|||").split("\n").join("|||").split("|||");
       let result = [];
 
       for (let i = 0; i < roughParts.length; i++) {
-        let part = roughParts[i].trim();
+        let part = roughParts.slice(i, i + 1).pop().trim();
         if (!part) continue;
 
-        // 2. Разделяем по запятой или пробелу после номера дома перед новым словом с заглавной буквы
         let words = part.split(" ");
         let currentAddr = [];
 
         for (let w = 0; w < words.length; w++) {
-          let word = words[w];
+          let word = words.slice(w, w + 1).pop();
           if (!word) continue;
 
           if (currentAddr.length > 0) {
@@ -173,7 +175,6 @@
             let prevClean = prev.replace(/[,.;]+$/, "");
             let wordClean = word.replace(/^[,.;]+/, "");
 
-            // Проверяем: предыдущее слово заканчивается цифрой (номер дома) или это "стр.1", а текущее начинается с заглавной буквы
             let prevHasDigit = /\d/.test(prevClean) && !/^\d{6}$/.test(prevClean);
             let prevEndsComma = /,$/.test(prev);
             let startsCapital = /^[А-ЯЁA-Z]/.test(wordClean);
@@ -202,19 +203,19 @@
       let unassignedList = [];
 
       for (let i = 1; i < tableData.length; i++) {
-        const row = tableData[i];
-        if (!row || (!isFilled(row[0]) && !isFilled(row[6]))) continue;
+        const row = col(tableData, i);
+        if (!row || (!isFilled(col(row, 0)) && !isFilled(col(row, 6)))) continue;
 
         if (query) {
           const rowText = row.slice(0, 14).join(" ").toLowerCase();
           if (!rowText.includes(query)) continue;
         }
 
-        let driverName = isFilled(row[13]) ? String(row[13]).trim() : "";
+        let driverName = isFilled(col(row, 13)) ? String(col(row, 13)).trim() : "";
         if (driverName) {
           driverCounts[driverName] = (driverCounts[driverName] || 0) + 1;
         } else {
-          let destination = isFilled(row[6]) ? String(row[6]).trim() : "Пункт не указан";
+          let destination = isFilled(col(row, 6)) ? String(col(row, 6)).trim() : "Пункт не указан";
           unassignedList.push({ rowIndex: i, destination: destination });
         }
       }
@@ -223,9 +224,13 @@
       const container = document.getElementById("driver-list-container");
       let html = "";
 
+      unassignedList.forEach(item => {
+        html += `
+          <button class="driver-btn" style="border-left-color: #ef4444;" onclick="openUnassignedPage(${item.rowIndex})">
 Используйте код с осторожностью.
-unassignedList.forEach(item => {
-html += <button class="driver-btn" style="border-left-color: #ef4444;" onclick="openUnassignedPage(${item.rowIndex})"> <span style="color: #dc2626; font-weight: 900;">⚠️ Не распределено / ${item.destination}</span> </button>;
+⚠️ Не распределено / ${item.destination}
+
+`;
 });
 html += sortedDrivers.map(driver => {
 const cnt = driverCounts[driver];
@@ -249,30 +254,30 @@ return ${idx + 1}. <a class="map-link" href="${url}" target="_blank">${p} 🗺</
 ");
 }
 function renderRecordCard(i, isUnassigned) {
-const row = tableData[i];
-const rawAddr = isFilled(row[6]) ? String(row[6]).trim() : "";
-const isUrgent = /!!/.test(rawAddr) || /срочн/i.test(String(row[7] || ""));
+const row = col(tableData, i);
+const rawAddr = isFilled(col(row, 6)) ? String(col(row, 6)).trim() : "";
+const isUrgent = /!!/.test(rawAddr) || /срочн/i.test(String(col(row, 7) || ""));
 let cardBorderStyle = isUnassigned ? 'border-left: 8px solid #ef4444;' : (isUrgent ? 'border-left: 8px solid #f59e0b;' : '');
 let html = '';
 if (isUrgent) html += '🔥 СРОЧНАЯ ЗАЯВКА';
-let dateStr = isFilled(row[0]) ? String(row[0]).trim() : "";
-let timeStr = isFilled(row[1]) ? String(row[1]).trim() : "";
+let dateStr = isFilled(col(row, 0)) ? String(col(row, 0)).trim() : "";
+let timeStr = isFilled(col(row, 1)) ? String(col(row, 1)).trim() : "";
 if (dateStr || timeStr) {
 html += '📌 Дата и время: ' + (dateStr + ' ' + timeStr).trim() + '';
 }
-let dep = isFilled(row[3]) ? String(row[3]).trim() : "";
-let fio = isFilled(row[4]) ? String(row[4]).trim() : "";
-let tel = isFilled(row[5]) ? String(row[5]).trim() : "";
+let dep = isFilled(col(row, 3)) ? String(col(row, 3)).trim() : "";
+let fio = isFilled(col(row, 4)) ? String(col(row, 4)).trim() : "";
+let tel = isFilled(col(row, 5)) ? String(col(row, 5)).trim() : "";
 let depFio = [dep, fio, tel ? '(' + tel + ')' : ''].filter(Boolean).join(' ');
 if (depFio) html += '🏢 Заказчик: ' + depFio + '';
 if (rawAddr) {
 html += '📍 Пункт назначения: ' + formatAddressesHtml(rawAddr) + '';
 }
-if (isFilled(row[7])) html += '📝 Примечания: ' + row[7] + '';
-if (isFilled(row[8])) html += '📦 Габариты: ' + row[8] + '';
-if (isFilled(row[9])) html += '⚖️ Вес: ' + row[9] + ' кг';
-if (isFilled(row[10])) html += '👥 Пассажиры: ' + row[10] + ' чел.';
-if (isFilled(row[12])) html += '🚗 Гос. номер: ' + row[12] + '';
+if (isFilled(col(row, 7))) html += '📝 Примечания: ' + col(row, 7) + '';
+if (isFilled(col(row, 8))) html += '📦 Габариты: ' + col(row, 8) + '';
+if (isFilled(col(row, 9))) html += '⚖️ Вес: ' + col(row, 9) + ' кг';
+if (isFilled(col(row, 10))) html += '👥 Пассажиры: ' + col(row, 10) + ' чел.';
+if (isFilled(col(row, 12))) html += '🚗 Гос. номер: ' + col(row, 12) + '';
 html += '';
 return html;
 }
@@ -284,12 +289,12 @@ let html = '🚚 Водитель: ' + driverName + '';
 let cardsHtml = '';
 let allPoints = [];
 for (let i = 1; i < tableData.length; i++) {
-const row = tableData[i];
-if (!row || (!isFilled(row[0]) && !isFilled(row[6]))) continue;
-if (String(row[13]).trim() === driverName) {
+const row = col(tableData, i);
+if (!row || (!isFilled(col(row, 0)) && !isFilled(col(row, 6)))) continue;
+if (String(col(row, 13)).trim() === driverName) {
 cardsHtml += renderRecordCard(i, false);
-if (isFilled(row[6])) {
-splitSmartAddresses(row[6]).forEach(pt => {
+if (isFilled(col(row, 6))) {
+splitSmartAddresses(col(row, 6)).forEach(pt => {
 if (pt) allPoints.push(encodeURIComponent(pt));
 });
 }
@@ -309,7 +314,8 @@ function openUnassignedPage(rowIndex) {
 const listPage = document.getElementById("page-list");
 const detailsPage = document.getElementById("page-details");
 const detailsContent = document.getElementById("driver-details-content");
-let destination = isFilled(tableData[rowIndex][6]) ? String(tableData[rowIndex][6]).trim() : "Пункт не указан";
+const row = col(tableData, rowIndex);
+let destination = isFilled(col(row, 6)) ? String(col(row, 6)).trim() : "Пункт не указан";
 let html = '⚠️ Не распределено / ' + destination + '';
 html += renderRecordCard(rowIndex, true);
 detailsContent.innerHTML = html;
@@ -323,4 +329,7 @@ document.getElementById("page-list").classList.add("active");
 window.scrollTo(0, 0);
 }
 loadData(false);
-</html>
+
+
+
+<FollowUp>
