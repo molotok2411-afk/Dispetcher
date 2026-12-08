@@ -498,7 +498,7 @@
       return html;
     }
 
-    function openDriverPage(driverName) {
+   function openDriverPage(driverName) {
       const listPage = document.getElementById("page-list");
       const detailsPage = document.getElementById("page-details");
       const detailsContent = document.getElementById("driver-details-content");
@@ -514,15 +514,20 @@
           cardsHtml += renderRecordCard(i, false);
           if (isFilled(getCell(row, 6))) {
             splitSmartAddresses(getCell(row, 6)).forEach(pt => {
-              if (pt) allPoints.push(pt);
+              if (pt) {
+                const fullPt = refineAddressForMap(pt);
+                allPoints.push(encodeURIComponent(fullPt));
+              }
             });
           }
         }
       }
 
       if (allPoints.length > 0) {
-        window.currentDriverPoints = allPoints;
-        html += `<button class="action-btn route-all-btn" id="buildRouteBtn" onclick="launchSmartDayRoute()">🧭 Единый маршрут на день (${allPoints.length} точек)</button>`;
+        const baseMap = "https:" + "//yandex.ru" + "/" + "maps/";
+        const finishBase = encodeURIComponent("Москва, Лесная улица, 28с3");
+        const fullMapUrl = baseMap + "?mode=routes&rtext=~" + allPoints.join("~") + "~" + finishBase + "&rtt=auto";
+        html += `<a class="action-btn route-all-btn" href="${fullMapUrl}">🧭 Единый маршрут на день (${allPoints.length} точек)</a>`;
       }
 
       html += cardsHtml || '<div class="status-msg">По этому водителю нет активных заявок.</div>';
