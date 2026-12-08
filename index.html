@@ -279,9 +279,9 @@
     let tableData = [];
 
     // Безопасное извлечение значения из массива без риска потери индексов при копировании
-        function getCell(arr, idx) {
-      if (!arr || !Array.isArray(arr) || arr.length <= idx) return "";
-      return arr.slice(idx, idx + 1).pop();
+      function getCell(arr, idx) {
+      if (!arr || arr[idx] === undefined || arr[idx] === null) return "";
+      return arr[idx];
     }
 
     async function loadData(isManual) {
