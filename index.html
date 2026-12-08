@@ -635,7 +635,7 @@
       return html;
     }
 
-   function openDriverPage(driverName) {
+    function openDriverPage(driverName) {
       hapticTap(15);
       const listPage = document.getElementById("page-list");
       const detailsPage = document.getElementById("page-details");
@@ -644,6 +644,7 @@
       let html = '<div class="driver-hero">🚚 ' + driverName + '</div>';
       let cardsHtml = '';
       let allPoints = [];
+      let allCoords = [];
 
       for (let i = 1; i < tableData.length; i++) {
         const row = getCell(tableData, i);
@@ -652,20 +653,36 @@
           cardsHtml += renderRecordCard(i, false);
           if (isFilled(getCell(row, 6))) {
             splitSmartAddresses(getCell(row, 6)).forEach(pt => {
-              if (pt) {
-                const fullPt = refineAddressForMap(pt);
-                allPoints.push(encodeURIComponent(fullPt));
-              }
+              if (pt) allPoints.push(pt);
             });
+          }
+          const gpsStr = String(getCell(row, 15) || "").trim();
+          if (gpsStr) {
+            gpsStr.split("~").forEach(c => { if (c) allCoords.push(c); });
           }
         }
       }
 
-      if (allPoints.length > 0) {
-        const baseMap = "https:" + "//yandex.ru" + "/" + "maps/";
-        const finishBase = encodeURIComponent("Москва, Лесная улица, 28с3");
-        const fullMapUrl = baseMap + "?mode=routes&rtext=~" + allPoints.join("~") + "~" + finishBase + "&rtt=auto";
-        html += `<a class="action-btn route-all-btn" href="${fullMapUrl}">🧭 Единый маршрут на день (${allPoints.length} точек)</a>`;
+      const totalPoints = allPoints.length;
+      if (totalPoints > 0) {
+        const host = "https:" + "//yandex.ru";
+        const mapsPath = "/" + "maps/";
+        let finalUrl = "";
+
+        if (totalPoints === 1) {
+          const singleQ = refineAddressForMap(allPoints.shift());
+          finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(singleQ);
+        } else if (allCoords.length > 0) {
+          finalUrl = host + mapsPath + "?mode=routes&rtext=~" + allCoords.join("~") + "~55.781389,37.593611&rtt=auto";
+        } else {
+          const firstQ = refineAddressForMap(allPoints.shift());
+          finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(firstQ);
+        }
+
+        const btnLabel = totalPoints === 1
+          ? "🧭 Построить маршрут к точке (1 точка)"
+          : "🧭 Единый маршрут на день (" + totalPoints + " точек)";
+        html += `<a class="action-btn route-all-btn" href="${finalUrl}">${btnLabel}</a>`;
       }
 
       html += cardsHtml || '<div class="status-msg">По этому водителю нет активных заявок.</div>';
