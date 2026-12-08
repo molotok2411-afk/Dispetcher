@@ -362,10 +362,10 @@
       const baseNum = match.slice(1, 2).pop();
       const regNum = match.slice(2, 3).pop();
       const regStyle = "border-left:1.5px solid #1e293b;padding:2px 5px;font-size:10px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;background:#f8fafc;line-height:1;";
-      const flagHtml = `<span style="display:flex;flex-direction:column;width:13px;height:6px;margin-top:2px;border:0.5px solid #cbd5e1;overflow:hidden;"><span style="height:2px;background:#ffffff;display:block;"></span><span style="height:2px;background:#0039a6;display:block;"></span><span style="height:2px;background:#d52b1e;display:block;"></span></span>`;
-      return `<span style="${wrapStyle}"><span style="display:inline-flex;align-items:center;padding:3px 6px;letter-spacing:0.5px;">${baseNum}</span><span style="${regStyle}"><span>${regNum}</span>${flagHtml}</span></span>`;
+      const rusFlagHtml = `<span style="display:inline-flex;align-items:center;gap:2px;margin-top:2px;"><span style="font-size:6px;font-weight:900;letter-spacing:-0.2px;color:#1e293b;">RUS</span><span style="display:flex;flex-direction:column;width:10px;height:6px;border:0.5px solid #cbd5e1;overflow:hidden;"><span style="height:2px;background:#ffffff;display:block;"></span><span style="height:2px;background:#0039a6;display:block;"></span><span style="height:2px;background:#d52b1e;display:block;"></span></span></span>`;
+      return `<span style="${wrapStyle}"><span style="display:inline-flex;align-items:center;padding:3px 6px;letter-spacing:0.5px;">${baseNum}</span><span style="${regStyle}"><span>${regNum}</span>${rusFlagHtml}</span></span>`;
     }
-
+    
     function getAvatarProps(name) {
       const colors = ["#2563eb", "#059669", "#d97706", "#7c3aed", "#db2777", "#0891b2", "#4f46e5"];
       let hash = 0;
