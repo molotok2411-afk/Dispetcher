@@ -1,517 +1,380 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0f172a">
-  <title>Диспетчерская панель</title>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+ <title>Диспетчерская панель</title>
+ <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@500;700;900&display=swap" rel="stylesheet">
+ <style>
+ * {
+ box-sizing: border-box;
+ -webkit-tap-highlight-color: transparent;
+ }
 
-    body {
-      font-family: 'Roboto', -apple-system, sans-serif;
-      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
-      background-attachment: fixed;
-      margin: 0;
-      padding: 0;
-      color: #0f172a;
-      min-height: 100vh;
-    }
+ body {
+ font-family: 'Roboto', -apple-system, sans-serif;
+ background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+ background-attachment: fixed;
+ margin: 0;
+ padding: 0;
+ color: #0f172a;
+ min-height: 100vh;
+ }
 
-    .app-screen {
-      width: 100%;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
+ .app-screen {
+ width: 100%;
+ min-height: 100vh;
+ display: flex;
+ flex-direction: column;
+ }
 
-    .app-header {
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(10px);
-      color: #ffffff;
-      padding: 18px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
+ .app-header {
+ background: rgba(15, 23, 42, 0.85);
+ backdrop-filter: blur(10px);
+ color: #ffffff;
+ padding: 20px 24px;
+ position: sticky;
+ top: 0;
+ z-index: 100;
+ display: flex;
+ align-items: center;
+ gap: 16px;
+ box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+ border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+ }
 
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+ .app-header h1 {
+ margin: 0;
+ font-size: 24px;
+ font-weight: 900;
+ text-transform: uppercase;
+ letter-spacing: 0.5px;
+ color: #f8fafc;
+ }
 
-    .app-header h1 {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #f8fafc;
-    }
+ .content-padding {
+ padding: 16px;
+ flex: 1;
+ max-width: 800px;
+ width: 100%;
+ margin: 0 auto;
+ }
 
-    .refresh-btn {
-      background: rgba(255, 255, 255, 0.15);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+ .screen-page {
+ display: none;
+ }
 
-    .refresh-btn:active {
-      background: rgba(255, 255, 255, 0.3);
-      transform: scale(0.96);
-    }
+ .screen-page.active {
+ display: block;
+ }
 
-    .content-padding {
-      padding: 16px;
-      flex: 1;
-      max-width: 800px;
-      width: 100%;
-      margin: 0 auto;
-    }
+ .section-title {
+ color: #ffffff;
+ font-size: 22px;
+ font-weight: 900;
+ margin: 12px 0 20px 0;
+ text-transform: uppercase;
+ text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+ }
 
-    .screen-page {
-      display: none;
-    }
+ .driver-list {
+ display: flex;
+ flex-direction: column;
+ gap: 14px;
+ width: 100%;
+ }
 
-    .screen-page.active {
-      display: block;
-    }
+ .driver-btn {
+ background: rgba(255, 255, 255, 0.95);
+ color: #0f172a;
+ padding: 20px 22px;
+ border-radius: 16px;
+ font-size: 20px;
+ font-weight: 700;
+ cursor: pointer;
+ border: none;
+ border-left: 8px solid #f59e0b;
+ outline: none;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ width: 100%;
+ box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+ transition: all 0.2s ease;
+ text-align: left;
+ }
 
-    .search-box {
-      width: 100%;
-      padding: 16px 18px;
-      border-radius: 16px;
-      border: none;
-      font-size: 18px;
-      font-weight: 700;
-      margin-bottom: 16px;
-      background: rgba(255, 255, 255, 0.95);
-      color: #0f172a;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-      outline: none;
-    }
+ .driver-btn:active {
+ background: #f59e0b;
+ color: #ffffff;
+ transform: scale(0.98);
+ }
 
-    .section-title {
-      color: #ffffff;
-      font-size: 20px;
-      font-weight: 900;
-      margin: 8px 0 18px 0;
-      text-transform: uppercase;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
-    }
+ .driver-btn::after {
+ content: '➔';
+ color: #6366f1;
+ font-size: 24px;
+ font-weight: 900;
+ margin-left: 12px;
+ flex-shrink: 0;
+ }
 
-    .driver-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      width: 100%;
-    }
+ .driver-btn:active::after {
+ color: #ffffff;
+ }
 
-    .driver-btn {
-      background: rgba(255, 255, 255, 0.95);
-      color: #0f172a;
-      padding: 18px 20px;
-      border-radius: 16px;
-      font-size: 19px;
-      font-weight: 700;
-      cursor: pointer;
-      border: none;
-      border-left: 8px solid #f59e0b;
-      outline: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-      transition: all 0.2s ease;
-      text-align: left;
-    }
+ .back-btn {
+ background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+ color: #ffffff;
+ border: none;
+ padding: 18px 24px;
+ border-radius: 16px;
+ font-size: 20px;
+ font-weight: 900;
+ cursor: pointer;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 12px;
+ margin-bottom: 20px;
+ width: 100%;
+ box-shadow: 0 6px 18px rgba(245, 158, 11, 0.4);
+ transition: transform 0.1s ease;
+ }
 
-    .driver-btn:active {
-      background: #f59e0b;
-      color: #ffffff;
-      transform: scale(0.98);
-    }
+ .back-btn:active {
+ transform: scale(0.98);
+ }
 
-    .badge-count {
-      background: #e0e7ff;
-      color: #3730a3;
-      padding: 4px 10px;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 900;
-      margin-left: 10px;
-      flex-shrink: 0;
-    }
+ .info-card {
+ background: rgba(255, 255, 255, 0.95);
+ border-radius: 18px;
+ padding: 20px 24px;
+ margin-bottom: 16px;
+ box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+ border-left: 8px solid #3b82f6;
+ }
 
-    .action-btn {
-      border: none;
-      padding: 16px 22px;
-      border-radius: 16px;
-      font-size: 19px;
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 16px;
-      width: 100%;
-      text-decoration: none;
-      color: #ffffff;
-      transition: transform 0.1s ease;
-    }
+ .info-card p {
+ margin: 14px 0;
+ line-height: 1.5;
+ font-size: 20px;
+ color: #1e293b;
+ }
 
-    .action-btn:active {
-      transform: scale(0.98);
-    }
+ .info-card strong {
+ color: #1e3a8a;
+ font-weight: 900;
+ }
 
-    .back-btn {
-      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.4);
-    }
-
-    .route-all-btn {
-      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
-    }
-
-    .info-card {
-      background: rgba(255, 255, 255, 0.95);
-      border-radius: 18px;
-      padding: 20px 22px;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-      border-left: 8px solid #3b82f6;
-    }
-
-    .info-card p {
-      margin: 12px 0;
-      line-height: 1.45;
-      font-size: 19px;
-      color: #1e293b;
-    }
-
-    .info-card strong {
-      color: #1e3a8a;
-      font-weight: 900;
-    }
-
-    .urgent-tag {
-      display: inline-block;
-      background: #fee2e2;
-      color: #dc2626;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: 900;
-      margin-bottom: 6px;
-    }
-
-    .map-link {
-      color: #2563eb;
-      text-decoration: underline;
-      font-weight: 700;
-      display: inline-block;
-      margin: 3px 0;
-    }
-
-    .status-msg {
-      text-align: center;
-      color: #ffffff;
-      padding: 40px 20px;
-      font-size: 20px;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.1);
-      backdrop-filter: blur(8px);
-      border-radius: 18px;
-      border: 2px dashed rgba(255, 255, 255, 0.3);
-    }
-  </style>
+ .status-msg {
+ text-align: center;
+ color: #ffffff;
+ padding: 40px 20px;
+ font-size: 22px;
+ font-weight: 700;
+ background: rgba(255, 255, 255, 0.1);
+ backdrop-filter: blur(8px);
+ border-radius: 18px;
+ border: 2px dashed rgba(255, 255, 255, 0.3);
+ }
+ </style>
 </head>
 <body>
 
-  <div class="app-screen">
-    <div class="app-header">
-      <div class="header-left">
-        <span style="font-size:30px;">🚛</span>
-        <h1>Диспетчерская</h1>
-      </div>
-      <button class="refresh-btn" onclick="loadData(true)" id="refreshBtn">🔄 Обновить</button>
-    </div>
+ <div class="app-screen">
+ <div class="app-header">
+ <span style="font-size:32px;">🚛</span>
+ <h1>Диспетчерская</h1>
+ </div>
 
-    <div class="content-padding">
-      <div id="loader" class="status-msg">⏳ Загрузка данных...</div>
+ <div class="content-padding">
+ <div id="loader" class="status-msg">⏳ Загрузка данных...</div>
 
-      <div id="page-list" class="screen-page">
-        <input type="text" id="searchInput" class="search-box" placeholder="🔍 Поиск: водитель, авто, адрес, заказчик..." oninput="renderDriverList()">
-        <div class="section-title">👤 Выберите водителя / заявку:</div>
-        <div id="driver-list-container" class="driver-list"></div>
-      </div>
+ <div id="page-list" class="screen-page">
+ <div class="section-title">👤 Выберите водителя / заявку:</div>
+ <div id="driver-list-container" class="driver-list"></div>
+ </div>
 
-      <div id="page-details" class="screen-page">
-        <button class="action-btn back-btn" onclick="openListPage()">
-          <span>⬅️ Вернуться к списку</span>
-        </button>
-        <div id="driver-details-content"></div>
-      </div>
-    </div>
-  </div>
-   <script>
-    const API_URL = "https://google.com";
-    let tableData = [];
+ <div id="page-details" class="screen-page">
+ <button class="back-btn" onclick="openListPage()">
+ <span>⬅️ Вернуться к списку</span>
+ </button>
+ <div id="driver-details-content"></div>
+ </div>
+ </div>
+ </div>
 
-    // Безопасное извлечение значения из массива без риска потери индексов при копировании
-    function getCell(arr, idx) {
-      if (!arr || !Array.isArray(arr) || arr.length <= idx) return "";
-      return arr.slice(idx, idx + 1).pop();
-    }
+ <script>
+ const API_URL = "https://script.google.com/macros/s/AKfycbxlSHdkO8OWYtCwpdkIrwtrwzj17j_AI_svixpz-7i9TsvHuid18TRjamjIz3OVN8d75g/exec";
+ let tableData = [];
 
-    async function loadData(isManual) {
-      const btn = document.getElementById("refreshBtn");
-      if (isManual) btn.innerText = "⏳ ...";
-      try {
-        const response = await fetch(API_URL);
-        tableData = await response.json();
+ async function loadData() {
+ try {
+ const response = await fetch(API_URL);
+ tableData = await response.json();
 
-        if (tableData && tableData.error) {
-          document.getElementById("loader").innerHTML = "❌ " + tableData.error;
-          return;
-        }
+ if (tableData.error) {
+ document.getElementById("loader").innerHTML = "❌ " + tableData.error;
+ return;
+ }
 
-        renderDriverList();
-        document.getElementById("loader").style.display = "none";
-        if (!document.getElementById("page-details").classList.contains("active")) {
-          document.getElementById("page-list").classList.add("active");
-        }
-      } catch (err) {
-        document.getElementById("loader").innerHTML = "❌ Ошибка загрузки данных. Проверьте ссылку API.";
-      } finally {
-        btn.innerText = "🔄 Обновить";
-      }
-    }
+ renderDriverList();
+ document.getElementById("loader").style.display = "none";
+ document.getElementById("page-list").classList.add("active");
+ } catch (err) {
+ document.getElementById("loader").innerHTML = "❌ Ошибка загрузки данных. Проверьте ссылку API.";
+ }
+ }
 
-    function isFilled(val) {
-      if (val === null || val === undefined) return false;
-      const str = String(val).trim();
-      return str !== "" && str !== "0" && str !== "0.0";
-    }
+ function isFilled(val) {
+ if (val === null || val === undefined) return false;
+ const str = String(val).trim();
+ return str !== "" && str !== "0" && str !== "0.0";
+ }
 
-    // Умное разделение нескольких адресов (+, ;, перенос, запятая или пробел после номера дома)
-    function splitSmartAddresses(rawAddr) {
-      if (!rawAddr) return [];
-      let cleaned = String(rawAddr).replace(/^\d+\s*!+\s*/, "").trim();
-      if (!cleaned) return [];
+ // Возвращает чистый текст из первой ячейки (столбец 0 / A)
+ function getCellText(i) {
+ if (isFilled(tableData[i][0])) {
+ return String(tableData[i][0]).trim();
+ }
+ return "";
+ }
 
-      let roughParts = cleaned.split("+").join("|||").split(";").join("|||").split("\n").join("|||").split("|||");
-      let result = [];
+ function renderDriverList() {
+ let driversSet = new Set();
+ let unassignedList = [];
 
-      for (let i = 0; i < roughParts.length; i++) {
-        let part = getCell(roughParts, i).trim();
-        if (!part) continue;
+ for (let i = 1; i < tableData.length; i++) {
+ let driverName = tableData[i][13];
+ if (driverName && String(driverName).trim() !== "") {
+ driversSet.add(String(driverName).trim());
+ } else {
+ let destination = isFilled(tableData[i][6]) ? String(tableData[i][6]).trim() : "Пункт не указан";
+ unassignedList.push({ rowIndex: i, destination: destination });
+ }
+ }
 
-        let words = part.split(" ");
-        let currentAddr = [];
+ let sortedDrivers = Array.from(driversSet).sort();
+ const container = document.getElementById("driver-list-container");
 
-        for (let w = 0; w < words.length; w++) {
-          let word = getCell(words, w);
-          if (!word) continue;
+ let html = "";
 
-          if (currentAddr.length > 0) {
-            let prev = currentAddr.slice(-1).pop();
-            let prevClean = prev.replace(/(,|\.|;)+$/, "");
-            let wordClean = word.replace(/^(,|\.|;)+/, "");
-            let firstChar = wordClean.charAt(0);
+ // Вывод нераспределенных заявок
+ unassignedList.forEach(item => {
+ html += `
+ <button class="driver-btn" style="border-left-color: #ef4444;" onclick="openUnassignedPage(${item.rowIndex})">
+ <span style="color: #dc2626; font-weight: 900;">⚠️ Не распределено / ${item.destination}</span>
+ </button>
+ `;
+ });
 
-            let prevHasDigit = /(0|1|2|3|4|5|6|7|8|9)/.test(prevClean) && prevClean.length !== 6;
-            let prevEndsComma = prev.slice(-1) === ",";
-            let startsCapital = firstChar && firstChar !== firstChar.toLowerCase() && firstChar === firstChar.toUpperCase();
-            let isSubPart = /^(стр|корп|кв|оф|пом|эт|лит|вл|секц|под|обл|р-н|г\.|п\.|дер|ул\.|пер\.|пр-т|ш\.)/i.test(wordClean);
+ // Вывод распределенных водителей
+ html += sortedDrivers.map(driver => `
+ <button class="driver-btn" onclick="openDriverPage('${driver.replace(/'/g, "\\'")}')">
+ <span>👤 ${driver}</span>
+ </button>
+ `).join('');
 
-            if ((prevHasDigit || prevEndsComma) && startsCapital && !isSubPart && currentAddr.length >= 2) {
-              result.push(currentAddr.join(" ").replace(/(,|\.|;)+$/, "").trim());
-              currentAddr = [wordClean];
-              continue;
-            }
-          }
-          currentAddr.push(word);
-        }
+ container.innerHTML = html;
+ }
 
-        if (currentAddr.length > 0) {
-          result.push(currentAddr.join(" ").replace(/(,|\.|;)+$/, "").trim());
-        }
-      }
+ function renderRecordCard(i, isUnassigned = false) {
+ let cardBorderStyle = isUnassigned ? 'border-left: 8px solid #ef4444;' : '';
+ let html = '<div class="info-card" style="' + cardBorderStyle + '">';
+ 
+ let firstCellContent = getCellText(i);
+ if (firstCellContent) {
+ html += '<p><strong>📌 Дата:</strong> ' + firstCellContent + '</p>';
+ }
 
-      return result.filter(Boolean);
-    }
+ let dep = isFilled(tableData[i][3]) ? String(tableData[i][3]).trim() : "";
+ let fio = isFilled(tableData[i][4]) ? String(tableData[i][4]).trim() : "";
+ let depFio = "";
+ if (dep && fio) { depFio = dep + " / " + fio; }
+ else if (dep) { depFio = dep; }
+ else if (fio) { depFio = fio; }
+ 
+ if (depFio) {
+ html += '<p><strong>🏢 Заказчик:</strong> ' + depFio + '</p>';
+ }
 
-    function renderDriverList() {
-      const query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-      let driverCounts = {};
-      let unassignedList = [];
+ if (isFilled(tableData[i][6])) {
+ html += '<p><strong>📍 Пункт назначения:</strong> ' + tableData[i][6] + '</p>';
+ }
+ 
+ if (isFilled(tableData[i][7])) {
+ html += '<p><strong>📝 Примечания:</strong> ' + tableData[i][7] + '</p>';
+ }
+ 
+ if (isFilled(tableData[i][8])) {
+ html += '<p><strong>📦 Габариты:</strong> ' + tableData[i][8] + '</p>';
+ }
+ 
+ if (isFilled(tableData[i][9])) {
+ html += '<p><strong>⚖️ Вес:</strong> ' + tableData[i][9] + ' кг</p>';
+ }
+ 
+ if (isFilled(tableData[i][10])) {
+ html += '<p><strong>👥 Пассажиры:</strong> ' + tableData[i][10] + ' чел.</p>';
+ }
+ 
+ if (isFilled(tableData[i][12])) {
+ html += '<p><strong>🚗 Гос. номер:</strong> ' + tableData[i][12] + '</p>';
+ }
 
-      for (let i = 1; i < tableData.length; i++) {
-        const row = getCell(tableData, i);
-        // Пропускаем пустые строки без даты и адреса
-        if (!row || (!isFilled(getCell(row, 0)) && !isFilled(getCell(row, 6)))) continue;
+ html += '</div>';
+ return html;
+ }
 
-        if (query) {
-          const rowText = row.slice(0, 14).join(" ").toLowerCase();
-          if (!rowText.includes(query)) continue;
-        }
+ function openDriverPage(driverName) {
+ const listPage = document.getElementById("page-list");
+ const detailsPage = document.getElementById("page-details");
+ const detailsContent = document.getElementById("driver-details-content");
 
-        let driverName = isFilled(getCell(row, 13)) ? String(getCell(row, 13)).trim() : "";
-        if (driverName) {
-          driverCounts[driverName] = (driverCounts[driverName] || 0) + 1;
-        } else {
-          let destination = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "Пункт не указан";
-          unassignedList.push({ rowIndex: i, destination: destination });
-        }
-      }
+ let html = '<div class="section-title">🚚 Водитель: ' + driverName + '</div>';
+ let foundRecords = false;
 
-      let sortedDrivers = Object.keys(driverCounts).sort();
-      const container = document.getElementById("driver-list-container");
-      let html = "";
+ for (let i = 1; i < tableData.length; i++) {
+ if (String(tableData[i][13]).trim() === driverName) {
+ foundRecords = true;
+ html += renderRecordCard(i, false);
+ }
+ }
 
-      unassignedList.forEach(item => {
-        html += `
-          <button class="driver-btn" style="border-left-color: #ef4444;" onclick="openUnassignedPage(${item.rowIndex})">
-            <span style="color: #dc2626; font-weight: 900;">⚠️ Не распределено / ${item.destination}</span>
-          </button>
-        `;
-      });
+ if (!foundRecords) {
+ html += '<div class="status-msg">По этому водителю нет активных заявок.</div>';
+ }
 
-      html += sortedDrivers.map(driver => {
-        const cnt = driverCounts[driver];
-        const label = cnt === 1 ? "1 рейс" : (cnt < 5 ? cnt + " рейса" : cnt + " рейсов");
-        return `
-          <button class="driver-btn" onclick="openDriverPage('${driver.replace(/'/g, "\\'")}')">
-            <span>👤 ${driver}</span>
-            <span class="badge-count">${label}</span>
-          </button>
-        `;
-      }).join('');
+ detailsContent.innerHTML = html;
+ listPage.classList.remove("active");
+ detailsPage.classList.add("active");
+ window.scrollTo(0, 0);
+ }
 
-      container.innerHTML = html || '<div class="status-msg">📋 По вашему запросу заявок не найдено</div>';
-    }
+ function openUnassignedPage(rowIndex) {
+ const listPage = document.getElementById("page-list");
+ const detailsPage = document.getElementById("page-details");
+ const detailsContent = document.getElementById("driver-details-content");
 
-    function formatAddressesHtml(rawAddr) {
-      const parts = splitSmartAddresses(rawAddr);
-      if (parts.length <= 1) {
-        const single = parts.shift() || String(rawAddr).trim();
-        const url = "https://yandex.ru" + encodeURIComponent(single);
-        return `<a class="map-link" href="${url}" target="_blank">${single} 🗺</a>`;
-      }
-      return "<br>" + parts.map((p, idx) => {
-        const url = "https://yandex.ru" + encodeURIComponent(p);
-        return `${idx + 1}. <a class="map-link" href="${url}" target="_blank">${p} 🗺</a>`;
-      }).join("<br>");
-    }
+ let destination = isFilled(tableData[rowIndex][6]) ? String(tableData[rowIndex][6]).trim() : "Пункт не указан";
+ let html = '<div class="section-title" style="color: #ef4444;">⚠️ Не распределено / ' + destination + '</div>';
+ 
+ html += renderRecordCard(rowIndex, true);
 
-    function renderRecordCard(i, isUnassigned) {
-      const row = getCell(tableData, i);
-      const rawAddr = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "";
-      const isUrgent = /!!/.test(rawAddr) || /срочн/i.test(String(getCell(row, 7) || ""));
-      let cardBorderStyle = isUnassigned ? 'border-left: 8px solid #ef4444;' : (isUrgent ? 'border-left: 8px solid #f59e0b;' : '');
+ detailsContent.innerHTML = html;
+ listPage.classList.remove("active");
+ detailsPage.classList.add("active");
+ window.scrollTo(0, 0);
+ }
 
-      let html = '<div class="info-card" style="' + cardBorderStyle + '">';
-      if (isUrgent) html += '<div class="urgent-tag">🔥 СРОЧНАЯ ЗАЯВКА</div>';
+ function openListPage() {
+ document.getElementById("page-details").classList.remove("active");
+ document.getElementById("page-list").classList.add("active");
+ window.scrollTo(0, 0);
+ }
 
-      let dateStr = isFilled(getCell(row, 0)) ? String(getCell(row, 0)).trim() : "";
-      let timeStr = isFilled(getCell(row, 1)) ? String(getCell(row, 1)).trim() : "";
-      if (dateStr || timeStr) {
-        html += '<p><strong>📌 Дата и время:</strong> ' + (dateStr + ' ' + timeStr).trim() + '</p>';
-      }
-
-      let dep = isFilled(getCell(row, 3)) ? String(getCell(row, 3)).trim() : "";
-      let fio = isFilled(getCell(row, 4)) ? String(getCell(row, 4)).trim() : "";
-      let tel = isFilled(getCell(row, 5)) ? String(getCell(row, 5)).trim() : "";
-      let depFio = [dep, fio, tel ? '(' + tel + ')' : ''].filter(Boolean).join(' ');
-      if (depFio) {
-        html += '<p><strong>🏢 Заказчик:</strong> ' + depFio + '</p>';
-      }
-
-      if (rawAddr) {
-        html += '<p><strong>📍 Пункт назначения:</strong> ' + formatAddressesHtml(rawAddr) + '</p>';
-      }
-      if (isFilled(getCell(row, 7))) html += '<p><strong>📝 Примечания:</strong> ' + getCell(row, 7) + '</p>';
-      if (isFilled(getCell(row, 8))) html += '<p><strong>📦 Габариты:</strong> ' + getCell(row, 8) + '</p>';
-      if (isFilled(getCell(row, 9))) html += '<p><strong>⚖️ Вес:</strong> ' + getCell(row, 9) + ' кг</p>';
-      if (isFilled(getCell(row, 10))) html += '<p><strong>👥 Пассажиры:</strong> ' + getCell(row, 10) + ' чел.</p>';
-      if (isFilled(getCell(row, 12))) html += '<p><strong>🚗 Гос. номер:</strong> ' + getCell(row, 12) + '</p>';
-
-      html += '</div>';
-      return html;
-    }
-
-    function openDriverPage(driverName) {
-      const listPage = document.getElementById("page-list");
-      const detailsPage = document.getElementById("page-details");
-      const detailsContent = document.getElementById("driver-details-content");
-
-      let html = '<div class="section-title">🚚 Водитель: ' + driverName + '</div>';
-      let cardsHtml = '';
-      let allPoints = [];
-
-      for (let i = 1; i < tableData.length; i++) {
-        const row = getCell(tableData, i);
-        if (!row || (!isFilled(getCell(row, 0)) && !isFilled(getCell(row, 6)))) continue;
-        if (String(getCell(row, 13)).trim() === driverName) {
-          cardsHtml += renderRecordCard(i, false);
-          if (isFilled(getCell(row, 6))) {
-            splitSmartAddresses(getCell(row, 6)).forEach(pt => {
-              if (pt) allPoints.push(encodeURIComponent(pt));
-            });
-          }
-        }
-      }
-
-      if (allPoints.length > 0) {
-        const fullMapUrl = "https://yandex.ru" + allPoints.join("~") + "~" + encodeURIComponent("Москва, Лесная 28с3") + "&rtt=auto";
-        html += `<a class="action-btn route-all-btn" href="${fullMapUrl}" target="_blank">🧭 Единый маршрут на день (${allPoints.length} точек)</a>`;
-      }
-
-      html += cardsHtml || '<div class="status-msg">По этому водителю нет активных заявок.</div>';
-      detailsContent.innerHTML = html;
-      listPage.classList.remove("active");
-      detailsPage.classList.add("active");
-      window.scrollTo(0, 0);
-    }
-
-    function openUnassignedPage(rowIndex) {
-      const listPage = document.getElementById("page-list");
-      const detailsPage = document.getElementById("page-details");
-      const detailsContent = document.getElementById("driver-details-content");
-
-      const row = getCell(tableData, rowIndex);
-Используйте код с осторожностью.
-let destination = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "Пункт не указан";
-let html = '⚠️ Не распределено / ' + destination + '';
-html += renderRecordCard(rowIndex, true);
-detailsContent.innerHTML = html;
-listPage.classList.remove("active");
-detailsPage.classList.add("active");
-window.scrollTo(0, 0);
-}
-function openListPage() {
-document.getElementById("page-details").classList.remove("active");
-document.getElementById("page-list").classList.add("active");
-window.scrollTo(0, 0);
-}
-loadData(false);
+ loadData();
+ </script>
+</body>
+</html>
