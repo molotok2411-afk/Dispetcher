@@ -256,37 +256,6 @@
     .tab-chip, .driver-btn, .action-btn {
       transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease;
     }
-
-    /* Премиальный эффект "Аврора" и световые грани карточек */
-    body::before {
-      content: '';
-      position: fixed;
-      top: -120px; left: 50%; transform: translateX(-50%);
-      width: 140%; height: 340px;
-      background: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.28) 0%, rgba(16, 185, 129, 0.1) 45%, transparent 75%);
-      pointer-events: none;
-      z-index: 0;
-    }
-    .app-screen { position: relative; z-index: 1; }
-    .driver-btn {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    }
-    .route-preview-mini {
-      font-size: 12px;
-      font-weight: 600;
-      color: #475569;
-      margin-top: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 220px;
-    }
-    .info-card {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 #ffffff;
-    }
   </style>
 </head>
 <body>
