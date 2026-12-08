@@ -73,7 +73,7 @@
       border-radius: 20px; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer;
     }
     .tab-chip.active { background: #3b82f6; color: #ffffff; border-color: #3b82f6; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35); }
-/* Карточки водителей в списке */
+    /* Карточки водителей в списке */
     .driver-list { display: flex; flex-direction: column; gap: 10px; width: 100%; }
     .driver-btn {
       background: #ffffff; color: #0f172a; padding: 14px 16px; border-radius: 16px;
@@ -230,7 +230,7 @@
   <div class="toast" id="toastMsg">✅ Скопировано в буфер обмена</div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxlSHdkO8OWYtCwpdkIrwtrwzj17j_AI_svixpz-7i9TsvHuid18TRjamjIz3OVN8d75g/exec";
+    const API_URL = "https://google.com";
     let tableData = [];
     let currentFilter = "all";
 
@@ -446,7 +446,7 @@
         setTimeout(() => { t.style.display = "none"; }, 2200);
       });
     }
-     function renderRecordCard(i, isUnassigned) {
+    function renderRecordCard(i, isUnassigned) {
       const row = getCell(tableData, i);
       const rawAddr = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "";
       const points = splitSmartAddresses(rawAddr);
@@ -471,9 +471,8 @@
       if (points.length > 0) {
         html += '<div class="timeline">';
         points.forEach((pt, idx) => {
-          const fullQuery = refineAddressForMap(pt);
-const url = "https://yandex.ru" + encodeURIComponent(fullQuery);
-html += `<div class="tl-item"><span class="tl-dot"></span><a class="map-link" href="${url}"><span>${idx + 1}. ${pt}</span><span>🗺 ↗</span></a></div>`;
+          const url = "https://yandex.ru" + encodeURIComponent(pt);
+          html += `<div class="tl-item"><span class="tl-dot"></span><a class="map-link" href="${url}" target="_blank"><span>${idx + 1}. ${pt}</span><span>🗺 ↗</span></a></div>`;
         });
         html += '</div>';
       }
@@ -521,9 +520,9 @@ html += `<div class="tl-item"><span class="tl-dot"></span><a class="map-link" hr
       }
 
       if (allPoints.length > 0) {
-     window.currentDriverPoints = allPoints.map(p => decodeURIComponent(p));
-     html += `<button class="action-btn route-all-btn" id="buildRouteBtn" onclick="launchSmartDayRoute()">🧭 Единый маршрут на день (${allPoints.length} точек)</button>`;
-   }
+        const fullMapUrl = "https://yandex.ru" + allPoints.join("~") + "~" + encodeURIComponent("Москва, Лесная 28с3") + "&rtt=auto";
+        html += `<a class="action-btn route-all-btn" href="${fullMapUrl}" target="_blank">🧭 Единый маршрут на день (${allPoints.length} точек)</a>`;
+      }
 
       html += cardsHtml || '<div class="status-msg">По этому водителю нет активных заявок.</div>';
       detailsContent.innerHTML = html;
@@ -552,55 +551,6 @@ html += `<div class="tl-item"><span class="tl-dot"></span><a class="map-link" hr
       document.getElementById("page-details").classList.remove("active");
       document.getElementById("page-list").classList.add("active");
       window.scrollTo(0, 0);
-    }
-
-    // Уточнение сокращенных адресов для точного поиска на карте
-    function refineAddressForMap(addr) {
-      const low = addr.toLowerCase();
-      if (low.indexOf("еремино") !== -1 || low.indexOf("ерёмино") !== -1) {
-        return "Московская область, городской округ Мытищи, деревня Ерёмино";
-      }
-      if (low.indexOf("першино") !== -1) {
-        return "Владимирская область, Киржачский район, поселок Першино, Школьная улица, 3";
-      }
-      if (!/(обл|химки|подольск|белев|белёв|тверь|тула|серпухов|брянск|люберцы|мытищи|г\.)/i.test(addr)) {
-        return "Москва, " + addr;
-      }
-      return addr;
-    }
-
-    // Превращает текстовые адреса в координаты и открывает Яндекс.Карты без черного экрана
-    async function launchSmartDayRoute() {
-      const btn = document.getElementById("buildRouteBtn");
-      const rawPoints = window.currentDriverPoints || [];
-      if (rawPoints.length === 0) return;
-
-      btn.innerText = "⏳ Строим маршрут по точкам...";
-      btn.disabled = true;
-
-      const coords = [];
-      for (let i = 0; i < rawPoints.length; i++) {
-        const q = refineAddressForMap(rawPoints[i]);
-        try {
-          const res = await fetch("https://openstreetmap.org" + encodeURIComponent(q));
-          const data = await res.json();
-          if (data && data.length > 0) {
-            coords.push(data[0].lat + "," + data[0].lon);
-          }
-        } catch (e) {}
-      }
-
-      // Добавляем координаты базы (Москва, Лесная 28с3)
-      coords.push("55.781389,37.593611");
-
-      btn.innerText = "🧭 Единый маршрут на день (" + rawPoints.length + " точек)";
-      btn.disabled = false;
-
-      if (coords.length > 1) {
-        window.location.href = "https://yandex.ru" + coords.join("~") + "&rtt=auto";
-      } else {
-        window.location.href = "https://yandex.ru" + encodeURIComponent(refineAddressForMap(rawPoints[0]));
-      }
     }
 
     loadData(false);
