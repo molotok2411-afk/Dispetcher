@@ -233,6 +233,49 @@
       return str !== "" && str !== "0" && str !== "0.0";
     }
 
+    function splitSmartAddresses(rawAddr) {
+      if (!rawAddr) return [];
+      const cleaned = String(rawAddr).replace(/^\d+\s*!+\s*/, "").trim();
+      if (!cleaned) return [];
+
+      const roughParts = cleaned.split(/[+;\n]+/);
+      const result = [];
+      const splitRegex = /((?:^|[\s,])(?:д\.?\s*)?\d+(?:[\/\-]\d+)?[а-яА-Яa-zA-Z]?(?:\s*(?:с|стр|к|корп|лит|вл)\.?\s*\d+[а-яА-Яa-zA-Z]?)?)\s*[, ]\s*(?=(?:[А-ЯЁA-Z]|\d+-[яйе])\S)/g;
+
+      for (let i = 0; i < roughParts.length; i++) {
+        const part = roughParts[i].trim();
+        if (!part) continue;
+
+        const marked = part.replace(splitRegex, function(match, housePart, offset, fullStr) {
+          if (/^\s*\d{6}\s*$/.test(housePart)) return match;
+          const after = fullStr.slice(offset + match.length);
+          if (/^(?:стр|корп|кв|оф|пом|эт|лит|вл|секц|под)\b/i.test(after)) {
+            return match;
+          }
+          return housePart + "|||";
+        });
+
+        marked.split("|||").forEach(sub => {
+          const s = sub.replace(/^[,.\s]+|[,.\s]+$/g, "").trim();
+          if (s) result.push(s);
+        });
+      }
+      return result;
+    }
+
+    function formatAddressesHtml(rawAddr) {
+      const parts = splitSmartAddresses(rawAddr);
+      if (parts.length <= 1) {
+        const single = parts[0] || String(rawAddr).trim();
+        const url = "https://yandex.ru" + encodeURIComponent(single);
+        return `<a class="map-link" href="${url}" target="_blank">${single} 🗺</a>`;
+      }
+      return "<br>" + parts.map((p, idx) => {
+        const url = "https://yandex.ru" + encodeURIComponent(p);
+        return `${idx + 1}. <a class="map-link" href="${url}" target="_blank">${p} 🗺</a>`;
+      }).join("<br>");
+    }
+
     // Возвращает чистый текст из первой ячейки (столбец 0 / A)
     function getCellText(i) {
       if (isFilled(tableData[i][0])) {
@@ -322,11 +365,11 @@
       let foundRecords = false;
 
       for (let i = 1; i < tableData.length; i++) {
-        if (String(tableData[i][13]).trim() === driverName) {
-          foundRecords = true;
-          html += renderRecordCard(i, false);
-        }
-      }
+        if (isFilled(row[6])) {
+            splitSmartAddresses(row[6]).forEach(pt => {
+              if (pt) allPoints.push(encodeURIComponent(pt));
+            });
+          }
 
       if (!foundRecords) {
         html += '<div class="status-msg">По этому водителю нет активных заявок.</div>';
