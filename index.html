@@ -626,34 +626,32 @@
       }
     }
     // Библиотека объёмных 3D-иконок (Fluent 3D)
+    // Автономные объёмные 3D-иконки с градиентами, бликами и тенями (без внешних ссылок)
     function ico3d(type, isLg) {
-      const base = "https://jsdelivr.net";
-      const map = {
-        truck:    "Delivery%20truck/3D/delivery_truck_3d.png",
-        refresh:  "Counterclockwise%20arrows%20button/3D/counterclockwise_arrows_button_3d.png",
-        calendar: "Calendar/3D/calendar_3d.png",
-        search:   "Magnifying%20glass%20tilted%20left/3D/magnifying_glass_tilted_left_3d.png",
-        warn:     "Warning/3D/warning_3d.png",
-        box:      "Package/3D/package_3d.png",
-        users:    "Busts%20in%20silhouette/3D/busts_in_silhouette_3d.png",
-        pin:      "Round%20pushpin/3D/round_pushpin_3d.png",
-        compass:  "Compass/3D/compass_3d.png",
-        road:     "Motorway/3D/motorway_3d.png",
-        fuel:     "Fuel%20pump/3D/fuel_pump_3d.png",
-        clock:    "Alarm%20clock/3D/alarm_clock_3d.png",
-        fire:     "Fire/3D/fire_3d.png",
-        weight:   "Balance%20scale/3D/balance_scale_3d.png",
-        office:   "Office%20building/3D/office_building_3d.png",
-        note:     "Memo/3D/memo_3d.png",
-        phone:    "Telephone%20receiver/3D/telephone_receiver_3d.png",
-        copy:     "Clipboard/3D/clipboard_3d.png",
-        back:     "Left%20arrow/3D/left_arrow_3d.png",
-        map:      "World%20map/3D/world_map_3d.png"
+      const sz = isLg ? 26 : 19;
+      const wrap = (inner) => `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" style="vertical-align:-4px;display:inline-block;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.32));flex-shrink:0;" fill="none" xmlns="http://w3.org">${inner}</svg>`;
+      const svgs = {
+        truck: wrap(`<defs><linearGradient id="gTr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient><linearGradient id="gBd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient></defs><rect x="2" y="7" width="18" height="14" rx="3" fill="url(#gBd)"/><path d="M20 11h5.5c1.2 0 2.2.7 2.7 1.8l1.6 3.5c.1.3.2.6.2 1V20c0 .6-.4 1-1 1h-9V11z" fill="url(#gTr)"/><circle cx="8.5" cy="22.5" r="3.5" fill="#1e293b"/><circle cx="8.5" cy="22.5" r="1.5" fill="#94a3b8"/><circle cx="24.5" cy="22.5" r="3.5" fill="#1e293b"/><circle cx="24.5" cy="22.5" r="1.5" fill="#94a3b8"/>`),
+        refresh: wrap(`<defs><linearGradient id="gRf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><path d="M26 16a10 10 0 1 1-2.9-7.1L26 12" stroke="url(#gRf)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 6v6h-6" stroke="url(#gRf)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`),
+        calendar: wrap(`<rect x="4" y="6" width="24" height="22" rx="4" fill="#f8fafc"/><path d="M4 10a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v3H4v-3z" fill="#ef4444"/><circle cx="10" cy="18" r="1.8" fill="#3b82f6"/><circle cx="16" cy="18" r="1.8" fill="#64748b"/><circle cx="22" cy="18" r="1.8" fill="#64748b"/><circle cx="10" cy="23" r="1.8" fill="#64748b"/><circle cx="16" cy="23" r="1.8" fill="#10b981"/>`),
+        warn: wrap(`<defs><linearGradient id="gWn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><path d="M14.3 4.8c.7-1.3 2.7-1.3 3.4 0l10.6 19.3c.7 1.3-.2 2.9-1.7 2.9H5.4c-1.5 0-2.4-1.6-1.7-2.9L14.3 4.8z" fill="url(#gWn)"/><rect x="14.7" y="11" width="2.6" height="7.5" rx="1.3" fill="#0f172a"/><circle cx="16" cy="22" r="1.5" fill="#0f172a"/>`),
+        box: wrap(`<defs><linearGradient id="gBx" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><path d="M16 3L28 9.5v13L16 29 4 22.5v-13L16 3z" fill="url(#gBx)"/><path d="M16 3l12 6.5-12 6.5L4 9.5 16 3z" fill="#fcd34d"/><path d="M16 16v13" stroke="#78350f" stroke-width="1.8"/>`),
+        users: wrap(`<circle cx="12" cy="11" r="4.5" fill="#60a5fa"/><path d="M4.5 25c0-4.1 3.4-7.5 7.5-7.5s7.5 3.4 7.5 7.5" fill="#2563eb"/><circle cx="21.5" cy="12" r="3.5" fill="#93c5fd"/><path d="M18.5 25c.5-3.2 2.8-5.5 5.8-5.5 2.5 0 4.5 1.8 4.7 5.5" fill="#3b82f6"/>`),
+        pin: wrap(`<defs><linearGradient id="gPn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f87171"/><stop offset="100%" stop-color="#dc2626"/></linearGradient></defs><path d="M16 3c-5.2 0-9.5 4.2-9.5 9.4 0 6.8 9.5 16.6 9.5 16.6s9.5-9.8 9.5-16.6C25.5 7.2 21.2 3 16 3z" fill="url(#gPn)"/><circle cx="16" cy="12.2" r="3.6" fill="#ffffff"/>`),
+        compass: wrap(`<circle cx="16" cy="16" r="12.5" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/><polygon points="16,7 20,16 16,25 12,16" fill="#ef4444"/><polygon points="16,25 20,16 12,16" fill="#f8fafc"/><circle cx="16" cy="16" r="2" fill="#0f172a"/>`),
+        road: wrap(`<path d="M9 4h14l5 24H4L9 4z" fill="#334155"/><path d="M16 6v4m0 4v4m0 4v4" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/>`),
+        fuel: wrap(`<rect x="6" y="5" width="14" height="22" rx="3" fill="#ef4444"/><rect x="9" y="8" width="8" height="6" rx="1.5" fill="#e0f2fe"/><path d="M20 10h2.5a2 2 0 0 1 2 2v8.5a1.5 1.5 0 0 0 3 0V12l-2.5-3" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round"/>`),
+        clock: wrap(`<circle cx="16" cy="16" r="12" fill="#e0f2fe" stroke="#2563eb" stroke-width="2.5"/><path d="M16 9v7.5l5 3" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`),
+        fire: wrap(`<path d="M16.5 3c1.5 4.5-1.5 6.8-1.5 9.5 0 1.6 1.2 2.8 2.7 2.8 1.8 0 3-1.6 2.6-3.8 3.2 2.4 4.7 5.8 4.7 9 0 5-4 8.5-9 8.5s-9-3.6-9-8.6c0-4.8 3.5-8.9 9.5-17.4z" fill="#f97316"/><path d="M16 16c-2.5 2.5-3.5 4.8-3.5 7 0 2.2 1.6 4 3.5 4s3.5-1.8 3.5-4c0-2.2-1-4.5-3.5-7z" fill="#fde047"/>`),
+        weight: wrap(`<path d="M8 10h16l2.5 16h-21L8 10z" fill="#475569"/><path d="M12 10a4 4 0 0 1 8 0" stroke="#94a3b8" stroke-width="2.5" fill="none"/><circle cx="16" cy="18" r="2.5" fill="#38bdf8"/>`),
+        office: wrap(`<rect x="6" y="4" width="20" height="24" rx="2.5" fill="#3b82f6"/><rect x="10" y="8" width="4" height="4" rx="0.8" fill="#e0f2fe"/><rect x="18" y="8" width="4" height="4" rx="0.8" fill="#e0f2fe"/><rect x="10" y="15" width="4" height="4" rx="0.8" fill="#e0f2fe"/><rect x="18" y="15" width="4" height="4" rx="0.8" fill="#e0f2fe"/><rect x="13.5" y="22" width="5" height="6" fill="#1e3a8a"/>`),
+        note: wrap(`<rect x="6" y="4" width="20" height="24" rx="3" fill="#fef08a"/><path d="M10 11h12M10 16h12M10 21h8" stroke="#854d0e" stroke-width="2.2" stroke-linecap="round"/>`),
+        phone: wrap(`<path d="M9.5 4.5h3.2c.6 0 1.1.4 1.2 1l.8 4c.1.5-.1 1-.5 1.3l-2.1 1.6a14.5 14.5 0 0 0 7.5 7.5l1.6-2.1c.3-.4.8-.6 1.3-.5l4 .8c.6.1 1 .6 1 1.2v3.2c0 .8-.7 1.5-1.5 1.5C13.8 24 8 18.2 8 6c0-.8.7-1.5 1.5-1.5z" fill="#ffffff"/>`),
+        copy: wrap(`<rect x="8" y="6" width="16" height="22" rx="3" fill="#e2e8f0"/><rect x="12" y="3" width="8" height="5" rx="1.5" fill="#3b82f6"/><path d="M11 13h10M11 18h10M11 23h6" stroke="#475569" stroke-width="2" stroke-linecap="round"/>`),
+        back: wrap(`<path d="M20 7l-9 9 9 9" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`),
+        map: wrap(`<polygon points="3,7 11,4 21,8 29,5 29,25 21,28 11,24 3,27" fill="#38bdf8"/><polygon points="11,4 21,8 21,28 11,24" fill="#0284c7"/>`)
       };
-      const path = map[type];
-      if (!path) return "";
-      const cls = isLg ? "ico-3d ico-3d-lg" : "ico-3d";
-      return `<img class="${cls}" src="${base}${path}" alt="" loading="lazy">`;
+      return svgs[type] || "";
     }
     function setFilter(mode) {
       hapticTap(10);
