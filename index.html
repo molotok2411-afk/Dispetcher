@@ -568,7 +568,8 @@
       const el = document.getElementById(widgetId);
       if (!el || !lat || !lon) return;
       try {
-        const url = "https:" + "https://open-meteo.com" + "/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current_weather=true&windspeed_unit=ms";
+        const host = "https:" + "https://open-meteo.com";
+        const url = host + "/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current_weather=true&windspeed_unit=ms";
         const res = await fetch(url);
         const data = await res.json();
         if (data && data.current_weather) {
