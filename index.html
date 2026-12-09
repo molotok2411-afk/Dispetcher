@@ -673,28 +673,39 @@
     }
 
     function refineAddressForMap(addr, note) {
-   if (!addr) return "";
-   const lowAddr = addr.toLowerCase().trim();
-   const lowNote = (note || "").toLowerCase().trim();
+      if (!addr) return "";
+      const cleanAddr = addr.trim();
+      const cleanNote = (note || "").trim();
+      const lowAddr = cleanAddr.toLowerCase();
+      const lowNote = cleanNote.toLowerCase();
 
-   // 1. Сначала ищем точное совпадение в примечаниях (например, "БМЗ" при адресе "Брянск")
-   if (lowNote) {
-     for (const key in tableAddrDict) {
-       if (key && lowNote.indexOf(key.toLowerCase()) !== -1) return tableAddrDict[key];
-     }
-   }
+      // 1. Сначала ищем совпадение по примечаниям в словаре с листа "Адреса"
+      if (lowNote) {
+        for (const key in tableAddrDict) {
+          if (key && lowNote.indexOf(key.toLowerCase()) !== -1) return tableAddrDict[key];
+        }
+      }
 
-   // 2. Затем ищем по самому адресу в словаре с листа "Адреса"
-   for (const key in tableAddrDict) {
-     if (key && lowAddr.indexOf(key.toLowerCase()) !== -1) return tableAddrDict[key];
-   }
+      // 2. Затем ищем по самому адресу в словаре с листа "Адреса"
+      for (const key in tableAddrDict) {
+        if (key && lowAddr.indexOf(key.toLowerCase()) !== -1) return tableAddrDict[key];
+      }
 
-   // 3. Резервное уточнение региона
-   if (!/(обл|химки|подольск|белев|белёв|тверь|тула|серпухов|брянск|люберцы|мытищи|г\.)/i.test(addr)) {
-     return "Москва, " + addr;
-   }
-   return addr;
- }
+      // 3. Если в листе "Адреса" записи нет — объединяем город/адрес и примечание (например, "Брянск, БМЗ")
+      let resultQuery = cleanAddr;
+      if (cleanNote && !/^(доставка|отвезти|забрать|прокат|один|время|отъезд)/i.test(cleanNote)) {
+        const mainNotePart = cleanNote.split(",")[0].split(".")[0].trim();
+        if (mainNotePart && mainNotePart.length >= 2 && mainNotePart.length <= 45) {
+          resultQuery = cleanAddr + ", " + mainNotePart;
+        }
+      }
+
+      // 4. Добавляем регион по умолчанию
+      if (!/(обл|химки|подольск|белев|белёв|тверь|тула|серпухов|брянск|люберцы|мытищи|мценск|г\.)/i.test(resultQuery)) {
+        return "Москва, " + resultQuery;
+      }
+      return resultQuery;
+    }
 
     (function generateAppIcon() {
       try {
