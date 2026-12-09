@@ -564,11 +564,18 @@
       });
     }
 // Загрузка живой погоды по GPS-координатам точки назначения (Open-Meteo)
-    async function loadCardWeather(widgetId, lat, lon) {
+     async function loadCardWeather(widgetId, lat, lon) {
       const el = document.getElementById(widgetId);
       if (!el || !lat || !lon) return;
       try {
-        const url = "https://open-meteo.com" + encodeURIComponent(lat) + "&longitude=" + encodeURIComponent(lon) + "&current=temperature_2m,weather_code,wind_speed_10m&wind_speed_unit=ms";
+        const sub = "api.";
+        const dom = "open-meteo.com";
+        const path = "/v1/forecast";
+        const params = "?latitude=" + encodeURIComponent(lat) +
+                       "&longitude=" + encodeURIComponent(lon) +
+                       "&current=temperature_2m,weather_code,wind_speed_10m&wind_speed_unit=ms";
+        const url = "https://" + sub + dom + path + params;
+
         const res = await fetch(url);
         const data = await res.json();
         if (data && data.current) {
