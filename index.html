@@ -402,21 +402,25 @@
       return { bg: bg, initials: initials };
     }
 
-    function splitSmartAddresses(rawAddr) {
+   function splitSmartAddresses(rawAddr) {
       if (!rawAddr) return [];
       let cleaned = String(rawAddr).replace(/^\d+\s*!+\s*/, "").trim();
       if (!cleaned) return [];
       let roughParts = cleaned.split("+").join("|||").split(";").join("|||").split("|||");
       let result = [];
+
       for (let i = 0; i < roughParts.length; i++) {
         let part = getCell(roughParts, i).trim();
         if (!part) continue;
         let words = part.split(" ");
         let currentAddr = [];
+        let parenDepth = 0;
+
         for (let w = 0; w < words.length; w++) {
           let word = getCell(words, w);
           if (!word) continue;
-          if (currentAddr.length > 0) {
+
+          if (currentAddr.length > 0 && parenDepth === 0) {
             let prev = currentAddr[currentAddr.length - 1];
             let prevClean = prev.replace(/(,|\.|;)+$/, "");
             let wordClean = word.replace(/^(,|\.|;)+/, "");
@@ -425,14 +429,21 @@
             let prevEndsComma = prev.slice(-1) === ",";
             let startsCapital = firstChar && firstChar !== firstChar.toLowerCase() && firstChar === firstChar.toUpperCase();
             let isSubPart = /^(стр|корп|кв|оф|пом|эт|лит|вл|секц|под|обл|р-н|г\.|п\.|дер|ул\.|пер\.|пр-т|ш\.|мытищи|москва|химки|подольск|люберцы|королев|королёв|балашиха|красногорск|одинцово|брянск|тула|тверь|белев|белёв|мценск|серпухов|першино)/i.test(wordClean);
+
             if ((prevHasDigit || prevEndsComma) && startsCapital && !isSubPart && currentAddr.length >= 2) {
               result.push(currentAddr.join(" ").replace(/(,|\.|;)+$/, "").trim());
               currentAddr = [wordClean];
+              parenDepth += (word.split("(").length - 1) - (word.split(")").length - 1);
+              if (parenDepth < 0) parenDepth = 0;
               continue;
             }
           }
+
           currentAddr.push(word);
+          parenDepth += (word.split("(").length - 1) - (word.split(")").length - 1);
+          if (parenDepth < 0) parenDepth = 0;
         }
+
         if (currentAddr.length > 0) {
           result.push(currentAddr.join(" ").replace(/(,|\.|;)+$/, "").trim());
         }
