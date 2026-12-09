@@ -223,19 +223,29 @@
       font-weight: 800;
       white-space: nowrap;
     }
+    /* Объёмные 3D-иконки вместо стандартных смайлов */
+    .ico-3d {
+      width: 20px; height: 20px;
+      vertical-align: -4px;
+      display: inline-block;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+      pointer-events: none;
+    }
+    .ico-3d-lg { width: 28px; height: 28px; vertical-align: -6px; }
   </style>
 </head>
 <body>
   <div class="app-screen">
-    <div class="app-header">
+<div class="app-header">
       <div class="header-left">
-        <div class="logo-badge">🚛</div>
+        <div class="logo-badge" id="ico-logo"></div>
         <div>
           <h1>ТРАНСМАШ</h1>
           <div class="header-sub"><span class="live-dot"></span>Диспетчерская онлайн</div>
         </div>
       </div>
-      <button class="refresh-btn" onclick="loadData(true)" id="refreshBtn">🔄 Обновить</button>
+      <button class="refresh-btn" onclick="loadData(true)" id="refreshBtn">Обновить</button>
     </div>
 
     <div class="content-padding">
@@ -247,9 +257,9 @@
 
       <div id="page-list" class="screen-page">
         <div class="date-bar">
-          <label>📅 Смена / Архив:</label>
+          <label><span id="ico-cal"></span> Смена / Архив:</label>
           <select id="dateSelect" class="date-select" onchange="onDateChange(this.value)">
-            <option value="current">🟢 Актуальные (Сегодня)</option>
+            <option value="current">Актуальные (Сегодня)</option>
           </select>
         </div>
 
@@ -268,14 +278,23 @@
           </div>
         </div>
 
-        <input type="text" id="searchInput" class="search-box" placeholder="🔍 Поиск: водитель, госномер, адрес, цех..." oninput="renderDriverList()">
+        <input type="text" id="searchInput" class="search-box" placeholder="Поиск: водитель, госномер, адрес, цех..." oninput="renderDriverList()">
 
         <div class="filter-tabs">
           <div class="tab-chip active" id="tab-all" onclick="setFilter('all')">Все заявки</div>
-          <div class="tab-chip" id="tab-unassigned" onclick="setFilter('unassigned')">⚠️ Без водителя</div>
-          <div class="tab-chip" id="tab-cargo" onclick="setFilter('cargo')">📦 С грузом</div>
-          <div class="tab-chip" id="tab-pass" onclick="setFilter('pass')">👥 Пассажирские</div>
+          <div class="tab-chip" id="tab-unassigned" onclick="setFilter('unassigned')"><span id="ico-warn"></span> Без водителя</div>
+          <div class="tab-chip" id="tab-cargo" onclick="setFilter('cargo')"><span id="ico-box"></span> С грузом</div>
+          <div class="tab-chip" id="tab-pass" onclick="setFilter('pass')"><span id="ico-users"></span> Пассажирские</div>
         </div>
+
+        <div id="driver-list-container" class="driver-list"></div>
+      </div>
+
+      <div id="page-details" class="screen-page">
+        <button class="action-btn back-btn" onclick="openListPage()"><span id="ico-back"></span> Вернуться к списку</button>
+        <div id="driver-details-content"></div>
+      </div>
+    </div>
 
         <div id="driver-list-container" class="driver-list"></div>
       </div>
@@ -296,6 +315,253 @@
     let selectedDate = "current";
     const COMPANY_MAIN_PHONE = "+7(495)780-37-60"; // Укажите общий городской номер компании
 
+
+    function renderDriverList() {
+      const query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      let driverInfo = {};
+      let unassignedList = [];
+      let totalCnt = 0, assignedCnt = 0, unassignedCnt = 0;
+
+      for (let i = 1; i < tableData.length; i++) {
+        const row = getCell(tableData, i);
+        if (!row || (!isFilled(getCell(row, 0)) && !isFilled(getCell(row, 6)))) continue;
+
+        let driverName = isFilled(getCell(row, 13)) ? String(getCell(row, 13)).trim() : "";
+        let carNum = isFilled(getCell(row, 12)) ? String(getCell(row, 12)).trim() : "";
+        let hasCargo = isFilled(getCell(row, 9));
+        let hasPass = isFilled(getCell(row, 10));
+
+        totalCnt++;
+        if (driverName) assignedCnt++; else unassignedCnt++;
+
+        if (currentFilter === "assigned" && !driverName) continue;
+        if (currentFilter === "unassigned" && driverName) continue;
+        if (currentFilter === "cargo" && !hasCargo) continue;
+        if (currentFilter === "pass" && !hasPass) continue;
+
+        if (query) {
+          const rowText = row.slice(0, 14).join(" ").toLowerCase();
+          if (!rowText.includes(query)) continue;
+        }
+
+        if (driverName) {
+          if (!driverInfo[driverName]) driverInfo[driverName] = { count: 0, car: carNum, preview: [], dayFuel: "" };
+          driverInfo[driverName].count += 1;
+          if (!driverInfo[driverName].car && carNum) driverInfo[driverName].car = carNum;
+          if (!driverInfo[driverName].dayFuel) {
+            const dFuel = String(getCell(row, 17) || getCell(row, 16) || "").trim();
+            if (dFuel) driverInfo[driverName].dayFuel = dFuel;
+          }
+          if (isFilled(getCell(row, 6))) {
+            splitSmartAddresses(getCell(row, 6)).forEach(pt => {
+              if (pt && driverInfo[driverName].preview.length < 3) driverInfo[driverName].preview.push(pt);
+            });
+          }
+        } else {
+          let destination = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "Пункт не указан";
+          unassignedList.push({ rowIndex: i, destination: destination });
+        }
+      }
+
+      document.getElementById("stat-total").innerText = totalCnt;
+      document.getElementById("stat-assigned").innerText = assignedCnt;
+      document.getElementById("stat-unassigned").innerText = unassignedCnt;
+
+      let sortedDrivers = Object.keys(driverInfo).sort();
+      const container = document.getElementById("driver-list-container");
+      let html = "";
+
+      unassignedList.forEach(item => {
+        html += `
+          <button class="driver-btn" style="border-left: 5px solid #ef4444;" onclick="openUnassignedPage(${item.rowIndex})">
+            <div class="driver-left-wrap">
+              <div class="avatar-circle" style="background:#ef4444;">${ico3d("warn")}</div>
+              <div class="driver-meta">
+                <span class="driver-name-txt" style="color:#dc2626;">Не распределено</span>
+                <span style="font-size:13px; color:#64748b;">${item.destination}</span>
+              </div>
+            </div>
+            <span class="badge-count" style="background:#fef2f2; color:#dc2626;">Открыть</span>
+          </button>
+        `;
+      });
+
+      html += sortedDrivers.map((driver, idx) => {
+        const info = driverInfo[driver];
+        const av = getAvatarProps(driver);
+        const cnt = info.count;
+        const label = cnt === 1 ? "1 рейс" : (cnt < 5 ? cnt + " рейса" : cnt + " рейсов");
+        const delay = Math.min(idx * 35, 350);
+        const previewHtml = info.preview.length > 0 ? `<div class="route-preview-mini">${ico3d("pin")} ${info.preview.join(" → ")}</div>` : "";
+        const fuelBadgeHtml = info.dayFuel
+          ? `<div style="font-size:11px;font-weight:800;color:#2563eb;background:#eff6ff;padding:3px 7px;border-radius:7px;margin-top:4px;white-space:nowrap;">${ico3d("road")} ${info.dayFuel.replace(" | ", " · ")}</div>`
+          : "";
+
+        return `
+          <button class="driver-btn" style="animation-delay:${delay}ms;" onclick="openDriverPage('${driver.replace(/'/g, "\\'")}')">
+            <div class="driver-left-wrap">
+              <div class="avatar-circle" style="background:${av.bg}; box-shadow: 0 4px 10px ${av.bg}55;">${av.initials}</div>
+              <div class="driver-meta">
+                <span class="driver-name-txt">${driver}</span>
+                ${formatRuPlate(info.car)}
+                ${previewHtml}
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;margin-left:8px;">
+              <span class="badge-count" style="margin-left:0;">${label}</span>
+              ${fuelBadgeHtml}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = html || '<div class="status-msg">По выбранному фильтру рейсов не найдено</div>';
+    }
+    function renderRecordCard(i, isUnassigned) {
+      const row = getCell(tableData, i);
+      const rawAddr = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "";
+      const points = splitSmartAddresses(rawAddr);
+      const isUrgent = /срочн/i.test(String(getCell(row, 7) || "")) || /!!!/.test(rawAddr);
+
+      let html = '<div class="info-card" style="' + (isUnassigned ? 'border-top-color:#ef4444;' : (isUrgent ? 'border-top-color:#f59e0b;' : '')) + '">';
+
+      if (isUrgent || points.length > 1) {
+        html += '<div class="tag-row">';
+        if (isUrgent) html += `<span class="tag-urgent">${ico3d("fire")} СРОЧНО</span>`;
+        if (points.length > 1) html += `<span class="tag-multi">${ico3d("pin")} Сборный маршрут (${points.length} точки)</span>`;
+        html += '</div>';
+      }
+
+      let dateStr = isFilled(getCell(row, 0)) ? String(getCell(row, 0)).trim() : "";
+      let timeStr = isFilled(getCell(row, 1)) ? String(getCell(row, 1)).trim() : "";
+      html += '<div class="card-top-bar">';
+      html += `<span class="date-pill">${ico3d("clock")} ${((dateStr + ' ' + timeStr).trim() || 'Время не указано')}</span>`;
+      html += formatRuPlate(getCell(row, 12));
+      html += '</div>';
+
+      const noteStr = isFilled(getCell(row, 7)) ? String(getCell(row, 7)).trim() : "";
+      if (points.length > 0) {
+        html += '<div class="timeline">';
+        points.forEach((pt, idx) => {
+          const fullQuery = refineAddressForMap(pt, noteStr);
+          const url = "https:" + "//yandex.ru" + "/" + "maps/" + "?mode=search&text=" + encodeURIComponent(fullQuery);
+          html += `<div class="tl-item"><span class="tl-dot"></span><a class="map-link" href="${url}"><span>${idx + 1}. ${pt}</span><span>${ico3d("map")}</span></a></div>`;
+        });
+        html += '</div>';
+      }
+
+      let specs = [];
+      const fuelInfo = String(getCell(row, 16) || "").trim();
+      if (fuelInfo) specs.push(`${ico3d("fuel")} ${fuelInfo}`);
+      if (isFilled(getCell(row, 9))) specs.push(`${ico3d("weight")} ${getCell(row, 9)} кг`);
+      if (isFilled(getCell(row, 10))) specs.push(`${ico3d("users")} ${getCell(row, 10)} чел.`);
+      if (isFilled(getCell(row, 8))) specs.push(`${ico3d("box")} ${getCell(row, 8)}`);
+      if (specs.length > 0) {
+        html += '<div class="specs-grid">' + specs.map(s => `<span class="spec-pill">${s}</span>`).join('') + '</div>';
+      }
+
+      const gpsRaw = String(getCell(row, 15) || "").trim();
+      const firstCoord = gpsRaw ? gpsRaw.split("~").shift() : "";
+      if (firstCoord && firstCoord.indexOf(",") !== -1) {
+        const wId = "weather-widget-" + i + "-" + Math.floor(Math.random() * 10000);
+        const cParts = firstCoord.split(",");
+        const lat = cParts.slice(0, 1).pop();
+        const lon = cParts.slice(1, 2).pop();
+        html += `<div class="smart-insight-box"><div class="insight-row" id="${wId}"><span>Загружаем погоду в пункте назначения...</span></div></div>`;
+        setTimeout(() => loadCardWeather(wId, lat, lon), 60);
+      }
+
+      let dep = isFilled(getCell(row, 3)) ? String(getCell(row, 3)).trim() : "";
+      let fio = isFilled(getCell(row, 4)) ? String(getCell(row, 4)).trim() : "";
+      let tel = isFilled(getCell(row, 5)) ? String(getCell(row, 5)).trim() : "";
+      let depFio = [dep, fio].filter(Boolean).join(' — ');
+      if (depFio) html += `<div class="detail-row"><span class="detail-lbl">${ico3d("office")} Заказчик</span>${depFio}</div>`;
+      if (isFilled(getCell(row, 7))) html += `<div class="detail-row"><span class="detail-lbl">${ico3d("note")} Примечание</span>${getCell(row, 7)}</div>`;
+
+      if (tel) {
+        const digits = tel.replace(/\D/g, "");
+        if (digits.length >= 7) {
+          let dialNum = digits;
+          if (dialNum.length === 11 && dialNum.charAt(0) === "8") dialNum = "+7" + dialNum.slice(1);
+          else if (dialNum.length === 10) dialNum = "+7" + dialNum;
+          else if (dialNum.length === 7) dialNum = "+7495" + dialNum;
+          html += `<a class="call-btn" href="tel:${dialNum}" onclick="hapticTap(20)">${ico3d("phone")} Позвонить заказчику (${tel})</a>`;
+        } else if (digits.length > 0) {
+          const fullExtDial = COMPANY_MAIN_PHONE + "," + digits;
+          html += `<a class="call-btn" href="tel:${fullExtDial}" onclick="hapticTap(20)">${ico3d("phone")} Позвонить (${COMPANY_MAIN_PHONE}, доб. ${tel})</a>`;
+        }
+      }
+
+      html += `<button class="copy-btn" onclick="copyRouteText(${i})">${ico3d("copy")} Скопировать данные рейса</button>`;
+      html += '</div>';
+      return html;
+    }
+    function openDriverPage(driverName) {
+      hapticTap(15);
+      const listPage = document.getElementById("page-list");
+      const detailsPage = document.getElementById("page-details");
+      const detailsContent = document.getElementById("driver-details-content");
+
+      let html = `<div class="driver-hero">${ico3d("truck", true)} ${driverName}</div>`;
+      let cardsHtml = '';
+      let allPoints = [];
+      let allNotes = [];
+      let allCoords = [];
+      let driverDayFuel = '';
+
+      for (let i = 1; i < tableData.length; i++) {
+        const row = getCell(tableData, i);
+        if (!row || (!isFilled(getCell(row, 0)) && !isFilled(getCell(row, 6)))) continue;
+        if (String(getCell(row, 13)).trim() === driverName) {
+          cardsHtml += renderRecordCard(i, false);
+          if (!driverDayFuel) {
+            const df = String(getCell(row, 17) || getCell(row, 16) || "").trim();
+            if (df) driverDayFuel = df;
+          }
+          const rNote = isFilled(getCell(row, 7)) ? String(getCell(row, 7)).trim() : "";
+          if (isFilled(getCell(row, 6))) {
+            splitSmartAddresses(getCell(row, 6)).forEach(pt => {
+              if (pt) {
+                allPoints.push(pt);
+                allNotes.push(rNote);
+              }
+            });
+          }
+          const gpsStr = String(getCell(row, 15) || "").trim();
+          if (gpsStr) gpsStr.split("~").forEach(c => { if (c) allCoords.push(c); });
+        }
+      }
+
+      const totalPoints = allPoints.length;
+      if (totalPoints > 0) {
+        const host = "https:" + "//yandex.ru";
+        const mapsPath = "/" + "maps/";
+        let finalUrl = "";
+
+        if (totalPoints === 1) {
+          finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(allPoints.shift(), allNotes.shift()));
+        } else if (allCoords.length > 0) {
+          finalUrl = host + mapsPath + "?mode=routes&rtext=~" + allCoords.join("~") + "~55.781389,37.593611&rtt=auto";
+        } else {
+          finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(allPoints.shift(), allNotes.shift()));
+        }
+
+        const btnLabel = totalPoints === 1
+          ? `${ico3d("compass")} Построить маршрут к точке (1 точка)`
+          : `${ico3d("compass")} Единый маршрут на день (${totalPoints} точек)`;
+        html += `<a class="action-btn route-all-btn" href="${finalUrl}">${btnLabel}</a>`;
+
+        if (driverDayFuel) {
+          html += `<div style="background:rgba(37,99,235,0.18);border:1px solid rgba(59,130,246,0.4);color:#93c5fd;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:800;text-align:center;margin-bottom:14px;">${ico3d("road")} Общий круг за день: ${driverDayFuel.replace(" | ", " · ")}</div>`;
+        }
+      }
+
+      html += cardsHtml || '<div class="status-msg">По этому водителю нет активных заявок.</div>';
+      detailsContent.innerHTML = html;
+      listPage.classList.remove("active");
+      detailsPage.classList.add("active");
+      window.scrollTo(0, 0);
+    }
     function hapticTap(ms) {
       try {
         if (navigator && typeof navigator.vibrate === "function") {
@@ -358,6 +624,36 @@
       } finally {
         btn.innerText = "🔄 Обновить";
       }
+    }
+    // Библиотека объёмных 3D-иконок (Fluent 3D)
+    function ico3d(type, isLg) {
+      const base = "https://jsdelivr.net";
+      const map = {
+        truck:    "Delivery%20truck/3D/delivery_truck_3d.png",
+        refresh:  "Counterclockwise%20arrows%20button/3D/counterclockwise_arrows_button_3d.png",
+        calendar: "Calendar/3D/calendar_3d.png",
+        search:   "Magnifying%20glass%20tilted%20left/3D/magnifying_glass_tilted_left_3d.png",
+        warn:     "Warning/3D/warning_3d.png",
+        box:      "Package/3D/package_3d.png",
+        users:    "Busts%20in%20silhouette/3D/busts_in_silhouette_3d.png",
+        pin:      "Round%20pushpin/3D/round_pushpin_3d.png",
+        compass:  "Compass/3D/compass_3d.png",
+        road:     "Motorway/3D/motorway_3d.png",
+        fuel:     "Fuel%20pump/3D/fuel_pump_3d.png",
+        clock:    "Alarm%20clock/3D/alarm_clock_3d.png",
+        fire:     "Fire/3D/fire_3d.png",
+        weight:   "Balance%20scale/3D/balance_scale_3d.png",
+        office:   "Office%20building/3D/office_building_3d.png",
+        note:     "Memo/3D/memo_3d.png",
+        phone:    "Telephone%20receiver/3D/telephone_receiver_3d.png",
+        copy:     "Clipboard/3D/clipboard_3d.png",
+        back:     "Left%20arrow/3D/left_arrow_3d.png",
+        map:      "World%20map/3D/world_map_3d.png"
+      };
+      const path = map[type];
+      if (!path) return "";
+      const cls = isLg ? "ico-3d ico-3d-lg" : "ico-3d";
+      return `<img class="${cls}" src="${base}${path}" alt="" loading="lazy">`;
     }
     function setFilter(mode) {
       hapticTap(10);
