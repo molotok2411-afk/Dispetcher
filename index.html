@@ -568,19 +568,17 @@
       const el = document.getElementById(widgetId);
       if (!el || !lat || !lon) return;
       try {
-        const host = "https:" + "https://open-meteo.com";
-        const url = host + "/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current_weather=true&windspeed_unit=ms";
+        const url = "https://open-meteo.com" + encodeURIComponent(lat) + "&longitude=" + encodeURIComponent(lon) + "&current=temperature_2m,weather_code,wind_speed_10m&wind_speed_unit=ms";
         const res = await fetch(url);
         const data = await res.json();
-        if (data && data.current_weather) {
-          const w = data.current_weather;
-          const temp = Math.round(w.temperature);
+        if (data && data.current) {
+          const w = data.current;
+          const temp = Math.round(w.temperature_2m);
           const tempStr = (temp > 0 ? "+" + temp : temp) + "°C";
-          const wind = Math.round(w.windspeed) + " м/с";
-          const code = w.weathercode;
+          const wind = Math.round(w.wind_speed_10m) + " м/с";
+          const code = w.weather_code;
 
-          let icon = "🌤";
-          let desc = "Ясно / облачно";
+          let icon = "🌤", desc = "Ясно / облачно";
           if (code === 0) { icon = "☀️"; desc = "Ясно"; }
           else if (code >= 1 && code <= 3) { icon = "⛅"; desc = "Переменная облачность"; }
           else if (code >= 45 && code <= 48) { icon = "🌫"; desc = "Туман на трассе"; }
@@ -589,6 +587,8 @@
           else if (code >= 95) { icon = "⛈"; desc = "Гроза"; }
 
           el.innerHTML = `<div class="insight-weather"><span style="font-size:20px;">${icon}</span><span>Погода в точке: <b>${tempStr}</b> (${desc})</span></div><span class="insight-badge">💨 ${wind}</span>`;
+        } else {
+          el.innerHTML = `<span style="color:#94a3b8;font-size:12px;">🌤 Нет данных о погоде</span>`;
         }
       } catch (e) {
         el.innerHTML = `<span style="color:#94a3b8;font-size:12px;">🌤 Погода временно недоступна</span>`;
