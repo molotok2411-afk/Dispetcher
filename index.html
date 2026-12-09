@@ -562,6 +562,8 @@
    }
 
       let specs = [];
+      const fuelInfo = String(getCell(row, 16) || "").trim();
+      if (fuelInfo) specs.push('⛽ ' + fuelInfo);
       if (isFilled(getCell(row, 9))) specs.push('⚖️ ' + getCell(row, 9) + ' кг');
       if (isFilled(getCell(row, 10))) specs.push('👥 ' + getCell(row, 10) + ' чел.');
       if (isFilled(getCell(row, 8))) specs.push('📦 ' + getCell(row, 8));
