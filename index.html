@@ -1157,6 +1157,87 @@
     })();
 
     loadData(false);
+    // Автоматическая замена всех смайлов на объёмные 3D-иконки с градиентом и тенью
+    (function upgradeIconsTo3D() {
+      const iconThemes = {
+        "🚛": { c1: "#60a5fa", c2: "#1d4ed8", sym: "🚚" },
+        "🔄": { c1: "#38bdf8", c2: "#0284c7", sym: "↻" },
+        "📅": { c1: "#f87171", c2: "#dc2626", sym: "31" },
+        "⚠️": { c1: "#fbbf24", c2: "#d97706", sym: "!" },
+        "📦": { c1: "#fb923c", c2: "#c2410c", sym: "📦" },
+        "👥": { c1: "#818cf8", c2: "#4f46e5", sym: "👥" },
+        "📍": { c1: "#f87171", c2: "#b91c1c", sym: "📍" },
+        "🧭": { c1: "#34d399", c2: "#059669", sym: "🧭" },
+        "🛣": { c1: "#64748b", c2: "#1e293b", sym: "🛣" },
+        "⛽": { c1: "#fb7185", c2: "#e11d48", sym: "⛽" },
+        "⏰": { c1: "#38bdf8", c2: "#2563eb", sym: "⏰" },
+        "⚖️": { c1: "#94a3b8", c2: "#334155", sym: "⚖" },
+        "🏢": { c1: "#60a5fa", c2: "#1e40af", sym: "🏢" },
+        "📝": { c1: "#facc15", c2: "#ca8a04", sym: "✎" },
+        "📞": { c1: "#4ade80", c2: "#16a34a", sym: "📞" },
+        "📋": { c1: "#cbd5e1", c2: "#475569", sym: "📋" },
+        "⬅️": { c1: "#94a3b8", c2: "#334155", sym: "←" }
+      };
+
+      const cache3D = {};
+      function get3DBadge(emoji, size) {
+        const key = emoji + "_" + size;
+        if (cache3D[key]) return cache3D[key];
+        const t = iconThemes[emoji] || { c1: "#3b82f6", c2: "#1d4ed8", sym: emoji };
+        const c = document.createElement("canvas");
+        c.width = size * 2; c.height = size * 2;
+        const ctx = c.getContext("2d");
+
+        // Объёмная 3D-плашка со скруглёнными углами, градиентом и бликом сверху
+        const g = ctx.createLinearGradient(0, 0, size * 2, size * 2);
+        g.addColorStop(0, t.c1);
+        g.addColorStop(1, t.c2);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.roundRect(2, 2, size * 2 - 4, size * 2 - 4, size * 0.55);
+        ctx.fill();
+
+        // Верхний стеклянный блик
+        const shine = ctx.createLinearGradient(0, 2, 0, size);
+        shine.addColorStop(0, "rgba(255,255,255,0.45)");
+        shine.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = shine;
+        ctx.beginPath();
+        ctx.roundRect(4, 4, size * 2 - 8, size * 0.9, size * 0.45);
+        ctx.fill();
+
+        // Контрастный символ с тенью
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = "rgba(0,0,0,0.4)";
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetY = 2;
+        ctx.font = "900 " + Math.round(size * 1.1) + "px Inter, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(t.sym, size, size + 1);
+
+        const url = c.toDataURL("image/png");
+        cache3D[key] = `<img src="${url}" style="width:${size}px;height:${size}px;vertical-align:-4px;margin-right:4px;border-radius:6px;box-shadow:0 2px 5px rgba(0,0,0,0.3);display:inline-block;" alt="">`;
+        return cache3D[key];
+      }
+
+      // 1. Восстанавливаем логотип в шапке
+      const logoEl = document.getElementById("ico-logo") || document.querySelector(".logo-badge");
+      if (logoEl) logoEl.innerHTML = get3DBadge("🚛", 28);
+
+      // 2. Автоматически заменяем смайлы во всех обновляемых блоках страницы
+      const regex = new RegExp(Object.keys(iconThemes).join("|"), "g");
+      const observer = new MutationObserver(() => {
+        observer.disconnect();
+        document.querySelectorAll(".app-header, .date-bar, .filter-tabs, .driver-btn, .info-card, .driver-hero, .action-btn").forEach(el => {
+          if (regex.test(el.innerHTML)) {
+            el.innerHTML = el.innerHTML.replace(regex, m => get3DBadge(m, 18));
+          }
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    })();
   </script>
 </body>
 </html>
