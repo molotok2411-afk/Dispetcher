@@ -408,7 +408,7 @@
       return result.filter(Boolean);
     }
 
-    function renderDriverList() {
+  function renderDriverList() {
       const query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
       let driverInfo = {};
       let unassignedList = [];
@@ -437,16 +437,15 @@
         }
 
         if (driverName) {
-          if (!driverInfo[driverName]) driverInfo[driverName] = { count: 0, car: carNum, preview: [], km: 0, liters: 0 };
+          if (!driverInfo[driverName]) driverInfo[driverName] = { count: 0, car: carNum, preview: [], dayFuel: "" };
           driverInfo[driverName].count += 1;
           if (!driverInfo[driverName].car && carNum) driverInfo[driverName].car = carNum;
 
-          // Суммируем километраж и литры из FUEL_INFO (индекс 16)
-          const fRaw = String(getCell(row, 16) || "");
-          const kmMatch = fRaw.match(/([\d.]+)\s*км/i);
-          const litMatch = fRaw.match(/([\d.]+)\s*л/i);
-          if (kmMatch) driverInfo[driverName].km += parseFloat(kmMatch.slice(1, 2).pop() || "0");
-          if (litMatch) driverInfo[driverName].liters += parseFloat(litMatch.slice(1, 2).pop() || "0");
+          // Берем единый дневной пробег по кругу из DAY_FUEL_INFO (индекс 17) или запасной из 16
+          if (!driverInfo[driverName].dayFuel) {
+            const dFuel = String(getCell(row, 17) || getCell(row, 16) || "").trim();
+            if (dFuel) driverInfo[driverName].dayFuel = dFuel;
+          }
 
           if (isFilled(getCell(row, 6))) {
             splitSmartAddresses(getCell(row, 6)).forEach(pt => {
@@ -490,12 +489,9 @@
         const delay = Math.min(idx * 35, 350);
         const previewHtml = info.preview.length > 0 ? `<div class="route-preview-mini">📍 ${info.preview.join(" → ")}</div>` : "";
 
-        let fuelBadgeHtml = "";
-        if (info.km > 0) {
-          const totalKm = Math.round(info.km * 10) / 10;
-          const totalLit = Math.round(info.liters * 10) / 10;
-          fuelBadgeHtml = `<div style="font-size:11px;font-weight:800;color:#2563eb;background:#eff6ff;padding:3px 7px;border-radius:7px;margin-top:4px;white-space:nowrap;">🛣 ~${totalKm} км${totalLit > 0 ? " · ⛽ " + totalLit + " л" : ""}</div>`;
-        }
+        const fuelBadgeHtml = info.dayFuel
+          ? `<div style="font-size:11px;font-weight:800;color:#2563eb;background:#eff6ff;padding:3px 7px;border-radius:7px;margin-top:4px;white-space:nowrap;">🛣 ${info.dayFuel.replace(" | ", " · ⛽ ")}</div>`
+          : "";
 
         return `
           <button class="driver-btn" style="animation-delay:${delay}ms;" onclick="openDriverPage('${driver.replace(/'/g, "\\'")}')">
@@ -616,12 +612,17 @@
       let allPoints = [];
       let allNotes = [];
       let allCoords = [];
+      let driverDayFuel = '';
 
       for (let i = 1; i < tableData.length; i++) {
         const row = getCell(tableData, i);
         if (!row || (!isFilled(getCell(row, 0)) && !isFilled(getCell(row, 6)))) continue;
         if (String(getCell(row, 13)).trim() === driverName) {
           cardsHtml += renderRecordCard(i, false);
+          if (!driverDayFuel) {
+            const df = String(getCell(row, 17) || getCell(row, 16) || "").trim();
+            if (df) driverDayFuel = df;
+          }
           const rNote = isFilled(getCell(row, 7)) ? String(getCell(row, 7)).trim() : "";
           if (isFilled(getCell(row, 6))) {
             splitSmartAddresses(getCell(row, 6)).forEach(pt => {
@@ -652,6 +653,10 @@
 
         const btnLabel = totalPoints === 1 ? "🧭 Построить маршрут к точке (1 точка)" : "🧭 Единый маршрут на день (" + totalPoints + " точек)";
         html += `<a class="action-btn route-all-btn" href="${finalUrl}">${btnLabel}</a>`;
+
+        if (driverDayFuel) {
+          html += `<div style="background:rgba(37,99,235,0.18);border:1px solid rgba(59,130,246,0.4);color:#93c5fd;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:800;text-align:center;margin-bottom:14px;">🛣 Общий круг за день: ${driverDayFuel.replace(" | ", " · ⛽ ")}</div>`;
+        }
       }
 
       html += cardsHtml || '<div class="status-msg">По этому водителю нет активных заявок.</div>';
