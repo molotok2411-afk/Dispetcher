@@ -550,15 +550,16 @@
       html += formatRuPlate(getCell(row, 12));
       html += '</div>';
 
-      if (points.length > 0) {
-        html += '<div class="timeline">';
-        points.forEach((pt, idx) => {
-          const fullQuery = refineAddressForMap(pt);
-          const url = "https:" + "//yandex.ru" + "/" + "maps/" + "?mode=search&text=" + encodeURIComponent(fullQuery);
-          html += `<div class="tl-item"><span class="tl-dot"></span><a class="map-link" href="${url}"><span>${idx + 1}. ${pt}</span><span>🗺 ↗</span></a></div>`;
-        });
-        html += '</div>';
-      }
+     const noteStr = isFilled(getCell(row, 7)) ? String(getCell(row, 7)).trim() : "";
+   if (points.length > 0) {
+     html += '<div class="timeline">';
+     points.forEach((pt, idx) => {
+       const fullQuery = refineAddressForMap(pt, noteStr);
+       const url = "https:" + "//yandex.ru" + "/" + "maps/" + "?mode=search&text=" + encodeURIComponent(fullQuery);
+       html += `<div class="tl-item"><span class="tl-dot"></span><a class="map-link" href="${url}"><span>${idx + 1}. ${pt}</span><span>🗺 ↗</span></a></div>`;
+     });
+     html += '</div>';
+   }
 
       let specs = [];
       if (isFilled(getCell(row, 9))) specs.push('⚖️ ' + getCell(row, 9) + ' кг');
@@ -603,6 +604,7 @@
       let html = '<div class="driver-hero">🚚 ' + driverName + '</div>';
       let cardsHtml = '';
       let allPoints = [];
+      let allNotes = [];
       let allCoords = [];
 
       for (let i = 1; i < tableData.length; i++) {
@@ -610,8 +612,14 @@
         if (!row || (!isFilled(getCell(row, 0)) && !isFilled(getCell(row, 6)))) continue;
         if (String(getCell(row, 13)).trim() === driverName) {
           cardsHtml += renderRecordCard(i, false);
+          const rNote = isFilled(getCell(row, 7)) ? String(getCell(row, 7)).trim() : "";
           if (isFilled(getCell(row, 6))) {
-            splitSmartAddresses(getCell(row, 6)).forEach(pt => { if (pt) allPoints.push(pt); });
+            splitSmartAddresses(getCell(row, 6)).forEach(pt => {
+              if (pt) {
+                allPoints.push(pt);
+                allNotes.push(rNote);
+              }
+            });
           }
           const gpsStr = String(getCell(row, 15) || "").trim();
           if (gpsStr) gpsStr.split("~").forEach(c => { if (c) allCoords.push(c); });
@@ -625,11 +633,11 @@
         let finalUrl = "";
 
         if (totalPoints === 1) {
-          finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(allPoints.shift()));
+          finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(allPoints.shift(), allNotes.shift()));
         } else if (allCoords.length > 0) {
           finalUrl = host + mapsPath + "?mode=routes&rtext=~" + allCoords.join("~") + "~55.781389,37.593611&rtt=auto";
         } else {
-          finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(allPoints.shift()));
+          finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(allPoints.shift(), allNotes.shift()));
         }
 
         const btnLabel = totalPoints === 1 ? "🧭 Построить маршрут к точке (1 точка)" : "🧭 Единый маршрут на день (" + totalPoints + " точек)";
@@ -664,17 +672,29 @@
       window.scrollTo(0, 0);
     }
 
-    function refineAddressForMap(addr) {
-      if (!addr) return "";
-      const low = addr.toLowerCase().trim();
-      for (const key in tableAddrDict) {
-        if (key && low.indexOf(key.toLowerCase()) !== -1) return tableAddrDict[key];
-      }
-      if (!/(обл|химки|подольск|белев|белёв|тверь|тула|серпухов|брянск|люберцы|мытищи|г\.)/i.test(addr)) {
-        return "Москва, " + addr;
-      }
-      return addr;
-    }
+    function refineAddressForMap(addr, note) {
+   if (!addr) return "";
+   const lowAddr = addr.toLowerCase().trim();
+   const lowNote = (note || "").toLowerCase().trim();
+
+   // 1. Сначала ищем точное совпадение в примечаниях (например, "БМЗ" при адресе "Брянск")
+   if (lowNote) {
+     for (const key in tableAddrDict) {
+       if (key && lowNote.indexOf(key.toLowerCase()) !== -1) return tableAddrDict[key];
+     }
+   }
+
+   // 2. Затем ищем по самому адресу в словаре с листа "Адреса"
+   for (const key in tableAddrDict) {
+     if (key && lowAddr.indexOf(key.toLowerCase()) !== -1) return tableAddrDict[key];
+   }
+
+   // 3. Резервное уточнение региона
+   if (!/(обл|химки|подольск|белев|белёв|тверь|тула|серпухов|брянск|люберцы|мытищи|г\.)/i.test(addr)) {
+     return "Москва, " + addr;
+   }
+   return addr;
+ }
 
     (function generateAppIcon() {
       try {
