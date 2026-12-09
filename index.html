@@ -392,7 +392,7 @@
             let prevHasDigit = /\d/.test(prevClean) && prevClean.length !== 6;
             let prevEndsComma = prev.slice(-1) === ",";
             let startsCapital = firstChar && firstChar !== firstChar.toLowerCase() && firstChar === firstChar.toUpperCase();
-            let isSubPart = /^(стр|корп|кв|оф|пом|эт|лит|вл|секц|под|обл|р-н|г\.|п\.|дер|ул\.|пер\.|пр-т|ш\.)/i.test(wordClean);
+            let isSubPart = /^(стр|корп|кв|оф|пом|эт|лит|вл|секц|под|обл|р-н|г\.|п\.|дер|ул\.|пер\.|пр-т|ш\.|мытищи|москва|химки|подольск|люберцы|королев|королёв|балашиха|красногорск|одинцово|брянск|тула|тверь|белев|белёв|мценск|серпухов|першино)/i.test(wordClean);
             if ((prevHasDigit || prevEndsComma) && startsCapital && !isSubPart && currentAddr.length >= 2) {
               result.push(currentAddr.join(" ").replace(/(,|\.|;)+$/, "").trim());
               currentAddr = [wordClean];
