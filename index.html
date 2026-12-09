@@ -191,6 +191,38 @@
       0%, 70% { left: -100%; }
       100% { left: 200%; }
     }
+    /* Виджет погоды в карточке рейса */
+    .smart-insight-box {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+    .insight-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .insight-weather {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .insight-badge {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -531,7 +563,37 @@
         setTimeout(() => { t.style.display = "none"; }, 2200);
       });
     }
+// Загрузка живой погоды по GPS-координатам точки назначения (Open-Meteo)
+    async function loadCardWeather(widgetId, lat, lon) {
+      const el = document.getElementById(widgetId);
+      if (!el || !lat || !lon) return;
+      try {
+        const url = "https:" + "https://open-meteo.com" + "/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current_weather=true&windspeed_unit=ms";
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.current_weather) {
+          const w = data.current_weather;
+          const temp = Math.round(w.temperature);
+          const tempStr = (temp > 0 ? "+" + temp : temp) + "°C";
+          const wind = Math.round(w.windspeed) + " м/с";
+          const code = w.weathercode;
 
+          let icon = "🌤";
+          let desc = "Ясно / облачно";
+          if (code === 0) { icon = "☀️"; desc = "Ясно"; }
+          else if (code >= 1 && code <= 3) { icon = "⛅"; desc = "Переменная облачность"; }
+          else if (code >= 45 && code <= 48) { icon = "🌫"; desc = "Туман на трассе"; }
+          else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) { icon = "🌧"; desc = "Дождь, мокрая дорога"; }
+          else if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) { icon = "❄️"; desc = "Снег, гололедица"; }
+          else if (code >= 95) { icon = "⛈"; desc = "Гроза"; }
+
+          el.innerHTML = `<div class="insight-weather"><span style="font-size:20px;">${icon}</span><span>Погода в точке: <b>${tempStr}</b> (${desc})</span></div><span class="insight-badge">💨 ${wind}</span>`;
+        }
+      } catch (e) {
+        el.innerHTML = `<span style="color:#94a3b8;font-size:12px;">🌤 Погода временно недоступна</span>`;
+      }
+    }
+    
     function renderRecordCard(i, isUnassigned) {
       const row = getCell(tableData, i);
       const rawAddr = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "";
@@ -573,6 +635,18 @@
       if (isFilled(getCell(row, 8))) specs.push('📦 ' + getCell(row, 8));
       if (specs.length > 0) {
         html += '<div class="specs-grid">' + specs.map(s => `<span class="spec-pill">${s}</span>`).join('') + '</div>';
+      }
+      // Виджет живой погоды в месте назначения
+      const gpsRaw = String(getCell(row, 15) || "").trim();
+      const firstCoord = gpsRaw ? gpsRaw.split("~").shift() : "";
+
+      if (firstCoord && firstCoord.indexOf(",") !== -1) {
+        const wId = "weather-widget-" + i + "-" + Math.floor(Math.random() * 10000);
+        const cParts = firstCoord.split(",");
+        const lat = cParts.slice(0, 1).pop();
+        const lon = cParts.slice(1, 2).pop();
+        html += `<div class="smart-insight-box"><div class="insight-row" id="${wId}"><span>⏳ Загружаем погоду в пункте назначения...</span></div></div>`;
+        setTimeout(() => loadCardWeather(wId, lat, lon), 60);
       }
 
       let dep = isFilled(getCell(row, 3)) ? String(getCell(row, 3)).trim() : "";
