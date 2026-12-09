@@ -437,19 +437,23 @@
         }
 
         if (driverName) {
-          if (!driverInfo[driverName]) driverInfo[driverName] = { count: 0, car: carNum, preview: [] };
+          if (!driverInfo[driverName]) driverInfo[driverName] = { count: 0, car: carNum, preview: [], km: 0, liters: 0 };
           driverInfo[driverName].count += 1;
           if (!driverInfo[driverName].car && carNum) driverInfo[driverName].car = carNum;
+
+          // Суммируем километраж и литры из FUEL_INFO (индекс 16)
+          const fRaw = String(getCell(row, 16) || "");
+          const kmMatch = fRaw.match(/([\d.]+)\s*км/i);
+          const litMatch = fRaw.match(/([\d.]+)\s*л/i);
+          if (kmMatch) driverInfo[driverName].km += parseFloat(kmMatch.slice(1, 2).pop() || "0");
+          if (litMatch) driverInfo[driverName].liters += parseFloat(litMatch.slice(1, 2).pop() || "0");
+
           if (isFilled(getCell(row, 6))) {
             splitSmartAddresses(getCell(row, 6)).forEach(pt => {
               if (pt && driverInfo[driverName].preview.length < 3) driverInfo[driverName].preview.push(pt);
             });
           }
-        } else {
-          let destination = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "Пункт не указан";
-          unassignedList.push({ rowIndex: i, destination: destination });
         }
-      }
 
       document.getElementById("stat-total").innerText = totalCnt;
       document.getElementById("stat-assigned").innerText = assignedCnt;
@@ -481,6 +485,14 @@
         const label = cnt === 1 ? "1 рейс" : (cnt < 5 ? cnt + " рейса" : cnt + " рейсов");
         const delay = Math.min(idx * 35, 350);
         const previewHtml = info.preview.length > 0 ? `<div class="route-preview-mini">📍 ${info.preview.join(" → ")}</div>` : "";
+
+        let fuelBadgeHtml = "";
+        if (info.km > 0) {
+          const totalKm = Math.round(info.km * 10) / 10;
+          const totalLit = Math.round(info.liters * 10) / 10;
+          fuelBadgeHtml = `<div style="font-size:11px;font-weight:800;color:#2563eb;background:#eff6ff;padding:3px 7px;border-radius:7px;margin-top:4px;white-space:nowrap;">🛣 ~${totalKm} км${totalLit > 0 ? " · ⛽ " + totalLit + " л" : ""}</div>`;
+        }
+
         return `
           <button class="driver-btn" style="animation-delay:${delay}ms;" onclick="openDriverPage('${driver.replace(/'/g, "\\'")}')">
             <div class="driver-left-wrap">
@@ -491,7 +503,10 @@
                 ${previewHtml}
               </div>
             </div>
-            <span class="badge-count">${label}</span>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;margin-left:8px;">
+              <span class="badge-count" style="margin-left:0;">${label}</span>
+              ${fuelBadgeHtml}
+            </div>
           </button>
         `;
       }).join('');
