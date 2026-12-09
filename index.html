@@ -453,7 +453,11 @@
               if (pt && driverInfo[driverName].preview.length < 3) driverInfo[driverName].preview.push(pt);
             });
           }
+        } else {
+          let destination = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "Пункт не указан";
+          unassignedList.push({ rowIndex: i, destination: destination });
         }
+      }
 
       document.getElementById("stat-total").innerText = totalCnt;
       document.getElementById("stat-assigned").innerText = assignedCnt;
@@ -512,17 +516,6 @@
       }).join('');
 
       container.innerHTML = html || '<div class="status-msg">📋 По выбранному фильтру рейсов не найдено</div>';
-    }
-    function copyPhoneExt(ext) {
-      hapticTap(25);
-      navigator.clipboard.writeText(ext).then(() => {
-        const t = document.getElementById("toastMsg");
-        if (t) {
-          t.innerText = "☎️ Номер " + ext + " скопирован";
-          t.style.display = "block";
-          setTimeout(() => { t.style.display = "none"; t.innerText = "✅ Скопировано в буфер обмена"; }, 2200);
-        }
-      });
     }
 
     function copyRouteText(rowIndex) {
