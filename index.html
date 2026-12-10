@@ -616,13 +616,13 @@
       html += '</div>';
       return html;
     }
-    function openDriverPage(driverName) {
+function openDriverPage(driverName) {
       hapticTap(15);
       const listPage = document.getElementById("page-list");
       const detailsPage = document.getElementById("page-details");
       const detailsContent = document.getElementById("driver-details-content");
 
-      // Группируем рейсы водителя по датам
+      // Группируем все рейсы водителя строго по датам (столбец A, индекс 0)
       let daysMap = {};
       let dayOrder = [];
 
@@ -642,9 +642,11 @@
             const df = String(getCell(row, 17) || getCell(row, 16) || "").trim();
             if (df) grp.dayFuel = df;
           }
-          const extra = getTripCount(i) - 1;
-          if (extra > 0) {
-            grp.dayFuel = addExtraTripsToDaily(grp.dayFuel, String(getCell(row, 16) || ""), extra);
+          if (typeof getTripCount === "function" && typeof addExtraTripsToDaily === "function") {
+            const extra = getTripCount(i) - 1;
+            if (extra > 0) {
+              grp.dayFuel = addExtraTripsToDaily(grp.dayFuel, String(getCell(row, 16) || ""), extra);
+            }
           }
 
           const rNote = isFilled(getCell(row, 7)) ? String(getCell(row, 7)).trim() : "";
@@ -669,7 +671,7 @@
         dayOrder.forEach(dStr => {
           const grp = daysMap[dStr];
           if (dayOrder.length > 1) {
-            html += `<div style="color:#94a3b8;font-size:13px;font-weight:800;text-transform:uppercase;margin:16px 0 8px 4px;letter-spacing:0.5px;">📅 Смена за ${dStr}</div>`;
+            html += `<div style="color:#94a3b8;font-size:13px;font-weight:800;text-transform:uppercase;margin:18px 0 8px 4px;letter-spacing:0.5px;">${ico3d("calendar")} Смена за ${dStr}</div>`;
           }
 
           const totalPoints = grp.points.length;
