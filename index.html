@@ -233,6 +233,45 @@
       pointer-events: none;
     }
     .ico-3d-lg { width: 28px; height: 28px; vertical-align: -6px; }
+    /* Переключатель количества ездок в карточке */
+    .trips-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f1f5f9;
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin: 10px 0;
+      border: 1px solid #e2e8f0;
+    }
+    .trips-lbl {
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+    }
+    .trips-group {
+      display: inline-flex;
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+    }
+    .trip-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .trip-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+    }
   </style>
 </head>
 <body>
@@ -314,7 +353,49 @@
     let currentFilter = "all";
     let selectedDate = "current";
     const COMPANY_MAIN_PHONE = "+7(495)780-37-60"; // Укажите общий городской номер компании
+    let rowTripsMap = {};
+    try { rowTripsMap = JSON.parse(localStorage.getItem("transmash_trips") || "{}"); } catch (e) {}
 
+    function getTripCount(rowIndex) {
+      return rowTripsMap[selectedDate + "_" + rowIndex] || 1;
+    }
+
+    function setTripCount(rowIndex, count, driverName) {
+      hapticTap(15);
+      rowTripsMap[selectedDate + "_" + rowIndex] = count;
+      try { localStorage.setItem("transmash_trips", JSON.stringify(rowTripsMap)); } catch (e) {}
+      renderDriverList();
+      if (driverName) openDriverPage(driverName);
+    }
+
+    // Умножает строку вида "~77.5 км | ~29.2 л (зима)" на количество ездок
+    function scaleFuelString(fuelStr, mult) {
+      if (!fuelStr || mult <= 1) return fuelStr;
+      return fuelStr
+        .replace(/([\d.]+)\s*км/i, (_, num) => (Math.round(parseFloat(num) * mult * 10) / 10) + " км")
+        .replace(/([\d.]+)\s*л/i, (_, num) => (Math.round(parseFloat(num) * mult * 10) / 10) + " л");
+    }
+
+    // Прибавляет дополнительные ездки к общему дневному пробегу водителя
+    function addExtraTripsToDaily(dailyStr, singleRowStr, extraTrips) {
+      if (!dailyStr || !singleRowStr || extraTrips <= 0) return dailyStr;
+      const dKm = parseFloat((dailyStr.match(/([\d.]+)\s*км/i) || [])[1] || "0");
+      const sKm = parseFloat((singleRowStr.match(/([\d.]+)\s*км/i) || [])[1] || "0");
+      const dLit = parseFloat((dailyStr.match(/([\d.]+)\s*л/i) || [])[1] || "0");
+      const sLit = parseFloat((singleRowStr.match(/([\d.]+)\s*л/i) || [])[1] || "0");
+
+      let res = dailyStr;
+      if (dKm > 0 && sKm > 0) {
+        const newKm = Math.round((dKm + sKm * extraTrips) * 10) / 10;
+        res = res.replace(/[\d.]+\s*км/i, newKm + " км");
+      }
+      if (dLit > 0 && sLit > 0) {
+        const newLit = Math.round((dLit + sLit * extraTrips) * 10) / 10;
+        res = res.replace(/[\d.]+\s*л/i, newLit + " л");
+      }
+      return res;
+    }
+    
 
    function renderDriverList() {
       const query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
@@ -478,14 +559,25 @@
         html += '</div>';
       }
 
+      const trips = (typeof getTripCount === "function") ? getTripCount(i) : 1;
+      const drvNameForBtn = String(getCell(row, 13) || "").trim().replace(/'/g, "\\'");
       let specs = [];
-      const fuelInfo = String(getCell(row, 16) || "").trim();
+      const rawFuelInfo = String(getCell(row, 16) || "").trim();
+      const fuelInfo = (typeof scaleFuelString === "function") ? scaleFuelString(rawFuelInfo, trips) : rawFuelInfo;
       if (fuelInfo) specs.push(`${ico3d("fuel")} ${fuelInfo}`);
       if (isFilled(getCell(row, 9))) specs.push(`${ico3d("weight")} ${getCell(row, 9)} кг`);
       if (isFilled(getCell(row, 10))) specs.push(`${ico3d("users")} ${getCell(row, 10)} чел.`);
       if (isFilled(getCell(row, 8))) specs.push(`${ico3d("box")} ${getCell(row, 8)}`);
       if (specs.length > 0) {
         html += '<div class="specs-grid">' + specs.map(s => `<span class="spec-pill">${s}</span>`).join('') + '</div>';
+      }
+
+      // Панель выбора количества ездок (1 - 4)
+      if (typeof setTripCount === "function") {
+        const btnsHtml = [1, 2, 3, 4].map(n =>
+          `<button class="trip-btn ${trips === n ? 'active' : ''}" onclick="setTripCount(${i}, ${n}, '${drvNameForBtn}')">${n}</button>`
+        ).join('');
+        html += `<div class="trips-bar"><span class="trips-lbl">${ico3d("refresh")} Количество ездок:</span><div class="trips-group">${btnsHtml}</div></div>`;
       }
 
       const gpsRaw = String(getCell(row, 15) || "").trim();
