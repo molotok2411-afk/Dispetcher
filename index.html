@@ -680,10 +680,11 @@ function openDriverPage(driverName) {
             const mapsPath = "/" + "maps/";
             let finalUrl = "";
 
-            if (totalPoints === 1) {
-              finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(grp.points[0], grp.notes[0]));
-            } else if (grp.coords.length > 0) {
-              finalUrl = host + mapsPath + "?mode=routes&rtext=~" + grp.coords.join("~") + "~55.781389,37.593611&rtt=auto";
+            if (grp.coords.length > 0) {
+              const routeChain = grp.coords.length === 1
+                ? grp.coords[0]
+                : grp.coords.join("~") + "~55.781389,37.593611";
+              finalUrl = host + mapsPath + "?mode=routes&rtext=~" + routeChain + "&rtt=auto";
             } else {
               finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(grp.points[0], grp.notes[0]));
             }
@@ -1074,19 +1075,26 @@ function openDriverPage(driverName) {
       html += formatRuPlate(getCell(row, 12));
       html += '</div>';
 
-     const noteStr = isFilled(getCell(row, 7)) ? String(getCell(row, 7)).trim() : "";
-   if (points.length > 0) {
-     html += '<div class="timeline">';
-     points.forEach((pt, idx) => {
-       const fullQuery = refineAddressForMap(pt, noteStr);
-       const url = "https:" + "//yandex.ru" + "/" + "maps/" + "?mode=search&text=" + encodeURIComponent(fullQuery);
-       html += `<div class="tl-item"><span class="tl-dot"></span><a class="map-link" href="${url}"><span>${idx + 1}. ${pt}</span><span>🗺 ↗</span></a></div>`;
-     });
-     html += '</div>';
-   }
+      const noteStr = isFilled(getCell(row, 7)) ? String(getCell(row, 7)).trim() : "";
+      const rowCoordsArr = String(getCell(row, 15) || "").split("~").filter(Boolean);
 
+      if (points.length > 0) {
+        html += '<div class="timeline">';
+        points.forEach((pt, idx) => {
+          const ptCoord = rowCoordsArr[idx] || "";
+          const url = ptCoord
+            ? "https:" + "//yandex.ru" + "/" + "maps/" + "?mode=routes&rtext=~" + ptCoord + "&rtt=auto"
+            : "https:" + "//yandex.ru" + "/" + "maps/" + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(pt, noteStr));
+          html += `<div class="tl-item"><span class="tl-dot"></span><a class="map-link" href="${url}"><span>${idx + 1}. ${pt}</span><span>🗺 ↗</span></a></div>`;
+        });
+        html += '</div>';
+      }
+
+      const trips = (typeof getTripCount === "function") ? getTripCount(i) : 1;
+      const drvNameForBtn = String(getCell(row, 13) || "").trim().replace(/'/g, "\\'");
       let specs = [];
-      const fuelInfo = String(getCell(row, 16) || "").trim();
+      const rawFuelInfo = String(getCell(row, 16) || "").trim();
+      const fuelInfo = (typeof scaleFuelString === "function") ? scaleFuelString(rawFuelInfo, trips) : rawFuelInfo;
       if (fuelInfo) specs.push('⛽ ' + fuelInfo);
       if (isFilled(getCell(row, 9))) specs.push('⚖️ ' + getCell(row, 9) + ' кг');
       if (isFilled(getCell(row, 10))) specs.push('👥 ' + getCell(row, 10) + ' чел.');
@@ -1094,10 +1102,17 @@ function openDriverPage(driverName) {
       if (specs.length > 0) {
         html += '<div class="specs-grid">' + specs.map(s => `<span class="spec-pill">${s}</span>`).join('') + '</div>';
       }
-      // Виджет живой погоды в месте назначения
-      const gpsRaw = String(getCell(row, 15) || "").trim();
-      const firstCoord = gpsRaw ? gpsRaw.split("~").shift() : "";
 
+      // Панель выбора количества ездок (1 - 4), если подключена в скрипте
+      if (typeof setTripCount === "function") {
+        const btnsHtml = [1, 2, 3, 4].map(n =>
+          `<button class="trip-btn ${trips === n ? 'active' : ''}" onclick="setTripCount(${i}, ${n}, '${drvNameForBtn}')">${n}</button>`
+        ).join('');
+        html += `<div class="trips-bar"><span class="trips-lbl">🔄 Количество ездок:</span><div class="trips-group">${btnsHtml}</div></div>`;
+      }
+
+      // Виджет живой погоды в месте назначения
+      const firstCoord = rowCoordsArr.length > 0 ? rowCoordsArr[0] : "";
       if (firstCoord && firstCoord.indexOf(",") !== -1) {
         const wId = "weather-widget-" + i + "-" + Math.floor(Math.random() * 10000);
         const cParts = firstCoord.split(",");
@@ -1114,25 +1129,24 @@ function openDriverPage(driverName) {
       if (depFio) html += '<div class="detail-row"><span class="detail-lbl">🏢 Заказчик</span>' + depFio + '</div>';
       if (isFilled(getCell(row, 7))) html += '<div class="detail-row"><span class="detail-lbl">📝 Примечание</span>' + getCell(row, 7) + '</div>';
 
-     if (tel) {
-     const digits = tel.replace(/\D/g, "");
-     if (digits.length >= 7) {
-       let dialNum = digits;
-       if (dialNum.length === 11 && dialNum.charAt(0) === "8") dialNum = "+7" + dialNum.slice(1);
-       else if (dialNum.length === 10) dialNum = "+7" + dialNum;
-       else if (dialNum.length === 7) dialNum = "+7495" + dialNum;
-       html += `<a class="call-btn" href="tel:${dialNum}" onclick="hapticTap(20)">📞 Позвонить заказчику (${tel})</a>`;
-     } else if (digits.length > 0) {
-       const fullExtDial = COMPANY_MAIN_PHONE + "," + digits;
-       html += `<a class="call-btn" href="tel:${fullExtDial}" onclick="hapticTap(20)">📞 Позвонить (${COMPANY_MAIN_PHONE}, доб. ${tel})</a>`;
-     }
-   }
+      if (tel) {
+        const digits = tel.replace(/\D/g, "");
+        if (digits.length >= 7) {
+          let dialNum = digits;
+          if (dialNum.length === 11 && dialNum.charAt(0) === "8") dialNum = "+7" + dialNum.slice(1);
+          else if (dialNum.length === 10) dialNum = "+7" + dialNum;
+          else if (dialNum.length === 7) dialNum = "+7495" + dialNum;
+          html += `<a class="call-btn" href="tel:${dialNum}" onclick="hapticTap(20)">📞 Позвонить заказчику (${tel})</a>`;
+        } else if (digits.length > 0) {
+          const fullExtDial = COMPANY_MAIN_PHONE + "," + digits;
+          html += `<a class="call-btn" href="tel:${fullExtDial}" onclick="hapticTap(20)">📞 Позвонить (${COMPANY_MAIN_PHONE}, доб. ${tel})</a>`;
+        }
+      }
 
       html += `<button class="copy-btn" onclick="copyRouteText(${i})">📋 Скопировать данные рейса</button>`;
       html += '</div>';
       return html;
     }
-
     function openDriverPage(driverName) {
       hapticTap(15);
       const listPage = document.getElementById("page-list");
