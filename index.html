@@ -1240,7 +1240,7 @@ function openDriverPage(driverName) {
       const lowAddr = cleanAddr.toLowerCase();
       const lowNote = cleanNote.toLowerCase();
 
-      // 1. Сначала ищем совпадение по примечаниям в словаре с листа "Адреса"
+      // 1. Сначала ищем ключевое слово из примечаний в словаре с листа "Адреса"
       if (lowNote) {
         for (const key in tableAddrDict) {
           if (key && lowNote.indexOf(key.toLowerCase()) !== -1) return tableAddrDict[key];
@@ -1252,17 +1252,31 @@ function openDriverPage(driverName) {
         if (key && lowAddr.indexOf(key.toLowerCase()) !== -1) return tableAddrDict[key];
       }
 
-      // 3. Если в листе "Адреса" записи нет — объединяем город/адрес и примечание (например, "Брянск, БМЗ")
+      // 3. Приклеиваем примечание ТОЛЬКО если в адресе голый город без улицы/дома и примечание не служебное
       let resultQuery = cleanAddr;
-      if (cleanNote && !/^(доставка|отвезти|забрать|прокат|один|время|отъезд)/i.test(cleanNote)) {
+      const hasStreetOrHouse = /(\d|ул\.|улица|пр-т|проспект|ш\.|шоссе|пер\.|переулок|бул\.|площадь|д\.|стр\.|корп\.|вл\.)/i.test(cleanAddr);
+      const isServiceNote = /(достав|отвез|забр|прокат|один|два|три|время|отъезд|водител|экспедитор|поддон|ящик|груз|пропуск|обратн|ждать|покрас|инспектор|рабоч|сотрудник|оборудован|тел\.|контакт|срочн)/i.test(cleanNote);
+
+      if (!hasStreetOrHouse && cleanNote && !isServiceNote) {
         const mainNotePart = cleanNote.split(",")[0].split(".")[0].trim();
-        if (mainNotePart && mainNotePart.length >= 2 && mainNotePart.length <= 45) {
+        if (mainNotePart && mainNotePart.length >= 2 && mainNotePart.length <= 40) {
           resultQuery = cleanAddr + ", " + mainNotePart;
         }
       }
 
-      // 4. Добавляем регион по умолчанию
-      if (!/(обл|химки|подольск|белев|белёв|тверь|тула|серпухов|брянск|люберцы|мытищи|мценск|г\.)/i.test(resultQuery)) {
+      // 4. Расшифровываем сокращения регионов
+      resultQuery = resultQuery.replace(/\bвлад\.?\s*обл\.?/gi, "Владимирская область");
+      resultQuery = resultQuery.replace(/\bмоск\.?\s*обл\.?/gi, "Московская область");
+      resultQuery = resultQuery.replace(/\bтул\.?\s*обл\.?/gi, "Тульская область");
+      resultQuery = resultQuery.replace(/\bбрянск\.?\s*обл\.?/gi, "Брянская область");
+      resultQuery = resultQuery.replace(/\bтвер\.?\s*обл\.?/gi, "Тверская область");
+
+      if (/бел[её]в/i.test(resultQuery) && !/тульск/i.test(resultQuery)) {
+        resultQuery = "Тульская область, " + resultQuery;
+      }
+
+      // 5. Добавляем Москву по умолчанию
+      if (!/(обл|химки|подольск|белев|белёв|першино|тверь|тула|серпухов|брянск|люберцы|мытищи|мценск|королев|королёв|балашиха|красногорск|одинцово|г\.)/i.test(resultQuery)) {
         return "Москва, " + resultQuery;
       }
       return resultQuery;
