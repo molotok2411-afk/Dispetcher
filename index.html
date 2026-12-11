@@ -288,6 +288,17 @@
     </div>
 
     <div class="content-padding">
+      <div id="auth-lock-screen" style="display:none; text-align:center; padding:36px 20px; background:rgba(15,23,42,0.92); border-radius:18px; border:1px solid rgba(56,189,248,0.3); margin-top:20px; box-shadow:0 10px 25px rgba(0,0,0,0.4);">
+        <div style="font-size:42px; margin-bottom:10px;">🔐</div>
+        <h2 style="color:#f8fafc; font-size:19px; margin:0 0 8px;">Вход в диспетчерскую</h2>
+        <p style="color:#94a3b8; font-size:13px; line-height:1.5; margin:0 0 18px;">
+          Введите общий <b>PIN-код отдела</b> для доступа к расписанию:
+        </p>
+        <input type="password" inputmode="numeric" id="manualPinInput" placeholder="••••" onkeydown="if(event.key==='Enter') saveManualPin()" style="width:100%; max-width:220px; padding:12px 14px; border-radius:12px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:20px; font-weight:800; letter-spacing:4px; text-align:center; margin-bottom:12px;">
+        <div id="auth-error-msg" style="color:#f87171; font-size:12px; font-weight:700; margin-bottom:10px; display:none;">❌ Неверный PIN-код</div>
+        <br>
+        <button onclick="saveManualPin()" style="background:#2563eb; color:#fff; border:none; padding:12px 28px; border-radius:12px; font-weight:800; font-size:14px; cursor:pointer; box-shadow:0 4px 12px rgba(37,99,235,0.4);">Войти</button>
+      </div>
       <div id="loader">
         <div class="skeleton"></div>
         <div class="skeleton"></div>
@@ -761,15 +772,61 @@ function openDriverPage(driverName) {
       loadData(true);
     }
 
+    function getSavedPin() {
+      return localStorage.getItem("transmash_pin") || "";
+    }
+
+    function saveManualPin() {
+      const val = (document.getElementById("manualPinInput").value || "").trim();
+      if (!val) return;
+      document.getElementById("auth-error-msg").style.display = "none";
+      localStorage.setItem("transmash_pin", val);
+      document.getElementById("auth-lock-screen").style.display = "none";
+      loadData(true);
+    }
+
+    function getSavedPin() {
+      return localStorage.getItem("transmash_pin") || "";
+    }
+
+    function saveManualPin() {
+      const val = (document.getElementById("manualPinInput").value || "").trim();
+      if (!val) return;
+      document.getElementById("auth-error-msg").style.display = "none";
+      localStorage.setItem("transmash_pin", val);
+      document.getElementById("auth-lock-screen").style.display = "none";
+      document.getElementById("loader").style.display = "block";
+      loadData(true);
+    }
+
     async function loadData(isManual) {
       const btn = document.getElementById("refreshBtn");
       if (isManual) btn.innerText = "⏳ ...";
       try {
-        const fetchUrl = selectedDate === "current"
-          ? API_URL
-          : API_URL + "?date=" + encodeURIComponent(selectedDate);
+        const pin = getSavedPin();
+        if (!pin) {
+          document.getElementById("loader").style.display = "none";
+          document.getElementById("page-list").classList.remove("active");
+          document.getElementById("auth-lock-screen").style.display = "block";
+          return;
+        }
+
+        const sep = API_URL.indexOf("?") !== -1 ? "&" : "?";
+        const fetchUrl = API_URL + sep + "date=" + encodeURIComponent(selectedDate) + "&pin=" + encodeURIComponent(pin);
+
         const response = await fetch(fetchUrl);
         const payload = await response.json();
+
+        if (payload && payload.unauthorized) {
+          localStorage.removeItem("transmash_pin");
+          document.getElementById("loader").style.display = "none";
+          document.getElementById("page-list").classList.remove("active");
+          document.getElementById("auth-lock-screen").style.display = "block";
+          document.getElementById("auth-error-msg").style.display = "block";
+          return;
+        }
+
+        document.getElementById("auth-lock-screen").style.display = "none";
 
         if (payload && payload.error) {
           document.getElementById("loader").innerHTML = '<div class="status-msg">❌ ' + payload.error + '</div>';
@@ -804,8 +861,6 @@ function openDriverPage(driverName) {
         btn.innerText = "🔄 Обновить";
       }
     }
-    // Библиотека объёмных 3D-иконок (Fluent 3D)
-    // Автономные объёмные 3D-иконки с градиентами, бликами и тенями (без внешних ссылок)
     function ico3d(type, isLg) {
       const sz = isLg ? 26 : 19;
       const wrap = (inner) => `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" style="vertical-align:-4px;display:inline-block;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.32));flex-shrink:0;" fill="none" xmlns="http://w3.org">${inner}</svg>`;
