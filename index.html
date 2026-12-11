@@ -540,21 +540,23 @@
         if (sumKm > 0) {
           const rKm = Math.round(sumKm * 10) / 10;
           const rLit = Math.round(sumLit * 10) / 10;
-          const litPart = rLit > 0 ? ` · ~${rLit} л${seasonTag ? " (" + seasonTag + ")" : ""}` : "";
-          fuelBadgeHtml = `<div style="font-size:11px;font-weight:800;color:#2563eb;background:#eff6ff;padding:3px 7px;border-radius:7px;margin-top:4px;white-space:nowrap;">${ico3d("road")} ~${rKm} км${litPart}</div>`;
+          const litRow = rLit > 0
+            ? `<div style="margin-top:2px;">⛽ ~${rLit} л${seasonTag ? " (" + seasonTag + ")" : ""}</div>`
+            : "";
+          fuelBadgeHtml = `<div style="font-size:11px;font-weight:800;color:#2563eb;background:#eff6ff;padding:4px 7px;border-radius:7px;margin-top:4px;text-align:right;line-height:1.25;white-space:nowrap;"><div>🛣 ~${rKm} км</div>${litRow}</div>`;
         }
 
-        return `
-          <button class="driver-btn" style="animation-delay:${delay}ms;" onclick="openDriverPage('${driver.replace(/'/g, "\\'")}')">
-            <div class="driver-left-wrap">
-              <div class="avatar-circle" style="background:${av.bg}; box-shadow: 0 4px 10px ${av.bg}55;">${av.initials}</div>
-              <div class="driver-meta">
-                <span class="driver-name-txt">${driver}</span>
+         return `
+          <button class="driver-btn" style="animation-delay:${delay}ms; justify-content:space-between;" onclick="openDriverPage('${driver.replace(/'/g, "\\'")}')">
+            <div class="driver-left-wrap" style="min-width:0; flex:1;">
+              <div class="avatar-circle" style="background:${av.bg}; box-shadow: 0 4px 10px ${av.bg}55; flex-shrink:0;">${av.initials}</div>
+              <div class="driver-meta" style="min-width:0; flex:1;">
+                <span class="driver-name-txt" style="font-size:15px;">${driver}</span>
                 ${formatRuPlate(info.car)}
                 ${previewHtml}
               </div>
             </div>
-            <div style="display:flex;flex-direction:column;align-items:flex-end;margin-left:8px;">
+            <div style="display:flex; flex-direction:column; align-items:flex-end; flex-shrink:0; margin-left:6px;">
               <span class="badge-count" style="margin-left:0;">${label}</span>
               ${fuelBadgeHtml}
             </div>
