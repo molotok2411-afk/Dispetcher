@@ -1085,7 +1085,78 @@ function openDriverPage(driverName) {
         el.innerHTML = `<span style="color:#94a3b8;font-size:12px;">🌤 Погода временно недоступна</span>`;
       }
     }
+
+    // Возвращает true ТОЛЬКО для первой карточки с повторяющимся адресом у водителя в этот день
+    function isFirstDuplicatePointForRow(rowIndex) {
+      const targetRow = getCell(tableData, rowIndex);
+      if (!targetRow) return false;
+      const dName = String(getCell(targetRow, 13) || "").trim();
+      const dDate = String(getCell(targetRow, 0) || "").trim();
+      if (!dName || !dDate) return false;
+
+      const tAddr = isFilled(getCell(targetRow, 6)) ? String(getCell(targetRow, 6)).trim() : "";
+      const tNote = isFilled(getCell(targetRow, 7)) ? String(getCell(targetRow, 7)).trim() : "";
+      const tPts = splitSmartAddresses(tAddr).map(p => refineAddressForMap(p, tNote).toLowerCase().replace(/\s+/g, " ").trim());
+      if (tPts.length === 0) return false;
+
+      let firstMatchRow = -1;
+      let matchCount = 0;
+
+      for (let r = 1; r < tableData.length; r++) {
+        const row = getCell(tableData, r);
+        if (!row) continue;
+        if (String(getCell(row, 13) || "").trim() !== dName) continue;
+        if (String(getCell(row, 0) || "").trim() !== dDate) continue;
+
+        const rAddr = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "";
+        const rNote = isFilled(getCell(row, 7)) ? String(getCell(row, 7)).trim() : "";
+        const rPts = splitSmartAddresses(rAddr).map(p => refineAddressForMap(p, rNote).toLowerCase().replace(/\s+/g, " ").trim());
+
+        const hasSame = tPts.some(tp => tp && rPts.includes(tp));
+        if (hasSame) {
+          if (firstMatchRow === -1) firstMatchRow = r;
+          matchCount++;
+        }
+      }
+      // Показываем кнопку только если дубль есть (matchCount > 1) и это первая карточка из пары
+      return matchCount > 1 && firstMatchRow === rowIndex;
+    }
     
+    // Возвращает true ТОЛЬКО для первой карточки с повторяющимся адресом у водителя в этот день
+    function isFirstDuplicatePointForRow(rowIndex) {
+      const targetRow = getCell(tableData, rowIndex);
+      if (!targetRow) return false;
+      const dName = String(getCell(targetRow, 13) || "").trim();
+      const dDate = String(getCell(targetRow, 0) || "").trim();
+      if (!dName || !dDate) return false;
+
+      const tAddr = isFilled(getCell(targetRow, 6)) ? String(getCell(targetRow, 6)).trim() : "";
+      const tNote = isFilled(getCell(targetRow, 7)) ? String(getCell(targetRow, 7)).trim() : "";
+      const tPts = splitSmartAddresses(tAddr).map(p => refineAddressForMap(p, tNote).toLowerCase().replace(/\s+/g, " ").trim());
+      if (tPts.length === 0) return false;
+
+      let firstMatchRow = -1;
+      let matchCount = 0;
+
+      for (let r = 1; r < tableData.length; r++) {
+        const row = getCell(tableData, r);
+        if (!row) continue;
+        if (String(getCell(row, 13) || "").trim() !== dName) continue;
+        if (String(getCell(row, 0) || "").trim() !== dDate) continue;
+
+        const rAddr = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "";
+        const rNote = isFilled(getCell(row, 7)) ? String(getCell(row, 7)).trim() : "";
+        const rPts = splitSmartAddresses(rAddr).map(p => refineAddressForMap(p, rNote).toLowerCase().replace(/\s+/g, " ").trim());
+
+        const hasSame = tPts.some(tp => tp && rPts.includes(tp));
+        if (hasSame) {
+          if (firstMatchRow === -1) firstMatchRow = r;
+          matchCount++;
+        }
+      }
+      return matchCount > 1 && firstMatchRow === rowIndex;
+    }
+
     function renderRecordCard(i, isUnassigned) {
       const row = getCell(tableData, i);
       const rawAddr = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "";
@@ -1136,12 +1207,13 @@ function openDriverPage(driverName) {
         html += '<div class="specs-grid">' + specs.map(s => `<span class="spec-pill">${s}</span>`).join('') + '</div>';
       }
 
-      // Панель выбора количества ездок (1 - 4), если подключена в скрипте
-      if (typeof setTripCount === "function") {
+      // Панель выбора количества ездок появляется ТОЛЬКО при наличии дублирующейся точки у водителя в этот день
+      const showTripsControl = !isUnassigned && isFirstDuplicatePointForRow(i);
+      if (showTripsControl && typeof setTripCount === "function") {
         const btnsHtml = [1, 2, 3, 4].map(n =>
-          `<button class="trip-btn ${trips === n ? 'active' : ''}" onclick="setTripCount(${i}, ${n}, '${drvNameForBtn}')">${n}</button>`
+          `<button class="trip-btn ${trips === n ? 'active' : ''}" onclick="setTripCount(${i}, ${n}, '${drvNameForBtn}')">${n === 1 ? '1 (за раз)' : n}</button>`
         ).join('');
-        html += `<div class="trips-bar"><span class="trips-lbl">🔄 Количество ездок:</span><div class="trips-group">${btnsHtml}</div></div>`;
+        html += `<div class="trips-bar"><span class="trips-lbl">🔄 Ездок в точку:</span><div class="trips-group">${btnsHtml}</div></div>`;
       }
 
       // Виджет живой погоды в месте назначения
@@ -1180,6 +1252,7 @@ function openDriverPage(driverName) {
       html += '</div>';
       return html;
     }
+    
     function openDriverPage(driverName) {
       hapticTap(15);
       const listPage = document.getElementById("page-list");
