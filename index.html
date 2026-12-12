@@ -385,15 +385,19 @@
 </head>
 <body>
   <div class="app-screen">
-<div class="app-header">
+<div class="sync-progress-bar" id="syncProgressBar"></div>
+    <div class="app-header">
       <div class="header-left">
         <div class="logo-badge" id="ico-logo"></div>
         <div>
           <h1>ТРАНСМАШ</h1>
-          <div class="header-sub"><span class="live-dot"></span>Диспетчерская онлайн</div>
+          <div class="header-sub"><span class="live-dot"></span><span id="syncStatusTxt">Диспетчерская онлайн</span></div>
         </div>
       </div>
-      <button class="refresh-btn" onclick="loadData(true)" id="refreshBtn">Обновить</button>
+      <div class="header-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleAppTheme()" title="Сменить тему">☀️</button>
+        <button class="refresh-btn" onclick="loadData(true)" id="refreshBtn">Обновить</button>
+      </div>
     </div>
 
     <div class="content-padding">
@@ -408,6 +412,7 @@
         <br>
         <button onclick="saveManualPin()" style="background:#2563eb; color:#fff; border:none; padding:12px 28px; border-radius:12px; font-weight:800; font-size:14px; cursor:pointer; box-shadow:0 4px 12px rgba(37,99,235,0.4);">Войти</button>
       </div>
+
       <div id="loader">
         <div class="skeleton"></div>
         <div class="skeleton"></div>
@@ -446,20 +451,12 @@
           <div class="tab-chip" id="tab-pass" onclick="setFilter('pass')"><span id="ico-users"></span> Пассажирские</div>
         </div>
 
+        <div id="quick-dates-bar" class="quick-dates-row"></div>
         <div id="driver-list-container" class="driver-list"></div>
       </div>
 
       <div id="page-details" class="screen-page">
         <button class="action-btn back-btn" onclick="openListPage()"><span id="ico-back"></span> Вернуться к списку</button>
-        <div id="driver-details-content"></div>
-      </div>
-    </div>
-
-        <div id="driver-list-container" class="driver-list"></div>
-      </div>
-
-      <div id="page-details" class="screen-page">
-        <button class="action-btn back-btn" onclick="openListPage()">⬅️ Вернуться к списку</button>
         <div id="driver-details-content"></div>
       </div>
     </div>
