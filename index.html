@@ -435,6 +435,60 @@
       border-color: #10b981;
       color: #6ee7b7;
     }
+  /* === ТЁМНЫЙ СТЕКЛЯННЫЙ СТИЛЬ КАРТОЧЕК В НОЧНОМ РЕЖИМЕ === */
+    body:not(.day-theme) .driver-btn {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.88) 0%, rgba(15, 23, 42, 0.94) 100%);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    body:not(.day-theme) .driver-btn:active { background: rgba(30, 41, 59, 0.98); border-color: #38bdf8; }
+    body:not(.day-theme) .driver-name-txt { color: #f8fafc; }
+    body:not(.day-theme) .route-preview-mini { color: #94a3b8; }
+    body:not(.day-theme) .badge-count {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+    body:not(.day-theme) .info-card {
+      background: linear-gradient(160deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-top: 4px solid #38bdf8;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    body:not(.day-theme) .date-pill {
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    body:not(.day-theme) .map-link {
+      background: rgba(15, 23, 42, 0.8);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    body:not(.day-theme) .spec-pill {
+      background: rgba(255, 255, 255, 0.07);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    body:not(.day-theme) .detail-row { color: #cbd5e1; }
+    body:not(.day-theme) .trips-bar { background: rgba(15, 23, 42, 0.75); border-color: rgba(255, 255, 255, 0.1); }
+    body:not(.day-theme) .trips-lbl { color: #e2e8f0; }
+    body:not(.day-theme) .trips-group { background: rgba(30, 41, 59, 0.9); }
+    body:not(.day-theme) .trip-btn { color: #94a3b8; }
+    body:not(.day-theme) .copy-btn, body:not(.day-theme) .share-btn, body:not(.day-theme) .done-toggle-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    body:not(.day-theme) .done-toggle-btn.completed {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
   </style>
 </head>
 <body>
@@ -726,191 +780,7 @@
 
       container.innerHTML = html || '<div class="status-msg">По выбранному фильтру рейсов не найдено</div>';
     }
-    function renderRecordCard(i, isUnassigned) {
-      const row = getCell(tableData, i);
-      const rawAddr = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "";
-      const points = splitSmartAddresses(rawAddr);
-      const isUrgent = /срочн/i.test(String(getCell(row, 7) || "")) || /!!!/.test(rawAddr);
-
-      let html = '<div class="info-card" style="' + (isUnassigned ? 'border-top-color:#ef4444;' : (isUrgent ? 'border-top-color:#f59e0b;' : '')) + '">';
-
-      if (isUrgent || points.length > 1) {
-        html += '<div class="tag-row">';
-        if (isUrgent) html += `<span class="tag-urgent">${ico3d("fire")} СРОЧНО</span>`;
-        if (points.length > 1) html += `<span class="tag-multi">${ico3d("pin")} Сборный маршрут (${points.length} точки)</span>`;
-        html += '</div>';
-      }
-
-      let dateStr = isFilled(getCell(row, 0)) ? String(getCell(row, 0)).trim() : "";
-      let timeStr = isFilled(getCell(row, 1)) ? String(getCell(row, 1)).trim() : "";
-      html += '<div class="card-top-bar">';
-      html += `<span class="date-pill">${ico3d("clock")} ${((dateStr + ' ' + timeStr).trim() || 'Время не указано')}</span>`;
-      html += formatRuPlate(getCell(row, 12));
-      html += '</div>';
-
-      const noteStr = isFilled(getCell(row, 7)) ? String(getCell(row, 7)).trim() : "";
-      const rowCoordsArr = String(getCell(row, 15) || "").split("~").filter(Boolean);
-
-      if (points.length > 0) {
-        html += '<div class="timeline">';
-        points.forEach((pt, idx) => {
-          const ptCoord = rowCoordsArr[idx] || "";
-          const url = ptCoord
-            ? "https:" + "//yandex.ru" + "/" + "maps/" + "?mode=routes&rtext=~" + ptCoord + "&rtt=auto"
-            : "https:" + "//yandex.ru" + "/" + "maps/" + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(pt, noteStr));
-          html += `<div class="tl-item"><span class="tl-dot"></span><a class="map-link" href="${url}"><span>${idx + 1}. ${pt}</span><span>${ico3d("map")}</span></a></div>`;
-        });
-        html += '</div>';
-      }
-
-      const trips = (typeof getTripCount === "function") ? getTripCount(i) : 1;
-      const drvRawName = String(getCell(row, 13) || "").trim();
-      const drvNameForBtn = drvRawName.replace(/'/g, "\\'");
-      let specs = [];
-      const rawFuelInfo = String(getCell(row, 16) || "").trim();
-      const fuelInfo = (typeof scaleFuelString === "function") ? scaleFuelString(rawFuelInfo, trips) : rawFuelInfo;
-      if (fuelInfo) specs.push(`${ico3d("fuel")} ${fuelInfo}`);
-      if (isFilled(getCell(row, 9))) specs.push(`${ico3d("weight")} ${getCell(row, 9)} кг`);
-      if (isFilled(getCell(row, 10))) specs.push(`${ico3d("users")} ${getCell(row, 10)} чел.`);
-      if (isFilled(getCell(row, 8))) specs.push(`${ico3d("box")} ${getCell(row, 8)}`);
-      if (specs.length > 0) {
-        html += '<div class="specs-grid">' + specs.map(s => `<span class="spec-pill">${s}</span>`).join('') + '</div>';
-      }
-
-      // Панель выбора количества ездок (появляется ТОЛЬКО при дублировании точки у водителя в этот день)
-      const showTripsControl = !isUnassigned && (typeof hasDuplicateDestinations === "function") && hasDuplicateDestinations(drvRawName, dateStr);
-      if (showTripsControl && typeof setTripCount === "function") {
-        const btnsHtml = [1, 2, 3, 4].map(n =>
-          `<button class="trip-btn ${trips === n ? 'active' : ''}" onclick="setTripCount(${i}, ${n}, '${drvNameForBtn}')">${n === 1 ? '1 (за раз)' : n}</button>`
-        ).join('');
-        html += `<div class="trips-bar"><span class="trips-lbl">${ico3d("refresh")} Ездок в точку:</span><div class="trips-group">${btnsHtml}</div></div>`;
-      }
-
-      const firstCoord = rowCoordsArr.length > 0 ? rowCoordsArr[0] : "";
-      if (firstCoord && firstCoord.indexOf(",") !== -1) {
-        const wId = "weather-widget-" + i + "-" + Math.floor(Math.random() * 10000);
-        const cParts = firstCoord.split(",");
-        const lat = cParts.slice(0, 1).pop();
-        const lon = cParts.slice(1, 2).pop();
-        html += `<div class="smart-insight-box"><div class="insight-row" id="${wId}"><span>Загружаем погоду в пункте назначения...</span></div></div>`;
-        setTimeout(() => loadCardWeather(wId, lat, lon), 60);
-      }
-
-      let dep = isFilled(getCell(row, 3)) ? String(getCell(row, 3)).trim() : "";
-      let fio = isFilled(getCell(row, 4)) ? String(getCell(row, 4)).trim() : "";
-      let tel = isFilled(getCell(row, 5)) ? String(getCell(row, 5)).trim() : "";
-      let depFio = [dep, fio].filter(Boolean).join(' — ');
-      if (depFio) html += `<div class="detail-row"><span class="detail-lbl">${ico3d("office")} Заказчик</span>${depFio}</div>`;
-      if (isFilled(getCell(row, 7))) html += `<div class="detail-row"><span class="detail-lbl">${ico3d("note")} Примечание</span>${getCell(row, 7)}</div>`;
-
-      if (tel) {
-        const digits = tel.replace(/\D/g, "");
-        if (digits.length >= 7) {
-          let dialNum = digits;
-          if (dialNum.length === 11 && dialNum.charAt(0) === "8") dialNum = "+7" + dialNum.slice(1);
-          else if (dialNum.length === 10) dialNum = "+7" + dialNum;
-          else if (dialNum.length === 7) dialNum = "+7495" + dialNum;
-          html += `<a class="call-btn" href="tel:${dialNum}" onclick="hapticTap(20)">${ico3d("phone")} Позвонить заказчику (${tel})</a>`;
-        } else if (digits.length > 0) {
-          const fullExtDial = COMPANY_MAIN_PHONE + "," + digits;
-          html += `<a class="call-btn" href="tel:${fullExtDial}" onclick="hapticTap(20)">${ico3d("phone")} Позвонить (${COMPANY_MAIN_PHONE}, доб. ${tel})</a>`;
-        }
-      }
-
-      html += `<button class="copy-btn" onclick="copyRouteText(${i})">${ico3d("copy")} Скопировать данные рейса</button>`;
-      html += '</div>';
-      return html;
-    }
-    
-function openDriverPage(driverName) {
-      hapticTap(15);
-      const listPage = document.getElementById("page-list");
-      const detailsPage = document.getElementById("page-details");
-      const detailsContent = document.getElementById("driver-details-content");
-
-      // Группируем все рейсы водителя строго по датам (столбец A, индекс 0)
-      let daysMap = {};
-      let dayOrder = [];
-
-      for (let i = 1; i < tableData.length; i++) {
-        const row = getCell(tableData, i);
-        if (!row || (!isFilled(getCell(row, 0)) && !isFilled(getCell(row, 6)))) continue;
-        if (String(getCell(row, 13)).trim() === driverName) {
-          const dStr = isFilled(getCell(row, 0)) ? String(getCell(row, 0)).trim() : "Без даты";
-          if (!daysMap[dStr]) {
-            daysMap[dStr] = { cardsHtml: "", points: [], notes: [], coords: [], dayFuel: "" };
-            dayOrder.push(dStr);
-          }
-          const grp = daysMap[dStr];
-          grp.cardsHtml += renderRecordCard(i, false);
-
-          if (!grp.dayFuel) {
-            const df = String(getCell(row, 17) || getCell(row, 16) || "").trim();
-            if (df) grp.dayFuel = df;
-          }
-          if (typeof getTripCount === "function" && typeof addExtraTripsToDaily === "function") {
-            const extra = getTripCount(i) - 1;
-            if (extra > 0) {
-              grp.dayFuel = addExtraTripsToDaily(grp.dayFuel, String(getCell(row, 16) || ""), extra);
-            }
-          }
-
-          const rNote = isFilled(getCell(row, 7)) ? String(getCell(row, 7)).trim() : "";
-          if (isFilled(getCell(row, 6))) {
-            splitSmartAddresses(getCell(row, 6)).forEach(pt => {
-              if (pt) {
-                grp.points.push(pt);
-                grp.notes.push(rNote);
-              }
-            });
-          }
-          const gpsStr = String(getCell(row, 15) || "").trim();
-          if (gpsStr) gpsStr.split("~").forEach(c => { if (c) grp.coords.push(c); });
-        }
-      }
-
-      let html = `<div class="driver-hero">${ico3d("truck", true)} ${driverName}</div>`;
-
-      if (dayOrder.length === 0) {
-        html += '<div class="status-msg">По этому водителю нет активных заявок.</div>';
-      } else {
-        dayOrder.forEach(dStr => {
-          const grp = daysMap[dStr];
-          if (dayOrder.length > 1) {
-            html += `<div style="color:#94a3b8;font-size:13px;font-weight:800;text-transform:uppercase;margin:18px 0 8px 4px;letter-spacing:0.5px;">${ico3d("calendar")} Смена за ${dStr}</div>`;
-          }
-
-          const totalPoints = grp.points.length;
-          if (totalPoints > 0) {
-            const host = "https:" + "//yandex.ru";
-            const mapsPath = "/" + "maps/";
-            let finalUrl = "";
-
-            if (grp.coords.length > 0) {
-              finalUrl = host + mapsPath + "?mode=routes&rtext=~" + grp.coords.join("~") + "~55.781389,37.593611&rtt=auto";
-            } else {
-              finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(grp.points[0], grp.notes[0]));
-            }
-
-            const btnLabel = totalPoints === 1
-              ? `${ico3d("compass")} Маршрут на ${dStr} (1 точка)`
-              : `${ico3d("compass")} Единый маршрут на ${dStr} (${totalPoints} точек)`;
-            html += `<a class="action-btn route-all-btn" href="${finalUrl}">${btnLabel}</a>`;
-
-            if (grp.dayFuel) {
-              html += `<div style="background:rgba(37,99,235,0.18);border:1px solid rgba(59,130,246,0.4);color:#93c5fd;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:800;text-align:center;margin-bottom:14px;">${ico3d("road")} Круг за ${dStr}: ${grp.dayFuel.replace(" | ", " · ")}</div>`;
-            }
-          }
-
-          html += grp.cardsHtml;
-        });
-      }
-
-      detailsContent.innerHTML = html;
-      listPage.classList.remove("active");
-      detailsPage.classList.add("active");
-      window.scrollTo(0, 0);
-    }
+   
     function hapticTap(ms) {
       try {
         if (navigator && typeof navigator.vibrate === "function") {
@@ -928,19 +798,6 @@ function openDriverPage(driverName) {
       selectedDate = val;
       document.getElementById("loader").style.display = "block";
       document.getElementById("page-list").classList.remove("active");
-      loadData(true);
-    }
-
-    function getSavedPin() {
-      return localStorage.getItem("transmash_pin") || "";
-    }
-
-    function saveManualPin() {
-      const val = (document.getElementById("manualPinInput").value || "").trim();
-      if (!val) return;
-      document.getElementById("auth-error-msg").style.display = "none";
-      localStorage.setItem("transmash_pin", val);
-      document.getElementById("auth-lock-screen").style.display = "none";
       loadData(true);
     }
 
@@ -1316,7 +1173,7 @@ function openDriverPage(driverName) {
       // Показываем кнопку только если дубль есть (matchCount > 1) и это первая карточка из пары
       return matchCount > 1 && firstMatchRow === rowIndex;
     }
-    
+
     // Возвращает true ТОЛЬКО для первой карточки с повторяющимся адресом у водителя в этот день
     function isFirstDuplicatePointForRow(rowIndex) {
       const targetRow = getCell(tableData, rowIndex);
@@ -1357,20 +1214,21 @@ function openDriverPage(driverName) {
       const rawAddr = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "";
       const points = splitSmartAddresses(rawAddr);
       const isUrgent = /срочн/i.test(String(getCell(row, 7) || "")) || /!!!/.test(rawAddr);
+      const doneFlag = (typeof isRouteDone === "function") && isRouteDone(i);
 
-      let html = '<div class="info-card" style="' + (isUnassigned ? 'border-top-color:#ef4444;' : (isUrgent ? 'border-top-color:#f59e0b;' : '')) + '">';
+      let html = '<div class="info-card ' + (doneFlag ? 'is-done' : '') + '" style="' + (isUnassigned ? 'border-top-color:#ef4444;' : (isUrgent ? 'border-top-color:#f59e0b;' : '')) + '">';
 
       if (isUrgent || points.length > 1) {
         html += '<div class="tag-row">';
-        if (isUrgent) html += '<span class="tag-urgent">🔥 СРОЧНО</span>';
-        if (points.length > 1) html += '<span class="tag-multi">📍 Сборный маршрут (' + points.length + ' точки)</span>';
+        if (isUrgent) html += `<span class="tag-urgent">${ico3d("fire")} СРОЧНО</span>`;
+        if (points.length > 1) html += `<span class="tag-multi">${ico3d("pin")} Сборный маршрут (${points.length} точки)</span>`;
         html += '</div>';
       }
 
       let dateStr = isFilled(getCell(row, 0)) ? String(getCell(row, 0)).trim() : "";
       let timeStr = isFilled(getCell(row, 1)) ? String(getCell(row, 1)).trim() : "";
       html += '<div class="card-top-bar">';
-      html += '<span class="date-pill">⏰ ' + ((dateStr + ' ' + timeStr).trim() || 'Время не указано') + '</span>';
+      html += `<span class="date-pill">${ico3d("clock")} ${((dateStr + ' ' + timeStr).trim() || 'Время не указано')}</span>`;
       html += formatRuPlate(getCell(row, 12));
       html += '</div>';
 
@@ -1384,34 +1242,33 @@ function openDriverPage(driverName) {
           const url = ptCoord
             ? "https:" + "//yandex.ru" + "/" + "maps/" + "?mode=routes&rtext=~" + ptCoord + "&rtt=auto"
             : "https:" + "//yandex.ru" + "/" + "maps/" + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(pt, noteStr));
-          html += `<div class="tl-item"><span class="tl-dot"></span><a class="map-link" href="${url}"><span>${idx + 1}. ${pt}</span><span>🗺 ↗</span></a></div>`;
+          html += `<div class="tl-item"><span class="tl-dot"></span><a class="map-link" href="${url}"><span>${idx + 1}. ${pt}</span><span>${ico3d("map")}</span></a></div>`;
         });
         html += '</div>';
       }
 
       const trips = (typeof getTripCount === "function") ? getTripCount(i) : 1;
-      const drvNameForBtn = String(getCell(row, 13) || "").trim().replace(/'/g, "\\'");
+      const drvRawName = String(getCell(row, 13) || "").trim();
+      const drvNameForBtn = drvRawName.replace(/'/g, "\\'");
       let specs = [];
       const rawFuelInfo = String(getCell(row, 16) || "").trim();
       const fuelInfo = (typeof scaleFuelString === "function") ? scaleFuelString(rawFuelInfo, trips) : rawFuelInfo;
-      if (fuelInfo) specs.push('⛽ ' + fuelInfo);
-      if (isFilled(getCell(row, 9))) specs.push('⚖️ ' + getCell(row, 9) + ' кг');
-      if (isFilled(getCell(row, 10))) specs.push('👥 ' + getCell(row, 10) + ' чел.');
-      if (isFilled(getCell(row, 8))) specs.push('📦 ' + getCell(row, 8));
+      if (fuelInfo) specs.push(`${ico3d("fuel")} ${fuelInfo}`);
+      if (isFilled(getCell(row, 9))) specs.push(`${ico3d("weight")} ${getCell(row, 9)} кг`);
+      if (isFilled(getCell(row, 10))) specs.push(`${ico3d("users")} ${getCell(row, 10)} чел.`);
+      if (isFilled(getCell(row, 8))) specs.push(`${ico3d("box")} ${getCell(row, 8)}`);
       if (specs.length > 0) {
         html += '<div class="specs-grid">' + specs.map(s => `<span class="spec-pill">${s}</span>`).join('') + '</div>';
       }
 
-      // Панель выбора количества ездок появляется ТОЛЬКО при наличии дублирующейся точки у водителя в этот день
       const showTripsControl = !isUnassigned && isFirstDuplicatePointForRow(i);
       if (showTripsControl && typeof setTripCount === "function") {
         const btnsHtml = [1, 2, 3, 4].map(n =>
           `<button class="trip-btn ${trips === n ? 'active' : ''}" onclick="setTripCount(${i}, ${n}, '${drvNameForBtn}')">${n === 1 ? '1 (за раз)' : n}</button>`
         ).join('');
-        html += `<div class="trips-bar"><span class="trips-lbl">🔄 Ездок в точку:</span><div class="trips-group">${btnsHtml}</div></div>`;
+        html += `<div class="trips-bar"><span class="trips-lbl">${ico3d("refresh")} Ездок в точку:</span><div class="trips-group">${btnsHtml}</div></div>`;
       }
 
-      // Виджет живой погоды в месте назначения
       const firstCoord = rowCoordsArr.length > 0 ? rowCoordsArr[0] : "";
       if (firstCoord && firstCoord.indexOf(",") !== -1) {
         const wId = "weather-widget-" + i + "-" + Math.floor(Math.random() * 10000);
@@ -1426,8 +1283,8 @@ function openDriverPage(driverName) {
       let fio = isFilled(getCell(row, 4)) ? String(getCell(row, 4)).trim() : "";
       let tel = isFilled(getCell(row, 5)) ? String(getCell(row, 5)).trim() : "";
       let depFio = [dep, fio].filter(Boolean).join(' — ');
-      if (depFio) html += '<div class="detail-row"><span class="detail-lbl">🏢 Заказчик</span>' + depFio + '</div>';
-      if (isFilled(getCell(row, 7))) html += '<div class="detail-row"><span class="detail-lbl">📝 Примечание</span>' + getCell(row, 7) + '</div>';
+      if (depFio) html += `<div class="detail-row"><span class="detail-lbl">${ico3d("office")} Заказчик</span>${depFio}</div>`;
+      if (isFilled(getCell(row, 7))) html += `<div class="detail-row"><span class="detail-lbl">${ico3d("note")} Примечание</span>${getCell(row, 7)}</div>`;
 
       if (tel) {
         const digits = tel.replace(/\D/g, "");
@@ -1436,82 +1293,123 @@ function openDriverPage(driverName) {
           if (dialNum.length === 11 && dialNum.charAt(0) === "8") dialNum = "+7" + dialNum.slice(1);
           else if (dialNum.length === 10) dialNum = "+7" + dialNum;
           else if (dialNum.length === 7) dialNum = "+7495" + dialNum;
-          html += `<a class="call-btn" href="tel:${dialNum}" onclick="hapticTap(20)">📞 Позвонить заказчику (${tel})</a>`;
+          html += `<a class="call-btn" href="tel:${dialNum}" onclick="hapticTap(20)">${ico3d("phone")} Позвонить заказчику (${tel})</a>`;
         } else if (digits.length > 0) {
           const fullExtDial = COMPANY_MAIN_PHONE + "," + digits;
-          html += `<a class="call-btn" href="tel:${fullExtDial}" onclick="hapticTap(20)">📞 Позвонить (${COMPANY_MAIN_PHONE}, доб. ${tel})</a>`;
+          html += `<a class="call-btn" href="tel:${fullExtDial}" onclick="hapticTap(20)">${ico3d("phone")} Позвонить (${COMPANY_MAIN_PHONE}, доб. ${tel})</a>`;
         }
       }
 
-      html += `<button class="copy-btn" onclick="copyRouteText(${i})">📋 Скопировать данные рейса</button>`;
+      html += `<div class="card-footer-actions">
+        <button class="share-btn" onclick="shareRouteCard(${i})">📤 Поделиться</button>
+        <button class="done-toggle-btn ${doneFlag ? 'completed' : ''}" onclick="toggleRouteDone(${i}, '${drvNameForBtn}')">${doneFlag ? '✅ Выполнен' : '⬜ Отметить'}</button>
+      </div>`;
       html += '</div>';
       return html;
     }
-    
-    function openDriverPage(driverName) {
+
+     function openDriverPage(driverName) {
       hapticTap(15);
       const listPage = document.getElementById("page-list");
       const detailsPage = document.getElementById("page-details");
       const detailsContent = document.getElementById("driver-details-content");
 
-      let html = '<div class="driver-hero">🚚 ' + driverName + '</div>';
-      let cardsHtml = '';
-      let allPoints = [];
-      let allNotes = [];
-      let allCoords = [];
-      let driverDayFuel = '';
+      let daysMap = {};
+      let dayOrder = [];
+      let totalDrvRoutes = 0;
+      let doneDrvRoutes = 0;
 
       for (let i = 1; i < tableData.length; i++) {
         const row = getCell(tableData, i);
         if (!row || (!isFilled(getCell(row, 0)) && !isFilled(getCell(row, 6)))) continue;
         if (String(getCell(row, 13)).trim() === driverName) {
-          cardsHtml += renderRecordCard(i, false);
-          if (!driverDayFuel) {
-            const df = String(getCell(row, 17) || getCell(row, 16) || "").trim();
-            if (df) driverDayFuel = df;
+          totalDrvRoutes++;
+          if (typeof isRouteDone === "function" && isRouteDone(i)) doneDrvRoutes++;
+
+          const dStr = isFilled(getCell(row, 0)) ? String(getCell(row, 0)).trim() : "Без даты";
+          if (!daysMap[dStr]) {
+            daysMap[dStr] = { cardsHtml: "", points: [], notes: [], coords: [], dayFuel: "" };
+            dayOrder.push(dStr);
           }
+          const grp = daysMap[dStr];
+          grp.cardsHtml += renderRecordCard(i, false);
+
+          if (!grp.dayFuel) {
+            const df = String(getCell(row, 17) || getCell(row, 16) || "").trim();
+            if (df) grp.dayFuel = df;
+          }
+          if (typeof getTripCount === "function" && typeof addExtraTripsToDaily === "function") {
+            const extra = getTripCount(i) - 1;
+            if (extra > 0) {
+              grp.dayFuel = addExtraTripsToDaily(grp.dayFuel, String(getCell(row, 16) || ""), extra);
+            }
+          }
+
           const rNote = isFilled(getCell(row, 7)) ? String(getCell(row, 7)).trim() : "";
           if (isFilled(getCell(row, 6))) {
             splitSmartAddresses(getCell(row, 6)).forEach(pt => {
               if (pt) {
-                allPoints.push(pt);
-                allNotes.push(rNote);
+                grp.points.push(pt);
+                grp.notes.push(rNote);
               }
             });
           }
           const gpsStr = String(getCell(row, 15) || "").trim();
-          if (gpsStr) gpsStr.split("~").forEach(c => { if (c) allCoords.push(c); });
+          if (gpsStr) gpsStr.split("~").forEach(c => { if (c) grp.coords.push(c); });
         }
       }
 
-      const totalPoints = allPoints.length;
-      if (totalPoints > 0) {
-        const host = "https:" + "//yandex.ru";
-        const mapsPath = "/" + "maps/";
-        let finalUrl = "";
+      let html = `<div class="driver-hero">${ico3d("truck", true)} ${driverName}</div>`;
 
-        if (totalPoints === 1) {
-          finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(allPoints.shift(), allNotes.shift()));
-        } else if (allCoords.length > 0) {
-          finalUrl = host + mapsPath + "?mode=routes&rtext=~" + allCoords.join("~") + "~55.781389,37.593611&rtt=auto";
-        } else {
-          finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(allPoints.shift(), allNotes.shift()));
-        }
-
-        const btnLabel = totalPoints === 1 ? "🧭 Построить маршрут к точке (1 точка)" : "🧭 Единый маршрут на день (" + totalPoints + " точек)";
-        html += `<a class="action-btn route-all-btn" href="${finalUrl}">${btnLabel}</a>`;
-
-        if (driverDayFuel) {
-          html += `<div style="background:rgba(37,99,235,0.18);border:1px solid rgba(59,130,246,0.4);color:#93c5fd;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:800;text-align:center;margin-bottom:14px;">🛣 Общий круг за день: ${driverDayFuel.replace(" | ", " · ⛽ ")}</div>`;
-        }
+      if (totalDrvRoutes > 0) {
+        const pct = Math.round((doneDrvRoutes / totalDrvRoutes) * 100);
+        html += `<div class="shift-progress-card">
+          <div class="shift-progress-top"><span>📊 Прогресс выполнения смены</span><span>${doneDrvRoutes} из ${totalDrvRoutes} (${pct}%)</span></div>
+          <div class="shift-progress-track"><div class="shift-progress-fill" style="width:${pct}%;"></div></div>
+        </div>`;
       }
 
-      html += cardsHtml || '<div class="status-msg">По этому водителю нет активных заявок.</div>';
+      if (dayOrder.length === 0) {
+        html += '<div class="status-msg">По этому водителю нет активных заявок.</div>';
+      } else {
+        dayOrder.forEach(dStr => {
+          const grp = daysMap[dStr];
+          if (dayOrder.length > 1) {
+            html += `<div style="color:#94a3b8;font-size:13px;font-weight:800;text-transform:uppercase;margin:18px 0 8px 4px;letter-spacing:0.5px;">${ico3d("calendar")} Смена за ${dStr}</div>`;
+          }
+
+          const totalPoints = grp.points.length;
+          if (totalPoints > 0) {
+            const host = "https:" + "//yandex.ru";
+            const mapsPath = "/" + "maps/";
+            let finalUrl = "";
+
+            if (grp.coords.length > 0) {
+              finalUrl = host + mapsPath + "?mode=routes&rtext=~" + grp.coords.join("~") + "~55.781389,37.593611&rtt=auto";
+            } else {
+              finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(grp.points[0], grp.notes[0]));
+            }
+
+            const btnLabel = totalPoints === 1
+              ? `${ico3d("compass")} Маршрут на ${dStr} (кругом с базой)`
+              : `${ico3d("compass")} Единый маршрут на ${dStr} (${totalPoints} точек)`;
+            html += `<a class="action-btn route-all-btn" href="${finalUrl}">${btnLabel}</a>`;
+
+            if (grp.dayFuel) {
+              html += `<div style="background:rgba(37,99,235,0.18);border:1px solid rgba(59,130,246,0.4);color:#93c5fd;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:800;text-align:center;margin-bottom:14px;">${ico3d("road")} Круг за ${dStr}: ${grp.dayFuel.replace(" | ", " · ")}</div>`;
+            }
+          }
+
+          html += grp.cardsHtml;
+        });
+      }
+
       detailsContent.innerHTML = html;
       listPage.classList.remove("active");
       detailsPage.classList.add("active");
       window.scrollTo(0, 0);
     }
+    
     function openUnassignedPage(rowIndex) {
       hapticTap(15);
       const listPage = document.getElementById("page-list");
