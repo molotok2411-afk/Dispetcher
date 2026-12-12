@@ -238,6 +238,51 @@
     .kpi-val { font-size: calc(22px * var(--font-scale)); font-weight: 900; color: var(--text-main); line-height: 1.1; }
     .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
 
+    #kpi-all {
+      background: linear-gradient(155deg, rgba(56, 189, 248, 0.22) 0%, rgba(15, 23, 42, 0.9) 100%);
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.22), inset 0 1px 0 rgba(186, 230, 253, 0.25);
+    }
+    #kpi-all .kpi-val { color: #e0f2fe; }
+    #kpi-all .kpi-lbl { color: #7dd3fc; }
+
+    #kpi-assigned {
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.22) 0%, rgba(15, 23, 42, 0.9) 100%);
+      border-color: rgba(52, 211, 153, 0.45);
+      box-shadow: 0 6px 20px rgba(5, 150, 105, 0.22), inset 0 1px 0 rgba(167, 243, 208, 0.25);
+    }
+    #kpi-assigned .kpi-val { color: #34d399 !important; }
+    #kpi-assigned .kpi-lbl { color: #6ee7b7; }
+
+    #kpi-unassigned {
+      background: linear-gradient(155deg, rgba(244, 63, 94, 0.24) 0%, rgba(15, 23, 42, 0.9) 100%);
+      border-color: rgba(251, 113, 133, 0.5);
+      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.24), inset 0 1px 0 rgba(254, 205, 211, 0.25);
+    }
+    #kpi-unassigned .kpi-val { color: #fb7185 !important; }
+    #kpi-unassigned .kpi-lbl { color: #fda4af; }
+
+    body.day-theme #kpi-all {
+      background: linear-gradient(155deg, #e0f2fe 0%, #bae6fd 100%);
+      border-color: #38bdf8;
+    }
+    body.day-theme #kpi-all .kpi-val { color: #0369a1; }
+    body.day-theme #kpi-all .kpi-lbl { color: #0284c7; }
+
+    body.day-theme #kpi-assigned {
+      background: linear-gradient(155deg, #d1fae5 0%, #a7f3d0 100%);
+      border-color: #10b981;
+    }
+    body.day-theme #kpi-assigned .kpi-val { color: #047857 !important; }
+    body.day-theme #kpi-assigned .kpi-lbl { color: #059669; }
+
+    body.day-theme #kpi-unassigned {
+      background: linear-gradient(155deg, #ffe4e6 0%, #fecdd3 100%);
+      border-color: #f43f5e;
+    }
+    body.day-theme #kpi-unassigned .kpi-val { color: #be123c !important; }
+    body.day-theme #kpi-unassigned .kpi-lbl { color: #e11d48; }
+
     /* Сводка смены (км / топливо / тоннаж) */
     .shift-telemetry-strip {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
@@ -474,12 +519,20 @@
     .tl-item { position: relative; margin-bottom: 9px; }
     .tl-item:last-child { margin-bottom: 0; }
     .tl-dot {
-      position: absolute; left: -20px; top: 12px;
-      width: 10px; height: 10px; border-radius: 50%;
-      background: var(--accent); border: 2px solid #0f172a;
-      box-shadow: 0 0 0 2px var(--accent);
+      position: absolute; left: -21px; top: 11px;
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--pt-color, var(--accent));
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 0 2px var(--pt-color, var(--accent)), 0 0 8px var(--pt-color, var(--accent));
     }
-    .tl-item:first-child .tl-dot { background: #10b981; box-shadow: 0 0 0 2px #10b981; }
+    .tl-step-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 20px; height: 20px; padding: 0 5px;
+      border-radius: 6px; font-size: 11px; font-weight: 900;
+      color: #ffffff; background: var(--pt-color, var(--accent));
+      margin-right: 7px; flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    }
     .map-link {
       color: var(--text-main); text-decoration: none;
       background: rgba(9, 13, 22, 0.72);
@@ -865,6 +918,10 @@
           <button class="accent-swatch" data-accent="amber" style="background:linear-gradient(135deg,#f59e0b,#b45309);" onclick="setAccentTheme('amber')" title="Янтарный"></button>
           <button class="accent-swatch" data-accent="violet" style="background:linear-gradient(135deg,#8b5cf6,#5b21b6);" onclick="setAccentTheme('violet')" title="Фиолетовый"></button>
           <button class="accent-swatch" data-accent="cyan" style="background:linear-gradient(135deg,#06b6d4,#0e7490);" onclick="setAccentTheme('cyan')" title="Бирюзовый"></button>
+          <button class="accent-swatch" data-accent="dispatch" style="background:linear-gradient(135deg,#38bdf8,#0284c7);" onclick="setAccentTheme('dispatch')" title="Диспетчерский сапфир"></button>
+          <button class="accent-swatch" data-accent="graphite" style="background:linear-gradient(135deg,#64748b,#334155);" onclick="setAccentTheme('graphite')" title="Графит / Сталь"></button>
+          <button class="accent-swatch" data-accent="teal" style="background:linear-gradient(135deg,#14b8a6,#0f766e);" onclick="setAccentTheme('teal')" title="Морской бирюзовый"></button>
+          <button class="accent-swatch" data-accent="rose" style="background:linear-gradient(135deg,#fb7185,#be123c);" onclick="setAccentTheme('rose')" title="Рубин / Сигнал"></button>
         </div>
       </div>
 
@@ -990,11 +1047,15 @@
 
     // === КАСТОМИЗАЦИЯ ИНТЕРФЕЙСА ===
     const ACCENT_PALETTES = {
-      blue:    { main: "#3b82f6", dark: "#1d4ed8", soft: "rgba(59, 130, 246, 0.18)", border: "rgba(56, 189, 248, 0.35)", glow: "rgba(59, 130, 246, 0.35)" },
-      emerald: { main: "#10b981", dark: "#047857", soft: "rgba(16, 185, 129, 0.18)", border: "rgba(52, 211, 153, 0.38)", glow: "rgba(16, 185, 129, 0.35)" },
-      amber:   { main: "#f59e0b", dark: "#b45309", soft: "rgba(245, 158, 11, 0.18)", border: "rgba(251, 191, 36, 0.38)", glow: "rgba(245, 158, 11, 0.35)" },
-      violet:  { main: "#8b5cf6", dark: "#5b21b6", soft: "rgba(139, 92, 246, 0.18)", border: "rgba(167, 139, 250, 0.38)", glow: "rgba(139, 92, 246, 0.35)" },
-      cyan:    { main: "#06b6d4", dark: "#0e7490", soft: "rgba(6, 182, 212, 0.18)",  border: "rgba(34, 211, 238, 0.38)", glow: "rgba(6, 182, 212, 0.35)" }
+      blue:     { main: "#3b82f6", dark: "#1d4ed8", soft: "rgba(59, 130, 246, 0.18)", border: "rgba(56, 189, 248, 0.35)", glow: "rgba(59, 130, 246, 0.35)" },
+      emerald:  { main: "#10b981", dark: "#047857", soft: "rgba(16, 185, 129, 0.18)", border: "rgba(52, 211, 153, 0.38)", glow: "rgba(16, 185, 129, 0.35)" },
+      amber:    { main: "#f59e0b", dark: "#b45309", soft: "rgba(245, 158, 11, 0.18)", border: "rgba(251, 191, 36, 0.38)", glow: "rgba(245, 158, 11, 0.35)" },
+      violet:   { main: "#8b5cf6", dark: "#5b21b6", soft: "rgba(139, 92, 246, 0.18)", border: "rgba(167, 139, 250, 0.38)", glow: "rgba(139, 92, 246, 0.35)" },
+      cyan:     { main: "#06b6d4", dark: "#0e7490", soft: "rgba(6, 182, 212, 0.18)",  border: "rgba(34, 211, 238, 0.38)", glow: "rgba(6, 182, 212, 0.35)" },
+      dispatch: { main: "#38bdf8", dark: "#0284c7", soft: "rgba(56, 189, 248, 0.18)", border: "rgba(125, 211, 252, 0.42)", glow: "rgba(56, 189, 248, 0.36)" },
+      graphite: { main: "#94a3b8", dark: "#475569", soft: "rgba(148, 163, 184, 0.16)",border: "rgba(203, 213, 225, 0.34)", glow: "rgba(148, 163, 184, 0.28)" },
+      teal:     { main: "#14b8a6", dark: "#0f766e", soft: "rgba(20, 184, 166, 0.18)", border: "rgba(94, 234, 212, 0.38)", glow: "rgba(20, 184, 166, 0.34)" },
+      rose:     { main: "#fb7185", dark: "#be123c", soft: "rgba(251, 113, 133, 0.18)",border: "rgba(253, 164, 175, 0.38)", glow: "rgba(251, 113, 133, 0.34)" }
     };
 
     function setAccentTheme(key) {
@@ -1816,13 +1877,18 @@
       const rowCoordsArr = String(getCell(row, 15) || "").split("~").filter(Boolean);
 
       if (points.length > 0) {
+        const pointColors = ["#10b981", "#38bdf8", "#f59e0b", "#c084fc", "#fb7185", "#2dd4bf"];
         html += '<div class="timeline">';
         points.forEach((pt, idx) => {
+          const ptColor = points.length === 1
+            ? "#38bdf8"
+            : (idx === points.length - 1 ? "#fb7185" : pointColors[idx % pointColors.length]);
           const ptCoord = rowCoordsArr[idx] || "";
           const url = ptCoord
             ? "https://yandex.ru/maps/?mode=routes&rtext=~" + ptCoord + "&rtt=auto"
             : "https://yandex.ru/maps/?mode=search&text=" + encodeURIComponent(refineAddressForMap(pt, noteStr));
-          html += `<div class="tl-item"><span class="tl-dot"></span><a class="map-link" href="${url}" target="_blank" rel="noopener"><span>${idx + 1}. ${pt}</span><span>${ico3d("map")}</span></a></div>`;
+          const stepLabel = points.length > 1 && idx === points.length - 1 ? "Ф" : (idx + 1);
+          html += `<div class="tl-item" style="--pt-color:${ptColor};"><span class="tl-dot"></span><a class="map-link" style="border-left:3px solid ${ptColor};" href="${url}" target="_blank" rel="noopener"><span style="display:inline-flex;align-items:center;"><span class="tl-step-badge">${stepLabel}</span><span>${pt}</span></span><span>${ico3d("map")}</span></a></div>`;
         });
         html += '</div>';
       }
