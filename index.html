@@ -727,10 +727,7 @@ function openDriverPage(driverName) {
             let finalUrl = "";
 
             if (grp.coords.length > 0) {
-              const routeChain = grp.coords.length === 1
-                ? grp.coords[0]
-                : grp.coords.join("~") + "~55.781389,37.593611";
-              finalUrl = host + mapsPath + "?mode=routes&rtext=~" + routeChain + "&rtt=auto";
+              finalUrl = host + mapsPath + "?mode=routes&rtext=~" + grp.coords.join("~") + "~55.781389,37.593611&rtt=auto";
             } else {
               finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(grp.points[0], grp.notes[0]));
             }
