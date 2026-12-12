@@ -951,7 +951,7 @@
 
       const shareText = [
         "🚚 Рейс ТРАНСМАШ",
-        (d || t) ? "⏰ Время: " + (d + " " + t).trim() : "",
+        d ? "📅 Дата: " + d : "",
         (car || drv) ? "🚗 Авто: " + car + (drv ? " (" + drv + ")" : "") : "",
         addr ? "🏁 Куда: " + addr : "",
         note ? "📝 Примечание: " + note : "",
@@ -1161,7 +1161,7 @@
       const row = getCell(tableData, rowIndex);
       const pts = splitSmartAddresses(getCell(row, 6)).join(" -> ");
       const txt = [
-        "🚚 Рейс: " + (getCell(row, 0) + " " + getCell(row, 1)).trim(),
+        "🚚 Рейс: " + String(getCell(row, 0) || "").trim(),
         "🚗 Авто: " + (getCell(row, 12) || "—") + " (" + (getCell(row, 13) || "—") + ")",
         "🏁 Маршрут: " + pts,
         isFilled(getCell(row, 7)) ? "📝 Примечание: " + getCell(row, 7) : ""
