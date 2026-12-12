@@ -1299,12 +1299,11 @@
         html += '</div>';
       }
 
-      let dateStr = isFilled(getCell(row, 0)) ? String(getCell(row, 0)).trim() : "";
-      let timeStr = isFilled(getCell(row, 1)) ? String(getCell(row, 1)).trim() : "";
-      html += '<div class="card-top-bar">';
-      html += `<span class="date-pill">${ico3d("clock")} ${((dateStr + ' ' + timeStr).trim() || 'Время не указано')}</span>`;
-      html += formatRuPlate(getCell(row, 12));
-      html += '</div>';
+     let dateStr = isFilled(getCell(row, 0)) ? String(getCell(row, 0)).trim() : "";
+    html += '<div class="card-top-bar">';
+    html += `<span class="date-pill">${ico3d("calendar")} ${dateStr || 'Дата не указана'}</span>`;
+    html += formatRuPlate(getCell(row, 12));
+    html += '</div>';
 
       const noteStr = isFilled(getCell(row, 7)) ? String(getCell(row, 7)).trim() : "";
       const rowCoordsArr = String(getCell(row, 15) || "").split("~").filter(Boolean);
