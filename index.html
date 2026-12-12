@@ -966,6 +966,93 @@ function openDriverPage(driverName) {
         btn.innerText = "🔄 Обновить";
       }
     }
+
+     // === МОДУЛЬ ПРЕМИАЛЬНОГО ИНТЕРФЕЙСА: ТЕМА, ТАЙМЕР, ВЫПОЛНЕНИЕ РЕЙСОВ И SHARE ===
+    let activeQuickDate = "ALL";
+    let completedRoutesMap = {};
+    try { completedRoutesMap = JSON.parse(localStorage.getItem("transmash_done") || "{}"); } catch (e) {}
+
+    // 1. Переключение темы День / Ночь
+    function applySavedTheme() {
+      const saved = localStorage.getItem("transmash_theme") || "night";
+      const btn = document.getElementById("themeToggleBtn");
+      if (saved === "day") {
+        document.body.classList.add("day-theme");
+        if (btn) btn.innerText = "🌙";
+      } else {
+        document.body.classList.remove("day-theme");
+        if (btn) btn.innerText = "☀️";
+      }
+    }
+    function toggleAppTheme() {
+      hapticTap(15);
+      const isDay = document.body.classList.toggle("day-theme");
+      localStorage.setItem("transmash_theme", isDay ? "day" : "night");
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) btn.innerText = isDay ? "🌙" : "☀️";
+    }
+    applySavedTheme();
+
+    // 2. Отметка выполнения рейса (✅ Выполнен)
+    function isRouteDone(rowIndex) {
+      return !!completedRoutesMap[selectedDate + "_" + rowIndex];
+    }
+    function toggleRouteDone(rowIndex, driverName) {
+      hapticTap(20);
+      const key = selectedDate + "_" + rowIndex;
+      if (completedRoutesMap[key]) delete completedRoutesMap[key];
+      else completedRoutesMap[key] = true;
+      try { localStorage.setItem("transmash_done", JSON.stringify(completedRoutesMap)); } catch (e) {}
+      if (driverName) openDriverPage(driverName);
+    }
+
+    // 3. Нативное меню "Поделиться" (Telegram / WhatsApp / SMS) с запасным копированием
+    function shareRouteCard(rowIndex) {
+      hapticTap(15);
+      const row = getCell(tableData, rowIndex);
+      if (!row) return;
+      const d = getCell(row, 0) || "";
+      const t = getCell(row, 1) || "";
+      const addr = getCell(row, 6) || "";
+      const note = getCell(row, 7) || "";
+      const car = getCell(row, 12) || "";
+      const drv = getCell(row, 13) || "";
+      const fullQuery = refineAddressForMap(addr, note);
+      const mapUrl = "https:" + "//yandex.ru" + "/maps/?mode=search&text=" + encodeURIComponent(fullQuery);
+
+      const shareText = [
+        "🚚 Рейс ТРАНСМАШ",
+        (d || t) ? "⏰ Время: " + (d + " " + t).trim() : "",
+        (car || drv) ? "🚗 Авто: " + car + (drv ? " (" + drv + ")" : "") : "",
+        addr ? "🏁 Куда: " + addr : "",
+        note ? "📝 Примечание: " + note : "",
+        addr ? "🗺 На карте: " + mapUrl : ""
+      ].filter(Boolean).join("\n");
+
+      if (navigator.share) {
+        navigator.share({ title: "Рейс ТРАНСМАШ", text: shareText }).catch(() => {});
+      } else {
+        copyRouteText(rowIndex);
+      }
+    }
+
+    // 4. Фоновое автообновление каждые 3 минуты с полосой прогресса
+    let lastSyncTs = Date.now();
+    setInterval(() => {
+      const sec = Math.floor((Date.now() - lastSyncTs) / 1000);
+      const stEl = document.getElementById("syncStatusTxt");
+      if (stEl) {
+        if (sec < 60) stEl.innerText = "Онлайн · обновлено только что";
+        else stEl.innerText = "Онлайн · " + Math.floor(sec / 60) + " мин назад";
+      }
+      if (sec >= 180 && getSavedPin()) {
+        lastSyncTs = Date.now();
+        const bar = document.getElementById("syncProgressBar");
+        if (bar) { bar.style.width = "70%"; setTimeout(() => { bar.style.width = "100%"; setTimeout(() => { bar.style.width = "0%"; }, 400); }, 500); }
+        loadData(false);
+      }
+    }, 15000);
+    
     function ico3d(type, isLg) {
       const sz = isLg ? 26 : 19;
       const wrap = (inner) => `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" style="vertical-align:-4px;display:inline-block;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.32));flex-shrink:0;" fill="none" xmlns="http://w3.org">${inner}</svg>`;
