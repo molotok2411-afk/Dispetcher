@@ -1026,19 +1026,75 @@
       return str !== "" && str !== "0" && str !== "0.0";
     }
 
-    function formatRuPlate(rawCar) {
+   function formatRuPlate(rawCar) {
       if (!rawCar) return "";
       const clean = String(rawCar).replace(/\s+/g, "").toLowerCase();
-      const match = clean.match(/^([а-яa-z]\d{3}[а-яa-z]{2})(\d{2,3})$/i);
-      const wrapStyle = "display:inline-flex;align-items:stretch;background:#fff;border:1.5px solid #1e293b;border-radius:5px;font-family:monospace;font-weight:900;font-size:13px;color:#0f172a;overflow:hidden;width:fit-content;line-height:1;";
+      const match = clean.match(/^([а-яa-z])(\d{3})([а-яa-z]{2})(\d{2,3})$/i);
+
+      const plateOuterStyle = [
+        "display:inline-flex",
+        "align-items:stretch",
+        "background:linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%)",
+        "border:1.5px solid #0f172a",
+        "border-radius:5px",
+        "box-shadow:0 2px 5px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.9)",
+        "color:#0f172a",
+        "font-family:'Roboto Condensed','Arial Narrow',Arial,sans-serif",
+        "overflow:hidden",
+        "width:fit-content",
+        "height:26px",
+        "user-select:none"
+      ].join(";");
+
       if (!match) {
-        return `<span style="${wrapStyle}"><span style="padding:3px 6px;">${clean}</span></span>`;
+        return `<span style="${plateOuterStyle}"><span style="display:inline-flex;align-items:center;padding:0 8px;font-weight:800;font-size:13px;letter-spacing:0.5px;">${clean.toUpperCase()}</span></span>`;
       }
-      const baseNum = match.slice(1, 2).pop();
-      const regNum = match.slice(2, 3).pop();
-      const regStyle = "border-left:1.5px solid #1e293b;padding:2px 5px;font-size:10px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;background:#f8fafc;line-height:1;";
-      const rusFlagHtml = `<span style="display:inline-flex;align-items:center;gap:2px;margin-top:2px;"><span style="font-size:6px;font-weight:900;letter-spacing:-0.2px;color:#1e293b;">RUS</span><span style="display:flex;flex-direction:column;width:10px;height:6px;border:0.5px solid #cbd5e1;overflow:hidden;"><span style="height:2px;background:#ffffff;display:block;"></span><span style="height:2px;background:#0039a6;display:block;"></span><span style="height:2px;background:#d52b1e;display:block;"></span></span></span>`;
-      return `<span style="${wrapStyle}"><span style="display:inline-flex;align-items:center;padding:3px 6px;letter-spacing:0.5px;">${baseNum}</span><span style="${regStyle}"><span>${regNum}</span>${rusFlagHtml}</span></span>`;
+
+      const l1 = match[1].toLowerCase();
+      const digits = match[2];
+      const l2 = match[3].toLowerCase();
+      const reg = match[4];
+
+      const boltStyle = "width:3px;height:3px;border-radius:50%;background:#94a3b8;box-shadow:inset 0 0.5px 1px rgba(0,0,0,0.6);flex-shrink:0;";
+      const mainPartStyle = "display:inline-flex;align-items:baseline;padding:0 5px 0 4px;gap:1.5px;align-self:center;";
+      const letterStyle = "font-size:13px;font-weight:800;line-height:1;transform:scaleY(1.08);";
+      const digitStyle = "font-size:16.5px;font-weight:900;line-height:1;letter-spacing:0.3px;transform:scaleY(1.06);";
+
+      const regBoxStyle = [
+        "border-left:1.5px solid #0f172a",
+        "padding:1.5px 5px 1.5px 4px",
+        "display:inline-flex",
+        "flex-direction:column",
+        "align-items:center",
+        "justify-content:center",
+        "background:linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%)",
+        "min-width:29px"
+      ].join(";");
+
+      const flagHtml = `
+        <span style="display:inline-flex;align-items:center;gap:2px;margin-top:1px;">
+          <span style="font-size:6.5px;font-weight:900;letter-spacing:-0.2px;color:#0f172a;line-height:1;">RUS</span>
+          <span style="display:flex;flex-direction:column;width:11px;height:6.5px;border:0.5px solid #64748b;border-radius:0.5px;overflow:hidden;">
+            <span style="height:2.1px;background:#ffffff;display:block;"></span>
+            <span style="height:2.1px;background:#0039a6;display:block;"></span>
+            <span style="height:2.1px;background:#d52b1e;display:block;"></span>
+          </span>
+        </span>`;
+
+      return `
+        <span style="${plateOuterStyle}">
+          <span style="display:inline-flex;align-items:center;padding-left:3px;"><span style="${boltStyle}"></span></span>
+          <span style="${mainPartStyle}">
+            <span style="${letterStyle}">${l1}</span>
+            <span style="${digitStyle}">${digits}</span>
+            <span style="${letterStyle}">${l2}</span>
+          </span>
+          <span style="${regBoxStyle}">
+            <span style="font-size:11.5px;font-weight:900;line-height:1;letter-spacing:-0.2px;">${reg}</span>
+            ${flagHtml}
+          </span>
+          <span style="display:inline-flex;align-items:center;padding-right:3px;background:#e2e8f0;"><span style="${boltStyle}"></span></span>
+        </span>`;
     }
 
     function getAvatarProps(name) {
