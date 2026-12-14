@@ -2074,11 +2074,36 @@
 
           const totalPoints = grp.points.length;
           if (totalPoints > 0) {
+            const host = "https:" + "//yandex.ru";
+            const mapsPath = "/" + "maps/";
             let finalUrl = "";
+
             if (grp.coords.length > 0) {
-              finalUrl = "https://yandex.ru/maps/?mode=routes&rtext=~" + grp.coords.map(c => encodeURIComponent(c)).join("~") + "~55.781389,37.593611&rtt=auto";
+              // Выстраиваем точки по кратчайшему кругу от Базы (Москва, Лесная ул., 28с3)
+              const basePt = [55.781389, 37.593611];
+              const remaining = grp.coords.map(c => c.split(",").map(Number));
+              const ordered = [];
+              let cur = basePt;
+
+              while (remaining.length > 0) {
+                let bestIdx = 0;
+                let bestDist = Infinity;
+                for (let k = 0; k < remaining.length; k++) {
+                  const dLat = remaining[k][0] - cur[0];
+                  const dLon = remaining[k][1] - cur[1];
+                  const distSq = dLat * dLat + dLon * dLon;
+                  if (distSq < bestDist) {
+                    bestDist = distSq;
+                    bestIdx = k;
+                  }
+                }
+                cur = remaining.splice(bestIdx, 1)[0];
+                ordered.push(cur[0] + "," + cur[1]);
+              }
+
+              finalUrl = host + mapsPath + "?mode=routes&rtext=~" + ordered.join("~") + "~55.781389,37.593611&rtt=auto";
             } else {
-              finalUrl = "https://yandex.ru/maps/?mode=search&text=" + encodeURIComponent(refineAddressForMap(grp.points[0], grp.notes[0]));
+              finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(grp.points[0], grp.notes[0]));
             }
 
             const btnLabel = totalPoints === 1
