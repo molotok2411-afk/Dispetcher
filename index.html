@@ -2027,7 +2027,7 @@
         if (String(getCell(row, 13)).trim() === driverName) {
           const dStr = isFilled(getCell(row, 0)) ? String(getCell(row, 0)).trim() : "Без даты";
           if (!daysMap[dStr]) {
-            daysMap[dStr] = { cardsHtml: "", points: [], notes: [], coords: [], dayFuel: "" };
+            daysMap[dStr] = { cardsHtml: "", points: [], notes: [], coords: [], dayFuel: "", optCoords: "" };
             dayOrder.push(dStr);
           }
           const grp = daysMap[dStr];
@@ -2053,6 +2053,10 @@
           }
           const gpsStr = String(getCell(row, 15) || "").trim();
           if (gpsStr) gpsStr.split("~").forEach(c => { if (c) grp.coords.push(c); });
+
+          if (!grp.optCoords && getCell(row, 18)) {
+            grp.optCoords = String(getCell(row, 18)).trim();
+          }
         }
       }
 
@@ -2078,8 +2082,9 @@
             const mapsPath = "/" + "maps/";
             let finalUrl = "";
 
-            if (grp.coords.length > 0) {
-              // Выстраиваем точки по кратчайшему кругу от Базы (Москва, Лесная ул., 28с3)
+            if (grp.optCoords) {
+              finalUrl = host + mapsPath + "?mode=routes&rtext=~" + grp.optCoords + "~55.781389,37.593611&rtt=auto";
+            } else if (grp.coords.length > 0) {
               const basePt = [55.781389, 37.593611];
               const remaining = grp.coords.map(c => c.split(",").map(Number));
               const ordered = [];
