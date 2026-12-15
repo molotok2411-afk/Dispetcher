@@ -2619,6 +2619,8 @@ let pickedPointValue = "";
       }
     }
 
+let reverseGeocodeTimer = null;
+
     function parseYandexMapInput() {
       const raw = decodeURIComponent(document.getElementById("ymapPasteInput").value || "").trim();
       const lbl = document.getElementById("mapPickedLabel");
@@ -2626,6 +2628,7 @@ let pickedPointValue = "";
       pickedPointValue = "";
       btn.disabled = true;
       btn.style.opacity = "0.45";
+      clearTimeout(reverseGeocodeTimer);
 
       if (!raw) {
         lbl.innerText = "Ожидаем координаты или ссылку с Яндекс.Карт...";
@@ -2645,7 +2648,6 @@ let pickedPointValue = "";
         if (directMatch) {
           const n1 = parseFloat(directMatch[1]);
           const n2 = parseFloat(directMatch[2]);
-          // Для РФ широта (41..82) и долгота (19..180): определяем автоматически
           if (n1 > 40 && n2 < 45 && n1 > n2) {
             lat = n1.toFixed(6);
             lng = n2.toFixed(6);
@@ -2659,14 +2661,51 @@ let pickedPointValue = "";
         }
       }
 
-      if (lat && lng) {
-        pickedPointValue = `${lat},${lng}`;
-        lbl.innerHTML = `✅ Распознана точка: <b>${lat}, ${lng}</b>`;
-        btn.disabled = false;
-        btn.style.opacity = "1";
-      } else {
+      if (!lat || !lng) {
         lbl.innerHTML = `<span style="color:#f59e0b;">⚠️ Не найдены координаты. Скопируйте цифры координат или полную ссылку с карты.</span>`;
+        return;
       }
+
+      // Сразу разрешаем кнопку на случай, если адрес не найдётся, и запускаем определение адреса
+      pickedPointValue = `${lat},${lng}`;
+      lbl.innerHTML = `⏳ Определяем адрес для <b>${lat}, ${lng}</b>...`;
+      btn.disabled = false;
+      btn.style.opacity = "1";
+
+      reverseGeocodeTimer = setTimeout(async () => {
+        try {
+          const nomUrl = "https://" + "nominatim." + "openstreetmap.org/reverse?format=json&lat=" + lat + "&lon=" + lng + "&accept-language=ru";
+          const res = await fetch(nomUrl);
+          const data = await res.json();
+
+          if (data && data.address) {
+            const a = data.address;
+            const region = a.state || "";
+            const city = a.city || a.town || a.village || a.hamlet || "";
+            const suburb = (!city && a.suburb) ? a.suburb : "";
+            const road = a.road || a.pedestrian || a.industrial || a.neighbourhood || "";
+            const house = a.house_number || "";
+
+            // Собираем чистый адрес: если это не Москва — добавляем область/город
+            let parts = [];
+            if (region && !/москва/i.test(region) && region !== city) parts.push(region);
+            if (city) parts.push(city);
+            else if (suburb) parts.push(suburb);
+            if (road) parts.push(road);
+            if (house) parts.push(house);
+
+            const cleanAddress = parts.filter(Boolean).join(", ");
+            if (cleanAddress) {
+              pickedPointValue = cleanAddress;
+              lbl.innerHTML = `✅ Адрес: <b>${escapeHtml(cleanAddress)}</b>`;
+              return;
+            }
+          }
+          lbl.innerHTML = `📍 Адрес без номера дома, добавим координаты: <b>${lat}, ${lng}</b>`;
+        } catch (err) {
+          lbl.innerHTML = `📍 Не удалось получить текст адреса, добавим координаты: <b>${lat}, ${lng}</b>`;
+        }
+      }, 250);
     }
 
     function confirmPickedMapPoint() {
