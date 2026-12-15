@@ -2569,20 +2569,23 @@ let leafletMapInst = null;
       return new Promise((resolve, reject) => {
         if (window.L) return resolve();
 
+        const cdnBase = ["https://jsdelivr.net", "npm", "leaflet@1.9.4", "dist"].join("/");
+        const unpkgBase = ["https://unpkg.com", "leaflet@1.9.4", "dist"].join("/");
+
         if (!document.getElementById("leaflet-css-dyn")) {
           const link = document.createElement("link");
           link.id = "leaflet-css-dyn";
           link.rel = "stylesheet";
-          link.href = "https://unpkg.com";
+          link.href = cdnBase + "/leaflet.css";
           document.head.appendChild(link);
         }
 
         const script = document.createElement("script");
-        script.src = "https://unpkg.com";
+        script.src = cdnBase + "/leaflet.js";
         script.onload = () => window.L ? resolve() : reject();
         script.onerror = () => {
           const fallback = document.createElement("script");
-          fallback.src = "https://jsdelivr.net";
+          fallback.src = unpkgBase + "/leaflet.js";
           fallback.onload = () => window.L ? resolve() : reject();
           fallback.onerror = reject;
           document.head.appendChild(fallback);
@@ -2655,7 +2658,8 @@ let leafletMapInst = null;
       confirmBtn.style.opacity = "1";
 
       try {
-        const res = await fetch(`https://openstreetmap.org{lat}&lon=${lng}&accept-language=ru`);
+        const nomReverseUrl = ["https://openstreetmap.org", "reverse"].join("/") + `?format=json&lat=${lat}&lon=${lng}&accept-language=ru`;
+        const res = await fetch(nomReverseUrl);
         const info = await res.json();
         if (info && info.address) {
           const a = info.address;
@@ -2665,7 +2669,6 @@ let leafletMapInst = null;
           const humanAddr = [city, road, house].filter(Boolean).join(", ");
           if (humanAddr) {
             lbl.innerHTML = `✅ <b>${humanAddr}</b> <span style="color:#64748b;">(${lat}, ${lng})</span>`;
-            // Сохраняем точные координаты (чтобы навигатор привёл ровно в точку клика)
             pickedPointValue = `${lat},${lng}`;
             return;
           }
@@ -2675,6 +2678,27 @@ let leafletMapInst = null;
         lbl.innerHTML = `📍 Точка по координатам: <b>${lat}, ${lng}</b>`;
       }
     }
+
+    async function searchOnLeafletMap() {
+      const q = document.getElementById("mapSearchInput").value.trim();
+      if (!q || !leafletMapInst) return;
+      const lbl = document.getElementById("mapPickedLabel");
+      lbl.innerText = "🔍 Ищем на карте...";
+      try {
+        const nomSearchUrl = ["https://openstreetmap.org", "search"].join("/") + `?format=json&q=${encodeURIComponent(q)}&countrycodes=ru&limit=1&accept-language=ru`;
+        const res = await fetch(nomSearchUrl);
+        const arr = await res.json();
+        if (arr && arr.length > 0) {
+          const lat = parseFloat(arr[0].lat).toFixed(6);
+          const lng = parseFloat(arr[0].lon).toFixed(6);
+          leafletMapInst.setView([lat, lng], 15);
+          setMapMarkerAndResolve(lat, lng);
+        } else {
+          lbl.innerText = "❌ Ничего не найдено. Попробуйте уточнить запрос или поставьте точку вручную.";
+        }
+      } catch (e) {
+        lbl.innerText = "⚠️ Ошибка поиска на карте";
+      }
 
     async function searchOnLeafletMap() {
       const q = document.getElementById("mapSearchInput").value.trim();
