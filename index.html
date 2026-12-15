@@ -2706,14 +2706,15 @@ let leafletMapInst = null;
       const lbl = document.getElementById("mapPickedLabel");
       lbl.innerText = "🔍 Ищем на карте...";
       try {
-        const res = await fetch(`https://openstreetmap.org{encodeURIComponent(q)}&countrycodes=ru&limit=1&accept-language=ru`);
+        const searchEndpoint = ["https://openstreetmap.org", "search"].join("/") + `?format=json&q=${encodeURIComponent(q)}&countrycodes=ru&limit=1&accept-language=ru`;
+        const res = await fetch(searchEndpoint);
         const arr = await res.json();
         if (arr && arr.length > 0) {
           const lat = parseFloat(arr[0].lat).toFixed(6);
           const lng = parseFloat(arr[0].lon).toFixed(6);
           leafletMapInst.setView([lat, lng], 15);
           setMapMarkerAndResolve(lat, lng);
-       } else {
+        } else {
           lbl.innerText = "❌ Ничего не найдено. Попробуйте уточнить запрос или поставьте точку вручную.";
         }
       } catch (e) {
@@ -2730,6 +2731,6 @@ let leafletMapInst = null;
       }
       closeMapPickerModal();
     }
- </script>
+  </script>
 </body>
 </html>
