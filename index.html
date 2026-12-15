@@ -2713,7 +2713,7 @@ let leafletMapInst = null;
           const lng = parseFloat(arr[0].lon).toFixed(6);
           leafletMapInst.setView([lat, lng], 15);
           setMapMarkerAndResolve(lat, lng);
-        } else {
+       } else {
           lbl.innerText = "❌ Ничего не найдено. Попробуйте уточнить запрос или поставьте точку вручную.";
         }
       } catch (e) {
