@@ -2685,28 +2685,8 @@ let leafletMapInst = null;
       const lbl = document.getElementById("mapPickedLabel");
       lbl.innerText = "🔍 Ищем на карте...";
       try {
-        const nomSearchUrl = ["https://openstreetmap.org", "search"].join("/") + `?format=json&q=${encodeURIComponent(q)}&countrycodes=ru&limit=1&accept-language=ru`;
-        const res = await fetch(nomSearchUrl);
-        const arr = await res.json();
-        if (arr && arr.length > 0) {
-          const lat = parseFloat(arr[0].lat).toFixed(6);
-          const lng = parseFloat(arr[0].lon).toFixed(6);
-          leafletMapInst.setView([lat, lng], 15);
-          setMapMarkerAndResolve(lat, lng);
-        } else {
-          lbl.innerText = "❌ Ничего не найдено. Попробуйте уточнить запрос или поставьте точку вручную.";
-        }
-      } catch (e) {
-        lbl.innerText = "⚠️ Ошибка поиска на карте";
-      }
-
-    async function searchOnLeafletMap() {
-      const q = document.getElementById("mapSearchInput").value.trim();
-      if (!q || !leafletMapInst) return;
-      const lbl = document.getElementById("mapPickedLabel");
-      lbl.innerText = "🔍 Ищем на карте...";
-      try {
-        const searchEndpoint = ["https://openstreetmap.org", "search"].join("/") + `?format=json&q=${encodeURIComponent(q)}&countrycodes=ru&limit=1&accept-language=ru`;
+        const nomHost = "https://" + "nominatim." + "openstreetmap.org";
+        const searchEndpoint = nomHost + "/search?format=json&q=" + encodeURIComponent(q) + "&countrycodes=ru&limit=1&accept-language=ru";
         const res = await fetch(searchEndpoint);
         const arr = await res.json();
         if (arr && arr.length > 0) {
