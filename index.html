@@ -1826,47 +1826,42 @@
       return result.filter(Boolean);
     }
 
-    function refineAddressForMap(addr, note) {
-      if (!addr) return "";
-      const cleanAddr = addr.trim();
-      const cleanNote = (note || "").trim();
-      const lowAddr = cleanAddr.toLowerCase();
-      const lowNote = cleanNote.toLowerCase();
+    function refineAddressForMap(rawAddr, noteStr) {
+      const cleanAddr = (rawAddr || "").toString().trim();
+      const cleanNote = (noteStr || "").toString().trim();
+      const lowAddr = cleanAddr.toLowerCase().replace(/\s+/g, " ");
+      const lowNote = cleanNote.toLowerCase().replace(/\s+/g, " ");
 
-      if (lowNote) {
-        for (const key in tableAddrDict) {
-          if (key && lowNote.indexOf(key.toLowerCase()) !== -1) return tableAddrDict[key];
-        }
-      }
-      for (const key in tableAddrDict) {
-        if (key && lowAddr.indexOf(key.toLowerCase()) !== -1) return tableAddrDict[key];
-      }
-
-      let resultQuery = cleanAddr;
-      const hasStreetOrHouse = /(\d|ул\.|улица|пр-т|проспект|ш\.|шоссе|пер\.|переулок|бул\.|площадь|д\.|стр\.|корп\.|вл\.)/i.test(cleanAddr);
-      const isServiceNote = /(достав|отвез|забр|прокат|один|два|три|время|отъезд|водител|экспедитор|поддон|ящик|груз|пропуск|обратн|ждать|покрас|инспектор|рабоч|сотрудник|оборудован|тел\.|контакт|срочн)/i.test(cleanNote);
-
-      if (!hasStreetOrHouse && cleanNote && !isServiceNote) {
-        const mainNotePart = cleanNote.split(",")[0].split(".")[0].trim();
-        if (mainNotePart && mainNotePart.length >= 2 && mainNotePart.length <= 40) {
-          resultQuery = cleanAddr + ", " + mainNotePart;
+      // 1. Сначала ищем в словаре ТОЛЬКО по самому адресу точки
+      if (lowAddr && typeof addressDict !== "undefined") {
+        const keys = Object.keys(addressDict).sort((a, b) => b.length - a.length);
+        for (const key of keys) {
+          if (key && lowAddr.includes(key)) return addressDict[key];
         }
       }
 
-      resultQuery = resultQuery.replace(/\bвлад\.?\s*обл\.?/gi, "Владимирская область");
-      resultQuery = resultQuery.replace(/\bмоск\.?\s*обл\.?/gi, "Московская область");
-      resultQuery = resultQuery.replace(/\bтул\.?\s*обл\.?/gi, "Тульская область");
-      resultQuery = resultQuery.replace(/\bбрянск\.?\s*обл\.?/gi, "Брянская область");
-      resultQuery = resultQuery.replace(/\bтвер\.?\s*обл\.?/gi, "Тверская область");
-
-      if (/бел[её]в/i.test(resultQuery) && !/тульск/i.test(resultQuery)) {
-        resultQuery = "Тульская область, " + resultQuery;
+      // 2. Если в самой точке указан адрес/населённый пункт — используем его, не заглядывая в примечание
+      if (cleanAddr && cleanAddr.length >= 4 && !/^(база|офис|склад|цех|завод|объект|см\.?\s*прим)$/i.test(cleanAddr)) {
+        let q = cleanAddr
+          .replace(/\bвлад\.?\s*обл\.?/gi, "Владимирская область")
+          .replace(/\bмоск\.?\s*обл\.?/gi, "Московская область")
+          .replace(/\bтул\.?\s*обл\.?/gi, "Тульская область")
+          .replace(/\bсвердл\.?\s*обл\.?/gi, "Свердловская область");
+        if (!/(обл|край|респ|химки|подольск|белев|белёв|першино|тверь|тула|серпухов|брянск|люберцы|мытищи|мценск|королев|королёв|балашиха|красногорск|одинцово|екатеринбург|ер[её]мино|г\.|с\.|д\.|дер\.|пос\.)/i.test(q)) {
+          return "Москва, " + q;
+        }
+        return q;
       }
 
-      if (!/(обл|химки|подольск|белев|белёв|першино|тверь|тула|серпухов|брянск|люберцы|мытищи|мценск|королев|королёв|балашиха|красногорск|одинцово|г\.)/i.test(resultQuery)) {
-        return "Москва, " + resultQuery;
+      // 3. В самую последнюю очередь — смотрим в примечание
+      if (lowNote && typeof addressDict !== "undefined") {
+        const keys = Object.keys(addressDict).sort((a, b) => b.length - a.length);
+        for (const key of keys) {
+          if (key && lowNote.includes(key)) return addressDict[key];
+        }
       }
-      return resultQuery;
+
+      return cleanAddr;
     }
 
     function buildRouteMessage(rowIndex) {
