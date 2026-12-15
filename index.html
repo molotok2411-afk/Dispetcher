@@ -2569,25 +2569,31 @@ let leafletMapInst = null;
 
     function loadLeafletEngine() {
       return new Promise((resolve, reject) => {
-        if (window.L) return resolve();
+        if (window.L && document.getElementById("leaflet-css-ready")) return resolve();
 
-        const cfBase = ["https://cloudflare.com", "ajax", "libs", "leaflet", "1.9.4"].join("/");
+        const cfBase = "https://" + "cdnjs." + "https://cloudflare.com";
 
-        if (!document.getElementById("leaflet-css-dyn")) {
+        const cssPromise = new Promise((resCss) => {
+          if (document.getElementById("leaflet-css-ready")) return resCss();
           const link = document.createElement("link");
-          link.id = "leaflet-css-dyn";
+          link.id = "leaflet-css-ready";
           link.rel = "stylesheet";
           link.href = cfBase + "/leaflet.min.css";
+          link.onload = resCss;
+          link.onerror = resCss;
           document.head.appendChild(link);
-        }
+        });
 
-        const script = document.createElement("script");
-        script.src = cfBase + "/leaflet.min.js";
-        script.onload = () => {
-          setTimeout(() => window.L ? resolve() : reject(), 50);
-        };
-        script.onerror = reject;
-        document.head.appendChild(script);
+        const jsPromise = new Promise((resJs, rejJs) => {
+          if (window.L) return resJs();
+          const script = document.createElement("script");
+          script.src = cfBase + "/leaflet.min.js";
+          script.onload = () => window.L ? resJs() : rejJs();
+          script.onerror = rejJs;
+          document.head.appendChild(script);
+        });
+
+        Promise.all([cssPromise, jsPromise]).then(() => resolve()).catch(reject);
       });
     }
 
