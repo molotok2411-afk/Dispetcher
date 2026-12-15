@@ -1035,13 +1035,34 @@
       <button type="button" onclick="searchOnLeafletMap()" style="padding:0 14px;border-radius:10px;border:none;background:#2563eb;color:#fff;font-weight:700;font-size:13px;cursor:pointer;">Найти</button>
     </div>
 
-    <div id="leafletPickerMap" style="width:100%;height:320px;background:#1e293b;"></div>
+    <!-- Модальное окно выбора точки через Яндекс.Карты -->
+<div id="mapPickerModal" style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(2,6,23,0.88);backdrop-filter:blur(6px);padding:14px;align-items:center;justify-content:center;">
+  <div style="width:100%;max-width:460px;background:#0f172a;border:1px solid rgba(255,255,255,0.12);border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.65);">
+    <div style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.08);">
+      <div style="font-weight:800;font-size:15px;color:#f8fafc;">📍 Точка с Яндекс.Карт</div>
+      <button type="button" onclick="closeMapPickerModal()" style="background:rgba(255,255,255,0.08);border:none;color:#cbd5e1;width:30px;height:30px;border-radius:8px;font-size:16px;cursor:pointer;">✕</button>
+    </div>
 
-    <div style="padding:12px 14px;background:#0f172a;border-top:1px solid rgba(255,255,255,0.08);">
-      <div id="mapPickedLabel" style="font-size:12.5px;color:#94a3b8;margin-bottom:10px;min-height:18px;">Нажмите на нужное место на карте, чтобы поставить метку</div>
-      <div style="display:flex;gap:8px;">
-        <button type="button" onclick="confirmPickedMapPoint()" id="btnConfirmMapPt" disabled style="flex:1;padding:11px;border-radius:11px;border:none;background:#10b981;color:#fff;font-weight:800;font-size:13.5px;cursor:pointer;opacity:0.5;">➕ Добавить точку в заявку</button>
-        <button type="button" onclick="closeMapPickerModal()" style="padding:11px 14px;border-radius:11px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#cbd5e1;font-weight:700;font-size:13px;cursor:pointer;">Отмена</button>
+    <div style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+      <a href="https://yandex.ru" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 6px 18px rgba(37,99,235,0.35);">
+        🗺 Открыть Яндекс.Карты
+      </a>
+
+      <div style="font-size:12.5px;color:#94a3b8;line-height:1.45;">
+        1. Поставьте точку на карте и скопируйте <b>координаты</b> или <b>ссылку</b> на место.<br>
+        2. Вставьте скопированное в поле ниже:
+      </div>
+
+      <div style="display:flex;gap:6px;">
+        <input id="ymapPasteInput" type="text" oninput="parseYandexMapInput()" placeholder="Например: 55.781389, 37.593611 или ссылка..." style="flex:1;padding:11px 12px;border-radius:11px;border:1px solid rgba(255,255,255,0.15);background:#1e293b;color:#f8fafc;font-size:13px;" />
+        <button type="button" onclick="pasteFromClipboardToYmap()" style="padding:0 12px;border-radius:11px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.12);color:#38bdf8;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap;">📋 Вставить</button>
+      </div>
+
+      <div id="mapPickedLabel" style="font-size:12.5px;color:#94a3b8;min-height:18px;">Ожидаем координаты или ссылку с Яндекс.Карт...</div>
+
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button type="button" onclick="confirmPickedMapPoint()" id="btnConfirmMapPt" disabled style="flex:1;padding:12px;border-radius:11px;border:none;background:#10b981;color:#fff;font-weight:800;font-size:13.5px;cursor:pointer;opacity:0.45;">➕ Добавить точку в заявку</button>
+        <button type="button" onclick="closeMapPickerModal()" style="padding:12px 14px;border-radius:11px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#cbd5e1;font-weight:700;font-size:13px;cursor:pointer;">Отмена</button>
       </div>
     </div>
   </div>
@@ -2567,78 +2588,23 @@ let leafletMapInst = null;
     let leafletMarkerInst = null;
     let pickedPointValue = "";
 
-        function loadLeafletEngine() {
-      return new Promise((resolve, reject) => {
-        if (window.L && document.getElementById("leaflet-css-ready")) return resolve();
-
-        const cfBase = "https://" + "cdnjs.cloudflare." + "com/ajax/libs/leaflet/1.9.4";
-
-        const cssPromise = new Promise((resCss) => {
-          if (document.getElementById("leaflet-css-ready")) return resCss();
-          const link = document.createElement("link");
-          link.id = "leaflet-css-ready";
-          link.rel = "stylesheet";
-          link.href = cfBase + "/leaflet.min.css";
-          link.onload = resCss;
-          link.onerror = resCss;
-          document.head.appendChild(link);
-        });
-
-        const jsPromise = new Promise((resJs, rejJs) => {
-          if (window.L) return resJs();
-          const script = document.createElement("script");
-          script.src = cfBase + "/leaflet.min.js";
-          script.onload = () => window.L ? resJs() : rejJs();
-          script.onerror = rejJs;
-          document.head.appendChild(script);
-        });
-
-        Promise.all([cssPromise, jsPromise]).then(() => resolve()).catch(reject);
-      });
+    function closeMapPickerModal() {
+      const modal = document.getElementById("mapPickerModal");
+      if (modal) modal.style.display = "none";
     }
+let pickedPointValue = "";
 
-    async function openMapPickerModal() {
+    function openMapPickerModal() {
       const modal = document.getElementById("mapPickerModal");
       if (!modal) return;
       modal.style.display = "flex";
       pickedPointValue = "";
-
-      const lbl = document.getElementById("mapPickedLabel");
-      const confirmBtn = document.getElementById("btnConfirmMapPt");
-      lbl.innerText = "⏳ Загружаем интерактивную карту...";
-      confirmBtn.disabled = true;
-      confirmBtn.style.opacity = "0.5";
-
-      try {
-        await loadLeafletEngine();
-      } catch (e) {
-        lbl.innerText = "⚠️ Не удалось загрузить карту. Проверьте интернет и попробуйте снова.";
-        return;
-      }
-
-      lbl.innerText = "Нажмите на нужное место на карте, чтобы поставить метку";
-
-      setTimeout(() => {
-        if (!leafletMapInst) {
-          leafletMapInst = L.map("leafletPickerMap").setView([55.781389, 37.593611], 10);
-          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            maxZoom: 19,
-            attribution: "© OpenStreetMap"
-          }).addTo(leafletMapInst);
-
-          L.circleMarker([55.781389, 37.593611], {
-            radius: 6, color: "#38bdf8", fillColor: "#38bdf8", fillOpacity: 0.9
-          }).addTo(leafletMapInst).bindPopup("🏁 База (Лесная, 28с3)");
-
-          leafletMapInst.on("click", function(e) {
-            const lat = e.latlng.lat.toFixed(6);
-            const lng = e.latlng.lng.toFixed(6);
-            setMapMarkerAndResolve(lat, lng);
-          });
-        } else {
-          leafletMapInst.invalidateSize();
-        }
-      }, 100);
+      const inp = document.getElementById("ymapPasteInput");
+      if (inp) inp.value = "";
+      document.getElementById("mapPickedLabel").innerText = "Ожидаем координаты или ссылку с Яндекс.Карт...";
+      const btn = document.getElementById("btnConfirmMapPt");
+      btn.disabled = true;
+      btn.style.opacity = "0.45";
     }
 
     function closeMapPickerModal() {
@@ -2646,62 +2612,66 @@ let leafletMapInst = null;
       if (modal) modal.style.display = "none";
     }
 
-    async function setMapMarkerAndResolve(lat, lng) {
-      if (leafletMarkerInst) {
-        leafletMarkerInst.setLatLng([lat, lng]);
-      } else {
-        leafletMarkerInst = L.marker([lat, lng]).addTo(leafletMapInst);
-      }
-
-      const lbl = document.getElementById("mapPickedLabel");
-      const confirmBtn = document.getElementById("btnConfirmMapPt");
-      lbl.innerText = `⏳ Определяем адрес (${lat}, ${lng})...`;
-      pickedPointValue = `${lat},${lng}`;
-      confirmBtn.disabled = false;
-      confirmBtn.style.opacity = "1";
-
+    async function pasteFromClipboardToYmap() {
       try {
-        const nomReverseUrl = ["https://openstreetmap.org", "reverse"].join("/") + `?format=json&lat=${lat}&lon=${lng}&accept-language=ru`;
-        const res = await fetch(nomReverseUrl);
-        const info = await res.json();
-        if (info && info.address) {
-          const a = info.address;
-          const city = a.city || a.town || a.village || a.hamlet || a.state || "";
-          const road = a.road || a.pedestrian || a.industrial || "";
-          const house = a.house_number || "";
-          const humanAddr = [city, road, house].filter(Boolean).join(", ");
-          if (humanAddr) {
-            lbl.innerHTML = `✅ <b>${humanAddr}</b> <span style="color:#64748b;">(${lat}, ${lng})</span>`;
-            pickedPointValue = `${lat},${lng}`;
-            return;
-          }
+        const text = await navigator.clipboard.readText();
+        const inp = document.getElementById("ymapPasteInput");
+        if (inp && text) {
+          inp.value = text;
+          parseYandexMapInput();
         }
-        lbl.innerHTML = `📍 Точка по координатам: <b>${lat}, ${lng}</b>`;
-      } catch (err) {
-        lbl.innerHTML = `📍 Точка по координатам: <b>${lat}, ${lng}</b>`;
+      } catch (e) {
+        alert("Нажмите на поле ввода и выберите «Вставить» вручную.");
       }
     }
 
-    async function searchOnLeafletMap() {
-      const q = document.getElementById("mapSearchInput").value.trim();
-      if (!q || !leafletMapInst) return;
+    function parseYandexMapInput() {
+      const raw = decodeURIComponent(document.getElementById("ymapPasteInput").value || "").trim();
       const lbl = document.getElementById("mapPickedLabel");
-      lbl.innerText = "🔍 Ищем на карте...";
-      try {
-        const nomHost = "https://" + "nominatim." + "openstreetmap.org";
-        const searchEndpoint = nomHost + "/search?format=json&q=" + encodeURIComponent(q) + "&countrycodes=ru&limit=1&accept-language=ru";
-        const res = await fetch(searchEndpoint);
-        const arr = await res.json();
-        if (arr && arr.length > 0) {
-          const lat = parseFloat(arr[0].lat).toFixed(6);
-          const lng = parseFloat(arr[0].lon).toFixed(6);
-          leafletMapInst.setView([lat, lng], 15);
-          setMapMarkerAndResolve(lat, lng);
-        } else {
-          lbl.innerText = "❌ Ничего не найдено. Попробуйте уточнить запрос или поставьте точку вручную.";
+      const btn = document.getElementById("btnConfirmMapPt");
+      pickedPointValue = "";
+      btn.disabled = true;
+      btn.style.opacity = "0.45";
+
+      if (!raw) {
+        lbl.innerText = "Ожидаем координаты или ссылку с Яндекс.Карт...";
+        return;
+      }
+
+      let lat = "", lng = "";
+
+      // 1. В Яндекс.Картах в URL параметры pt=, point=, ll= идут в порядке ДОЛГОТА,ШИРОТА (37.59,55.78)
+      const urlParamMatch = raw.match(/(?:whatshere\[point\]|pt|ll)=(-?\d{1,3}\.\d+)[,\s]+(-?\d{1,3}\.\d+)/i);
+      if (urlParamMatch) {
+        lng = parseFloat(urlParamMatch[1]).toFixed(6);
+        lat = parseFloat(urlParamMatch[2]).toFixed(6);
+      } else {
+        // 2. Прямые скопированные координаты идут в порядке ШИРОТА, ДОЛГОТА (55.78, 37.59)
+        const directMatch = raw.match(/(-?\d{1,2}\.\d{4,})[,\s;]+(-?\d{1,3}\.\d{4,})/);
+        if (directMatch) {
+          const n1 = parseFloat(directMatch[1]);
+          const n2 = parseFloat(directMatch[2]);
+          // Для РФ широта (41..82) и долгота (19..180): определяем автоматически
+          if (n1 > 40 && n2 < 45 && n1 > n2) {
+            lat = n1.toFixed(6);
+            lng = n2.toFixed(6);
+          } else if (n2 > 40 && n1 < 45 && n2 > n1) {
+            lng = n1.toFixed(6);
+            lat = n2.toFixed(6);
+          } else {
+            lat = n1.toFixed(6);
+            lng = n2.toFixed(6);
+          }
         }
-      } catch (e) {
-        lbl.innerText = "⚠️ Ошибка поиска на карте";
+      }
+
+      if (lat && lng) {
+        pickedPointValue = `${lat},${lng}`;
+        lbl.innerHTML = `✅ Распознана точка: <b>${lat}, ${lng}</b>`;
+        btn.disabled = false;
+        btn.style.opacity = "1";
+      } else {
+        lbl.innerHTML = `<span style="color:#f59e0b;">⚠️ Не найдены координаты. Скопируйте цифры координат или полную ссылку с карты.</span>`;
       }
     }
 
