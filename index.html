@@ -936,6 +936,16 @@
  </div>
  </div>
 
+ <!-- Выплывающий список выбора машины / водителя (в стиле меню Telegram) -->
+ <div class="picker-popover" id="choicePickerPopover">
+ <div class="picker-head">
+ <span id="choicePickerTitle">🚗 Выберите автомобиль</span>
+ <button type="button" class="sheet-close" onclick="closeChoicePicker()">✕</button>
+ </div>
+ <input type="text" id="choicePickerSearch" class="picker-search" placeholder="Быстрый фильтр..." oninput="renderChoicePickerList()">
+ <div class="picker-list" id="choicePickerList"></div>
+ </div>
+
  <!-- Модальное окно создания / редактирования / удаления заявки -->
  <div class="customizer-backdrop" id="routeModalBackdrop" onclick="if(event.target===this) closeRouteModal()">
  <div class="customizer-sheet" style="max-height:92vh; overflow-y:auto;">
@@ -963,16 +973,21 @@
  <textarea id="rmAddr" class="search-box" rows="2" style="padding:10px; resize:vertical;" placeholder="Адрес 1 + Адрес 2"></textarea>
  </div>
 
- <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
- <div>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+ <div class="picker-wrap">
  <label class="cust-label">Машина (госномер)</label>
- <input type="text" id="rmCar" list="carsDatalist" class="search-box" style="padding:10px;" placeholder="Выбрать или ввести">
- <datalist id="carsDatalist"></datalist>
+ <div class="picker-input-row">
+ <input type="text" id="rmCar" class="search-box" style="padding:10px;" placeholder="Выбрать авто...">
+ <button type="button" class="picker-toggle-btn" onclick="openChoicePicker('car')" title="Список машин">▾</button>
  </div>
- <div>
+ </div>
+ <div class="picker-wrap">
  <label class="cust-label">Водитель</label>
- <input type="text" id="rmDriver" list="driversDatalist" class="search-box" style="padding:10px;" placeholder="Фамилия">
- <datalist id="driversDatalist"></datalist>
+ <div class="picker-input-row">
+ <input type="text" id="rmDriver" class="search-box" style="padding:10px;" placeholder="Выбрать водителя...">
+ <button type="button" class="picker-toggle-btn" onclick="openChoicePicker('driver')" title="Список водителей">▾</button>
+ </div>
+ </div>
  </div>
  </div>
 
@@ -2400,11 +2415,81 @@ async function addPointToRoute(rowIndex, driverName) {
  return `${dd}.${mm}.${yy}`;
  }
 
+ let activePickerKind = "car";
+
+ function bindRoutePickerInputs() {
+ const carInp = document.getElementById("rmCar");
+ const drvInp = document.getElementById("rmDriver");
+ if (carInp && !carInp.dataset.pickerBound) {
+ carInp.dataset.pickerBound = "1";
+ carInp.addEventListener("click", () => openChoicePicker("car"));
+ }
+ if (drvInp && !drvInp.dataset.pickerBound) {
+ drvInp.dataset.pickerBound = "1";
+ drvInp.addEventListener("click", () => openChoicePicker("driver"));
+ }
+ }
+
+ function openChoicePicker(kind) {
+ hapticTap(12);
+ activePickerKind = kind === "driver" ? "driver" : "car";
+ const pop = document.getElementById("choicePickerPopover");
+ const titleEl = document.getElementById("choicePickerTitle");
+ const searchEl = document.getElementById("choicePickerSearch");
+ if (titleEl) {
+ titleEl.innerText = activePickerKind === "car"
+ ? "🚗 Выберите автомобиль"
+ : "👤 Выберите водителя";
+ }
+ if (searchEl) searchEl.value = "";
+ renderChoicePickerList();
+ if (pop) pop.classList.add("open");
+ }
+
+ function closeChoicePicker() {
+ const pop = document.getElementById("choicePickerPopover");
+ if (pop) pop.classList.remove("open");
+ }
+
+ function renderChoicePickerList() {
+ const listEl = document.getElementById("choicePickerList");
+ const searchEl = document.getElementById("choicePickerSearch");
+ if (!listEl) return;
+
+ const q = (searchEl ? searchEl.value : "").toLowerCase().trim();
+ const sourceArr = activePickerKind === "car" ? knownCars : knownDrivers;
+ const filtered = sourceArr.filter(item => !q || String(item).toLowerCase().includes(q));
+
+ if (!filtered.length) {
+ listEl.innerHTML = `<div style="padding:14px;text-align:center;color:#94a3b8;font-size:12.5px;">Ничего не найдено</div>`;
+ return;
+ }
+
+ const iconPrefix = activePickerKind === "car" ? "🚗" : "👤";
+ listEl.innerHTML = filtered.map(item => {
+ const safeStr = String(item);
+ const itemJson = JSON.stringify(safeStr);
+ return `<button type="button" class="picker-option" onclick='selectChoicePickerItem(${itemJson})'>
+ <span>${iconPrefix} ${escapeHtml(safeStr)}</span>
+ <span class="picker-sub">Выбрать</span>
+ </button>`;
+ }).join("");
+ }
+
+ function selectChoicePickerItem(val) {
+ hapticTap(15);
+ if (activePickerKind === "car") {
+ const inp = document.getElementById("rmCar");
+ if (inp) inp.value = val;
+ } else {
+ const inp = document.getElementById("rmDriver");
+ if (inp) inp.value = val;
+ }
+ closeChoicePicker();
+ }
+
  function populateRouteDatalists() {
- const carsDl = document.getElementById("carsDatalist");
- const drvDl = document.getElementById("driversDatalist");
- if (carsDl) carsDl.innerHTML = knownCars.map(c => `<option value="${escapeHtml(c)}">`).join("");
- if (drvDl) drvDl.innerHTML = knownDrivers.map(d => `<option value="${escapeHtml(d)}">`).join("");
+ bindRoutePickerInputs();
  }
 
  function openRouteModal(rowIndex) {
@@ -2435,6 +2520,7 @@ async function addPointToRoute(rowIndex, driverName) {
  }
 
  function closeRouteModal() {
+ closeChoicePicker();
  document.getElementById("routeModalBackdrop").classList.remove("open");
  }
 
