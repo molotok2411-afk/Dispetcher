@@ -2567,11 +2567,11 @@ let leafletMapInst = null;
     let leafletMarkerInst = null;
     let pickedPointValue = "";
 
-    function loadLeafletEngine() {
+        function loadLeafletEngine() {
       return new Promise((resolve, reject) => {
         if (window.L && document.getElementById("leaflet-css-ready")) return resolve();
 
-        const cfBase = "https://" + "cdnjs." + "https://cloudflare.com";
+        const cfBase = "https://" + "cdnjs.cloudflare." + "com/ajax/libs/leaflet/1.9.4";
 
         const cssPromise = new Promise((resCss) => {
           if (document.getElementById("leaflet-css-ready")) return resCss();
