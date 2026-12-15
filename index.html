@@ -1919,42 +1919,43 @@ async function addPointToRoute(rowIndex, driverName) {
  }
 
  function refineAddressForMap(rawAddr, noteStr) {
- const cleanAddr = (rawAddr || "").toString().trim();
- const cleanNote = (noteStr || "").toString().trim();
- const lowAddr = cleanAddr.toLowerCase().replace(/\s+/g, " ");
- const lowNote = cleanNote.toLowerCase().replace(/\s+/g, " ");
+      const cleanAddr = (rawAddr || "").toString().trim();
+      const cleanNote = (noteStr || "").toString().trim();
+      const lowAddr = cleanAddr.toLowerCase().replace(/\s+/g, " ");
+      const lowNote = cleanNote.toLowerCase().replace(/\s+/g, " ");
+      const dictObj = (typeof tableAddrDict !== "undefined" && tableAddrDict) ? tableAddrDict : {};
 
- // 1. Сначала ищем в словаре ТОЛЬКО по самому адресу точки
- if (lowAddr && typeof tableAddrDict !== "undefined") {
- const keys = Object.keys(addressDict).sort((a, b) => b.length - a.length);
- for (const key of keys) {
- if (key && lowAddr.includes(key)) return addressDict[key];
- }
- }
+      // 1. Сначала ищем в словаре ТОЛЬКО по самому адресу точки
+      if (lowAddr) {
+        const keys = Object.keys(dictObj).sort((a, b) => b.length - a.length);
+        for (const key of keys) {
+          if (key && lowAddr.includes(key)) return dictObj[key];
+        }
+      }
 
- // 2. Если в самой точке указан адрес/населённый пункт — используем его, не заглядывая в примечание
- if (cleanAddr && cleanAddr.length >= 4 && !/^(база|офис|склад|цех|завод|объект|см\.?\s*прим)$/i.test(cleanAddr)) {
- let q = cleanAddr
- .replace(/\bвлад\.?\s*обл\.?/gi, "Владимирская область")
- .replace(/\bмоск\.?\s*обл\.?/gi, "Московская область")
- .replace(/\bтул\.?\s*обл\.?/gi, "Тульская область")
- .replace(/\bсвердл\.?\s*обл\.?/gi, "Свердловская область");
- if (!/(обл|край|респ|химки|подольск|белев|белёв|першино|тверь|тула|серпухов|брянск|люберцы|мытищи|мценск|королев|королёв|балашиха|красногорск|одинцово|екатеринбург|ер[её]мино|г\.|с\.|д\.|дер\.|пос\.)/i.test(q)) {
- return "Москва, " + q;
- }
- return q;
- }
+      // 2. Если в самой точке указан адрес/населённый пункт — используем его, не заглядывая в примечание
+      if (cleanAddr && cleanAddr.length >= 4 && !/^(база|офис|склад|цех|завод|объект|см\.?\s*прим)$/i.test(cleanAddr)) {
+        let q = cleanAddr
+          .replace(/\bвлад\.?\s*обл\.?/gi, "Владимирская область")
+          .replace(/\bмоск\.?\s*обл\.?/gi, "Московская область")
+          .replace(/\bтул\.?\s*обл\.?/gi, "Тульская область")
+          .replace(/\bсвердл\.?\s*обл\.?/gi, "Свердловская область");
+        if (!/(обл|край|респ|химки|подольск|белев|белёв|першино|тверь|тула|серпухов|брянск|люберцы|мытищи|мценск|королев|королёв|балашиха|красногорск|одинцово|екатеринбург|ер[её]мино|г\.|с\.|д\.|дер\.|пос\.)/i.test(q)) {
+          return "Москва, " + q;
+        }
+        return q;
+      }
 
- // 3. В самую последнюю очередь — смотрим в примечание
- if (lowNote && typeof tableAddrDict !== "undefined") {
- const keys = Object.keys(addressDict).sort((a, b) => b.length - a.length);
- for (const key of keys) {
- if (key && lowNote.includes(key)) return addressDict[key];
- }
- }
+      // 3. В самую последнюю очередь — смотрим в примечание
+      if (lowNote) {
+        const keys = Object.keys(dictObj).sort((a, b) => b.length - a.length);
+        for (const key of keys) {
+          if (key && lowNote.includes(key)) return dictObj[key];
+        }
+      }
 
- return cleanAddr;
- }
+      return cleanAddr;
+    }
 
  function buildRouteMessage(rowIndex) {
  const row = getCell(tableData, rowIndex);
