@@ -755,6 +755,8 @@
  body.day-theme .day-fuel-banner { background: #eff6ff; color: #1e40af; border-color: #93c5fd; }
  body.day-theme .customizer-sheet { background: #ffffff; color: #0f172a; border-color: #cbd5e1; }
  body::before, .app-header::before, .app-header::after { display: none !important; }
+ #leafletPickerMap { position: relative; z-index: 1; overflow: hidden; }
+ #leafletPickerMap img { max-width: none !important; max-height: none !important; }
  </style>
   <link rel="stylesheet" href="https://unpkg.com" />
   <script src="https://unpkg.com"></script>
@@ -2569,27 +2571,22 @@ let leafletMapInst = null;
       return new Promise((resolve, reject) => {
         if (window.L) return resolve();
 
-        const cdnBase = ["https://jsdelivr.net", "npm", "leaflet@1.9.4", "dist"].join("/");
-        const unpkgBase = ["https://unpkg.com", "leaflet@1.9.4", "dist"].join("/");
+        const cfBase = ["https://cloudflare.com", "ajax", "libs", "leaflet", "1.9.4"].join("/");
 
         if (!document.getElementById("leaflet-css-dyn")) {
           const link = document.createElement("link");
           link.id = "leaflet-css-dyn";
           link.rel = "stylesheet";
-          link.href = cdnBase + "/leaflet.css";
+          link.href = cfBase + "/leaflet.min.css";
           document.head.appendChild(link);
         }
 
         const script = document.createElement("script");
-        script.src = cdnBase + "/leaflet.js";
-        script.onload = () => window.L ? resolve() : reject();
-        script.onerror = () => {
-          const fallback = document.createElement("script");
-          fallback.src = unpkgBase + "/leaflet.js";
-          fallback.onload = () => window.L ? resolve() : reject();
-          fallback.onerror = reject;
-          document.head.appendChild(fallback);
+        script.src = cfBase + "/leaflet.min.js";
+        script.onload = () => {
+          setTimeout(() => window.L ? resolve() : reject(), 50);
         };
+        script.onerror = reject;
         document.head.appendChild(script);
       });
     }
