@@ -2560,19 +2560,57 @@ async function addPointToRoute(rowIndex, driverName) {
  delBtn.innerText = "🗑 Удалить эту заявку";
  }
  }
+  
 let leafletMapInst = null;
     let leafletMarkerInst = null;
     let pickedPointValue = "";
 
-    function openMapPickerModal() {
+    function loadLeafletEngine() {
+      return new Promise((resolve, reject) => {
+        if (window.L) return resolve();
+
+        if (!document.getElementById("leaflet-css-dyn")) {
+          const link = document.createElement("link");
+          link.id = "leaflet-css-dyn";
+          link.rel = "stylesheet";
+          link.href = "https://unpkg.com";
+          document.head.appendChild(link);
+        }
+
+        const script = document.createElement("script");
+        script.src = "https://unpkg.com";
+        script.onload = () => window.L ? resolve() : reject();
+        script.onerror = () => {
+          const fallback = document.createElement("script");
+          fallback.src = "https://jsdelivr.net";
+          fallback.onload = () => window.L ? resolve() : reject();
+          fallback.onerror = reject;
+          document.head.appendChild(fallback);
+        };
+        document.head.appendChild(script);
+      });
+    }
+
+    async function openMapPickerModal() {
       const modal = document.getElementById("mapPickerModal");
       if (!modal) return;
       modal.style.display = "flex";
       pickedPointValue = "";
-      document.getElementById("mapPickedLabel").innerText = "Нажмите на нужное место на карте, чтобы поставить метку";
+
+      const lbl = document.getElementById("mapPickedLabel");
       const confirmBtn = document.getElementById("btnConfirmMapPt");
+      lbl.innerText = "⏳ Загружаем интерактивную карту...";
       confirmBtn.disabled = true;
       confirmBtn.style.opacity = "0.5";
+
+      try {
+        await loadLeafletEngine();
+      } catch (e) {
+        lbl.innerText = "⚠️ Не удалось загрузить карту. Проверьте интернет и попробуйте снова.";
+        return;
+      }
+
+      lbl.innerText = "Нажмите на нужное место на карте, чтобы поставить метку";
 
       setTimeout(() => {
         if (!leafletMapInst) {
@@ -2582,12 +2620,11 @@ let leafletMapInst = null;
             attribution: "© OpenStreetMap"
           }).addTo(leafletMapInst);
 
-          // Метка Базы (Лесная 28с3) для ориентира
           L.circleMarker([55.781389, 37.593611], {
             radius: 6, color: "#38bdf8", fillColor: "#38bdf8", fillOpacity: 0.9
           }).addTo(leafletMapInst).bindPopup("🏁 База (Лесная, 28с3)");
 
-          leafletMapInst.on("click", async function(e) {
+          leafletMapInst.on("click", function(e) {
             const lat = e.latlng.lat.toFixed(6);
             const lng = e.latlng.lng.toFixed(6);
             setMapMarkerAndResolve(lat, lng);
