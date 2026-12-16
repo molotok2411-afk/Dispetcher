@@ -1946,11 +1946,12 @@ async function addPointToRoute(rowIndex, driverName) {
             let prevClean = prev.replace(/(,|\.|;)+$/, "");
             let wordClean = word.replace(/^(,|\.|;)+/, "");
             let firstChar = wordClean.charAt(0);
-            let prevHasDigit = /\d/.test(prevClean) && prevClean.length !== 6;
+            let prevIsOrdinal = /^\d+-(?:й|я|е|го|му|м|х|ой|ый|ая|ое)$/i.test(prevClean);
+            let prevHasDigit = /\d/.test(prevClean) && prevClean.length !== 6 && !prevIsOrdinal;
             let prevEndsComma = prev.slice(-1) === ",";
             let prevIsRegionOrCityPrefix = /^(обл|область|край|респ|республика|р-н|район|г|город|п|пос|дер|деревня|с|село)$/i.test(prevClean);
             let startsCapital = firstChar && firstChar !== firstChar.toLowerCase() && firstChar === firstChar.toUpperCase();
-            let isSubPart = /^(стр|корп|кв|оф|пом|эт|лит|вл|секц|под|обл|область|край|респ|республика|р-н|район|г\.|п\.|дер|деревня|пос|село|ул\.|улица|пер\.|переулок|пр-т|проспект|ш\.|шоссе|бул\.|бульвар|мытищи|москва|химки|подольск|люберцы|королев|королёв|балашиха|красногорск|одинцово|брянск|тула|тверь|белев|белёв|мценск|серпухов|першино|еремино|ерёмино|екатеринбург)/i.test(wordClean);
+            let isSubPart = /^(стр|корп|кв|оф|пом|эт|лит|вл|секц|под|обл|область|край|респ|республика|р-н|район|г\.|п\.|дер|деревня|пос|село|ул\.|улица|пер\.|переулок|пр-т|проспект|пр-д|проезд|ш\.|шоссе|бул\.|бульвар|мытищи|москва|зеленоград|химки|подольск|люберцы|королев|королёв|балашиха|красногорск|одинцово|брянск|тула|тверь|белев|белёв|мценск|серпухов|першино|еремино|ерёмино|екатеринбург)/i.test(wordClean);
 
             if ((prevHasDigit || prevEndsComma) && !prevIsRegionOrCityPrefix && startsCapital && !isSubPart && currentAddr.length >= 2) {
               result.push(currentAddr.join(" ").replace(/(,|\.|;)+$/, "").trim());
