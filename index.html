@@ -1973,19 +1973,41 @@ async function addPointToRoute(rowIndex, driverName) {
       return result.filter(Boolean);
     }
 
- function refineAddressForMap(rawAddr, noteStr) {
+ function normalizeAddrTokensClient(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[.,;:"'()«»]/g, " ")
+        .replace(/\b(г|город|ул|улица|пр-т|проспект|ш|шоссе|пер|переулок|бул|бульвар|д|дом|стр|строение|корп|корпус|обл|область|р-н|район|дер|деревня|пос|село)\b/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function findClientDictMatch(textLow, dictObj) {
+      if (!textLow || !dictObj) return "";
+      const keys = Object.keys(dictObj).sort((a, b) => b.length - a.length);
+      for (const key of keys) {
+        if (key && textLow.includes(key)) return dictObj[key];
+      }
+      const normText = normalizeAddrTokensClient(textLow);
+      if (!normText || normText.length < 4) return "";
+      for (const key of keys) {
+        const normKey = normalizeAddrTokensClient(key);
+        if (normKey && normKey.length >= 5 && normText.includes(normKey)) return dictObj[key];
+      }
+      return "";
+    }
+
+    function refineAddressForMap(rawAddr, noteStr) {
       const cleanAddr = (rawAddr || "").toString().trim();
       const cleanNote = (noteStr || "").toString().trim();
       const lowAddr = cleanAddr.toLowerCase().replace(/\s+/g, " ");
       const lowNote = cleanNote.toLowerCase().replace(/\s+/g, " ");
       const dictObj = (typeof tableAddrDict !== "undefined" && tableAddrDict) ? tableAddrDict : {};
 
-      // 1. Сначала ищем в словаре ТОЛЬКО по самому адресу точки
+      // 1. Сначала ищем в словаре ТОЛЬКО по самому адресу точки (точное + нормализованное)
       if (lowAddr) {
-        const keys = Object.keys(dictObj).sort((a, b) => b.length - a.length);
-        for (const key of keys) {
-          if (key && lowAddr.includes(key)) return dictObj[key];
-        }
+        const matchAddr = findClientDictMatch(lowAddr, dictObj);
+        if (matchAddr) return matchAddr;
       }
 
       // 2. Если в самой точке указан адрес/населённый пункт — используем его, не заглядывая в примечание
@@ -2003,10 +2025,8 @@ async function addPointToRoute(rowIndex, driverName) {
 
       // 3. В самую последнюю очередь — смотрим в примечание
       if (lowNote) {
-        const keys = Object.keys(dictObj).sort((a, b) => b.length - a.length);
-        for (const key of keys) {
-          if (key && lowNote.includes(key)) return dictObj[key];
-        }
+        const matchNote = findClientDictMatch(lowNote, dictObj);
+        if (matchNote) return matchNote;
       }
 
       return cleanAddr;
