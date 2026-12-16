@@ -2463,7 +2463,67 @@ async function addPointToRoute(rowIndex, driverName) {
  if (drvDl) drvDl.innerHTML = knownDrivers.map(d => `<option value="${escapeHtml(d)}">`).join("");
  }
 
- function openRouteModal(rowIndex) {
+ let activePickerKind = "car";
+
+    function openMobilePicker(kind) {
+      hapticTap(12);
+      activePickerKind = kind;
+      const modal = document.getElementById("mobilePickerModal");
+      const titleEl = document.getElementById("mobilePickerTitle");
+      const searchEl = document.getElementById("mobilePickerSearch");
+      if (!modal) return;
+
+      titleEl.innerText = kind === "car" ? "🚗 Выберите автомобиль" : "👷 Выберите водителя";
+      searchEl.value = "";
+      modal.style.display = "flex";
+      renderMobilePickerList();
+    }
+
+    function closeMobilePicker() {
+      const modal = document.getElementById("mobilePickerModal");
+      if (modal) modal.style.display = "none";
+    }
+
+    function renderMobilePickerList() {
+      const listEl = document.getElementById("mobilePickerList");
+      const q = (document.getElementById("mobilePickerSearch").value || "").toLowerCase().trim();
+      if (!listEl) return;
+
+      // Собираем уникальные значения из справочника + из текущих заявок
+      const set = new Set(activePickerKind === "car" ? knownCars : knownDrivers);
+      const colIdx = activePickerKind === "car" ? 12 : 13;
+      for (let i = 1; i < tableData.length; i++) {
+        const val = String(getCell(getCell(tableData, i), colIdx) || "").trim();
+        if (val) set.add(val);
+      }
+
+      const items = Array.from(set)
+        .filter(v => !q || v.toLowerCase().includes(q))
+        .sort((a, b) => a.localeCompare(b, "ru"));
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:18px;font-size:13px;">Ничего не найдено — закройте окно и введите значение вручную</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(val => {
+        const displayHtml = activePickerKind === "car" ? formatRuPlate(val) : `<span style="font-weight:800;font-size:14.5px;color:#f8fafc;">${escapeHtml(val)}</span>`;
+        return `<button type="button" onclick='selectMobilePickerItem(${JSON.stringify(val)})' style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.09);background:rgba(30,41,59,0.85);color:#f8fafc;text-align:left;cursor:pointer;">
+          ${displayHtml}
+          <span style="color:#38bdf8;font-size:12px;font-weight:800;">Выбрать →</span>
+        </button>`;
+      }).join("");
+    }
+
+    function selectMobilePickerItem(val) {
+      hapticTap(15);
+      const targetId = activePickerKind === "car" ? "rmCar" : "rmDriver";
+      const inp = document.getElementById(targetId);
+      if (inp) inp.value = val;
+      closeMobilePicker();
+    }
+  
+  function openRouteModal(rowIndex) {
  hapticTap(15);
  populateRouteDatalists();
  const isEdit = rowIndex !== null && rowIndex !== undefined;
