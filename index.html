@@ -1714,18 +1714,28 @@ let driverAlertsEnabled = localStorage.getItem("transmash_driver_alerts") !== "0
  : "";
 
  let sumKm = 0, sumLit = 0, seasonTag = "";
- Object.values(info.daysFuel).forEach(str => {
- const kmM = str.match(/([\d.]+)\s*км/i);
- const litM = str.match(/([\d.]+)\s*л/i);
- const sM = str.match(/\(([^)]+)\)/);
- if (kmM) sumKm += parseFloat(kmM[1] || "0");
- if (litM) sumLit += parseFloat(litM[1] || "0");
- if (sM && !seasonTag) seasonTag = sM[1];
- });
+        Object.values(info.daysFuel).forEach(str => {
+          const kmM = str.match(/([\d.]+)\s*км/i);
+          const litM = str.match(/([\d.]+)\s*л/i);
+          const sM = str.match(/\(([^)]+)\)/);
+          if (kmM) sumKm += parseFloat(kmM[1] || "0");
+          if (litM) sumLit += parseFloat(litM[1] || "0");
+          if (sM && !seasonTag) seasonTag = sM[1];
+        });
 
- grandKm += sumKm;
- grandLit += sumLit;
+        // Исключаем наёмный транспорт из общего километража и топлива парка
+        const drvLow = String(driver || "").toLowerCase();
+        const carLow = String(info.car || "").toLowerCase();
+        const isExplicitHired = /(наем|наём|сторонн|ип\s)/i.test(drvLow + " " + carLow);
+        const isNotInOwnPark = (Array.isArray(knownCars) && knownCars.length > 0 && carLow)
+          ? !knownCars.some(kc => kc.toLowerCase().replace(/\s+/g, "") === carLow.replace(/\s+/g, ""))
+          : false;
+        const isHired = isExplicitHired || isNotInOwnPark;
 
+        if (!isHired) {
+          grandKm += sumKm;
+          grandLit += sumLit;
+        }
  let fuelBadgeHtml = "";
  if (sumKm > 0) {
  const rKm = Math.round(sumKm * 10) / 10;
