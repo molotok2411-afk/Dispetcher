@@ -758,6 +758,33 @@
  #leafletPickerMap { position: relative; z-index: 1; overflow: hidden; }
  #leafletPickerMap img { max-width: none !important; max-height: none !important; }
  </style>
+
+ <script>
+    (function() {
+      var s = document.createElement("script");
+      s.src = ["https://onesignal.com", "sdks", "web", "v16", "OneSignalSDK.page.js"].join("/");
+      s.defer = true;
+      document.head.appendChild(s);
+    })();
+  </script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "7d78ab3a-5336-4b23-ba62-eb507447e368",
+        notifyButton: { enable: false }
+      });
+
+      const savedDriver = localStorage.getItem("transmash_pinned_driver") || "";
+      if (savedDriver) {
+        const surTag = savedDriver.trim().split(/\s+/)[0].toLowerCase();
+        if (surTag.length >= 2) {
+          OneSignal.User.addTag("driver_surname", surTag);
+        }
+      }
+    });
+  </script>
+ 
 </head>
 <body>
  <div class="bg-canvas-layer" aria-hidden="true">
