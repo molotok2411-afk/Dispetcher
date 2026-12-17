@@ -1837,15 +1837,19 @@ let driverAlertsEnabled = localStorage.getItem("transmash_driver_alerts") !== "0
  }
 
  function applyPayloadToUI(payload) {
- tableData = Array.isArray(payload) ? payload : (payload.rows || []);
- isDispatcherUser = !!(payload && payload.isDispatcher);
- if (payload && payload.addrDict) tableAddrDict = payload.addrDict;
- if (payload && Array.isArray(payload.cars)) knownCars = payload.cars;
- if (payload && Array.isArray(payload.drivers)) knownDrivers = payload.drivers;
- const createMainBtn = document.getElementById("createRouteMainBtn");
- if (createMainBtn) {
- createMainBtn.style.display = (isDispatcherUser && selectedDate === "current") ? "flex" : "none";
- }
+      tableData = Array.isArray(payload) ? payload : (payload.rows || []);
+      isDispatcherUser = !!(payload && payload.isDispatcher);
+      if (payload && payload.addrDict) tableAddrDict = payload.addrDict;
+      if (payload && Array.isArray(payload.cars)) knownCars = payload.cars;
+      if (payload && Array.isArray(payload.drivers)) knownDrivers = payload.drivers;
+      if (payload && Array.isArray(payload.heavyCars)) {
+        heavyTonnageCars = payload.heavyCars;
+        try { localStorage.setItem("transmash_heavy_cars", JSON.stringify(heavyTonnageCars)); } catch (e) {}
+      }
+      const createMainBtn = document.getElementById("createRouteMainBtn");
+      if (createMainBtn) {
+        createMainBtn.style.display = (isDispatcherUser && selectedDate === "current") ? "flex" : "none";
+      }
 
  if (payload && Array.isArray(payload.dates)) {
  const sel = document.getElementById("dateSelect");
