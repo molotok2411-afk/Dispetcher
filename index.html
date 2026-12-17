@@ -1340,6 +1340,11 @@ let driverAlertsEnabled = localStorage.getItem("transmash_driver_alerts") !== "0
         try { localStorage.removeItem("transmash_snap_" + pinnedDriver); } catch (e) {}
         pinnedDriver = "";
         try { localStorage.removeItem("transmash_pinned_driver"); } catch (e) {}
+        if (window.OneSignalDeferred) {
+          OneSignalDeferred.push(function(OneSignal) {
+            OneSignal.User.removeTag("driver_surname");
+          });
+        }
         showToast("Профиль откреплён");
       } else {
         pinnedDriver = driverName;
@@ -1349,8 +1354,17 @@ let driverAlertsEnabled = localStorage.getItem("transmash_driver_alerts") !== "0
           localStorage.setItem("transmash_snap_" + driverName, JSON.stringify(snap));
         } catch (e) {}
         requestPushPermissionIfNeeded();
+        if (window.OneSignalDeferred) {
+          OneSignalDeferred.push(async function(OneSignal) {
+            await OneSignal.Notifications.requestPermission();
+            const surTag = driverName.trim().split(/\s+/)[0].toLowerCase();
+            if (surTag.length >= 2) {
+              OneSignal.User.addTag("driver_surname", surTag);
+            }
+          });
+        }
         playDispatchChime();
-        showToast("⭐ Закреплено! Уведомления об изменениях включены");
+        showToast("⭐ Закреплено! Push-уведомления на экран включены");
       }
       renderDriverList();
       openDriverPage(driverName);
