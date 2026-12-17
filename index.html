@@ -971,6 +971,17 @@
   </div>
   </div>
 
+  <div class="cust-group" id="heavyCarsConfigGroup" style="display:none;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+  <span style="font-size:13px;font-weight:800;color:#f8fafc;">🚛 Большегрузы (объезд весной)</span>
+  <span style="font-size:11px;color:#fbbf24;font-weight:700;">март–май</span>
+  </div>
+  <div style="font-size:11.5px;color:#94a3b8;margin-bottom:8px;line-height:1.35;">
+  Отметьте авто с большим тоннажем — для них включится грузовой маршрут (rtt=truck) и объезд закрытых дорог:
+  </div>
+  <div id="heavyCarsChecklist" style="display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow-y:auto;"></div>
+  </div>
+
  <button class="logout-link-btn" onclick="logoutPin()">🚪 Сменить PIN-код / Выйти</button>
  </div>
  </div>
@@ -1424,6 +1435,7 @@ let driverAlertsEnabled = localStorage.getItem("transmash_driver_alerts") !== "0
  function openCustomizer() {
  hapticTap(12);
  document.getElementById("customizerBackdrop").classList.add("open");
+ renderHeavyCarsSettings();
  }
  function closeCustomizer() {
  document.getElementById("customizerBackdrop").classList.remove("open");
@@ -2117,6 +2129,102 @@ async function addPointToRoute(rowIndex, driverName) {
  const initials = ((parts[0] ? parts[0][0] : "") + (parts[1] ? parts[1][0] : "")).toUpperCase() || "В";
  return { bg: bg, initials: initials };
  }
+
+  // По умолчанию предзаполнены 841, 698, 173, 664, но диспетчер может менять список в настройках
+    let heavyTonnageCars = JSON.parse(localStorage.getItem("transmash_heavy_cars") || '["841","698","173","664"]');
+
+    function normalizeCarPlateKey(carStr) {
+      return String(carStr || "").toLowerCase().replace(/\s+/g, "").trim();
+    }
+
+    function isHeavyTonnageCarClient(carStr) {
+      const clean = normalizeCarPlateKey(carStr);
+      if (!clean) return false;
+      const digits3 = clean.replace(/\D/g, "").slice(0, 3);
+      return heavyTonnageCars.some(item => {
+        const k = normalizeCarPlateKey(item);
+        return k && (clean === k || (digits3 && k.replace(/\D/g, "").slice(0, 3) === digits3));
+      });
+    }
+
+    function isSpringRoadClosureClient(dateStr) {
+      let m = 0;
+      if (dateStr) {
+        const match = String(dateStr).trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);
+        if (match) m = parseInt(match[2], 10);
+      }
+      if (!m) m = new Date().getMonth() + 1;
+      return m >= 3 && m <= 5;
+    }
+
+    function renderHeavyCarsSettings() {
+      const groupEl = document.getElementById("heavyCarsConfigGroup");
+      const listEl = document.getElementById("heavyCarsChecklist");
+      if (!groupEl || !listEl) return;
+
+      // Показываем настройку только в режиме диспетчера
+      if (!isDispatcherUser) {
+        groupEl.style.display = "none";
+        return;
+      }
+      groupEl.style.display = "block";
+
+      // Собираем все актуальные номера машин из справочника и текущих заявок
+      const carSet = new Set(Array.isArray(knownCars) ? knownCars : []);
+      for (let i = 1; i < tableData.length; i++) {
+        const c = String(getCell(getCell(tableData, i), 12) || "").trim();
+        if (c) carSet.add(c);
+      }
+
+      const allCars = Array.from(carSet).sort((a, b) => a.localeCompare(b, "ru"));
+      if (allCars.length === 0) {
+        listEl.innerHTML = `<span style="font-size:12px;color:#64748b;">Список машин загрузится вместе с расписанием</span>`;
+        return;
+      }
+
+      listEl.innerHTML = allCars.map(car => {
+        const checked = isHeavyTonnageCarClient(car);
+        const bg = checked ? "rgba(245,158,11,0.22)" : "rgba(30,41,59,0.7)";
+        const border = checked ? "1px solid #f59e0b" : "1px solid rgba(255,255,255,0.12)";
+        const color = checked ? "#fbbf24" : "#cbd5e1";
+        return `<button type="button" onclick='toggleHeavyCarItem(${JSON.stringify(car)})' style="padding:6px 10px;border-radius:9px;background:${bg};border:${border};color:${color};font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:5px;">
+          <span>${checked ? "✅" : "⬜"}</span>
+          <span>${escapeHtml(car)}</span>
+        </button>`;
+      }).join("");
+    }
+
+    async function toggleHeavyCarItem(carStr) {
+      hapticTap(12);
+      const norm = normalizeCarPlateKey(carStr);
+      const digits3 = norm.replace(/\D/g, "").slice(0, 3);
+      const exists = isHeavyTonnageCarClient(carStr);
+
+      if (exists) {
+        heavyTonnageCars = heavyTonnageCars.filter(item => {
+          const k = normalizeCarPlateKey(item);
+          return k !== norm && (!digits3 || k.replace(/\D/g, "").slice(0, 3) !== digits3);
+        });
+      } else {
+        heavyTonnageCars.push(carStr);
+      }
+
+      try { localStorage.setItem("transmash_heavy_cars", JSON.stringify(heavyTonnageCars)); } catch (e) {}
+      renderHeavyCarsSettings();
+      showToast(exists ? `Убрано из большегрузов: ${carStr}` : `🚛 Добавлено в большегрузы: ${carStr}`);
+
+      // Синхронизируем список с сервером (Код.gs), чтобы бот и расчёт пробега тоже его использовали
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "save_heavy_cars",
+            pin: getSavedPin(),
+            heavyCars: heavyTonnageCars
+          })
+        });
+      } catch (e) {}
+    }
 
  function splitSmartAddresses(rawAddr) {
       if (!rawAddr) return [];
