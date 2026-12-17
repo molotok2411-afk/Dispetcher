@@ -934,6 +934,16 @@
  </div>
  </div>
 
+  <div class="cust-group">
+  <div class="cust-toggle-row" style="gap:8px;">
+  <span>🔔 Звук и Push (Мой график)</span>
+  <div style="display:flex;align-items:center;gap:8px;">
+  <button type="button" onclick="testDispatchAlert()" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#38bdf8;border-radius:8px;padding:4px 8px;font-size:11.5px;font-weight:800;cursor:pointer;">🔊 Тест</button>
+  <input type="checkbox" id="driverAlertsToggle" onchange="toggleDriverAlerts(this.checked)" style="width:18px;height:18px;accent-color:var(--accent);">
+  </div>
+  </div>
+  </div>
+
  <button class="logout-link-btn" onclick="logoutPin()">🚪 Сменить PIN-код / Выйти</button>
  </div>
  </div>
@@ -1173,32 +1183,163 @@
  return /срочн/i.test(note) || /!!!/.test(rawAddr);
  }
 
- function togglePinDriver(driverName) {
- hapticTap(15);
- if (pinnedDriver === driverName) {
- pinnedDriver = "";
- try { localStorage.removeItem("transmash_pinned_driver"); } catch (e) {}
- showToast("Профиль откреплён");
- } else {
- pinnedDriver = driverName;
- try { localStorage.setItem("transmash_pinned_driver", driverName); } catch (e) {}
- showToast("⭐ Закреплено наверху списка");
- }
- renderDriverList();
- openDriverPage(driverName);
- }
+let driverAlertsEnabled = localStorage.getItem("transmash_driver_alerts") !== "0";
 
- const ACCENT_PALETTES = {
- blue: { main: "#3b82f6", dark: "#1d4ed8", soft: "rgba(59, 130, 246, 0.18)", border: "rgba(56, 189, 248, 0.35)", glow: "rgba(59, 130, 246, 0.35)" },
- emerald: { main: "#10b981", dark: "#047857", soft: "rgba(16, 185, 129, 0.18)", border: "rgba(52, 211, 153, 0.38)", glow: "rgba(16, 185, 129, 0.35)" },
- amber: { main: "#f59e0b", dark: "#b45309", soft: "rgba(245, 158, 11, 0.18)", border: "rgba(251, 191, 36, 0.38)", glow: "rgba(245, 158, 11, 0.35)" },
- violet: { main: "#8b5cf6", dark: "#5b21b6", soft: "rgba(139, 92, 246, 0.18)", border: "rgba(167, 139, 250, 0.38)", glow: "rgba(139, 92, 246, 0.35)" },
- cyan: { main: "#06b6d4", dark: "#0e7490", soft: "rgba(6, 182, 212, 0.18)", border: "rgba(34, 211, 238, 0.38)", glow: "rgba(6, 182, 212, 0.35)" },
- dispatch: { main: "#38bdf8", dark: "#0284c7", soft: "rgba(56, 189, 248, 0.18)", border: "rgba(125, 211, 252, 0.42)", glow: "rgba(56, 189, 248, 0.36)" },
- graphite: { main: "#94a3b8", dark: "#475569", soft: "rgba(148, 163, 184, 0.16)",border: "rgba(203, 213, 225, 0.34)", glow: "rgba(148, 163, 184, 0.28)" },
- teal: { main: "#14b8a6", dark: "#0f766e", soft: "rgba(20, 184, 166, 0.18)", border: "rgba(94, 234, 212, 0.38)", glow: "rgba(20, 184, 166, 0.34)" },
- rose: { main: "#fb7185", dark: "#be123c", soft: "rgba(251, 113, 133, 0.18)",border: "rgba(253, 164, 175, 0.38)", glow: "rgba(251, 113, 133, 0.34)" }
- };
+    function playDispatchChime() {
+      if (!driverAlertsEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        const playTone = (freq, startOffset, duration) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          gain.gain.setValueAtTime(0.001, now + startOffset);
+          gain.gain.exponentialRampToValueAtTime(0.28, now + startOffset + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + duration + 0.02);
+        };
+
+        playTone(659.25, 0, 0.22);
+        playTone(880.00, 0.18, 0.36);
+      } catch (e) {}
+    }
+
+    async function requestPushPermissionIfNeeded() {
+      try {
+        if ("Notification" in window && Notification.permission === "default") {
+          await Notification.requestPermission();
+        }
+      } catch (e) {}
+    }
+
+    function sendSystemPush(title, bodyText, driverName) {
+      if (!driverAlertsEnabled) return;
+      playDispatchChime();
+      hapticTap(80);
+      showToast("🔔 " + title + ": " + bodyText);
+
+      try {
+        if ("Notification" in window && Notification.permission === "granted") {
+          const n = new Notification(title, {
+            body: bodyText,
+            tag: "transmash_driver_update",
+            renotify: true
+          });
+          n.onclick = function() {
+            window.focus();
+            if (driverName) openDriverPage(driverName);
+            n.close();
+          };
+        }
+      } catch (e) {}
+    }
+
+    function testDispatchAlert() {
+      requestPushPermissionIfNeeded();
+      sendSystemPush("ТРАНСМАШ · Проверка связи", "Звуковые и Push-уведомления для «Моего графика» работают!", pinnedDriver);
+    }
+
+    function toggleDriverAlerts(enabled) {
+      driverAlertsEnabled = !!enabled;
+      try { localStorage.setItem("transmash_driver_alerts", driverAlertsEnabled ? "1" : "0"); } catch (e) {}
+      if (driverAlertsEnabled) {
+        requestPushPermissionIfNeeded();
+        playDispatchChime();
+        showToast("🔔 Оповещения включены");
+      } else {
+        showToast("🔕 Оповещения отключены");
+      }
+    }
+
+    function buildPinnedDriverSnapshot(driverName) {
+      if (!driverName || !Array.isArray(tableData) || tableData.length <= 1) return [];
+      const list = [];
+      for (let i = 1; i < tableData.length; i++) {
+        const row = getCell(tableData, i);
+        if (!row) continue;
+        if (String(getCell(row, 13) || "").trim() === driverName) {
+          const d = String(getCell(row, 0) || "").trim();
+          const t = String(getCell(row, 1) || "").trim();
+          const addr = String(getCell(row, 6) || "").trim();
+          const note = String(getCell(row, 7) || "").trim();
+          const car = String(getCell(row, 12) || "").trim();
+          if (d || addr) {
+            list.push({
+              sig: [d, t, addr, note, car].join("|"),
+              summary: (d ? d + " — " : "") + (addr || "без адреса") + (car ? " (" + car + ")" : "")
+            });
+          }
+        }
+      }
+      return list;
+    }
+
+    function checkPinnedDriverUpdates() {
+      if (!pinnedDriver || selectedDate !== "current") return;
+      const storageKey = "transmash_snap_" + pinnedDriver;
+      const currentList = buildPinnedDriverSnapshot(pinnedDriver);
+      const currentJson = JSON.stringify(currentList.map(x => x.sig).sort());
+
+      const prevRaw = localStorage.getItem(storageKey);
+      if (!prevRaw) {
+        try { localStorage.setItem(storageKey, currentJson); } catch (e) {}
+        return;
+      }
+
+      if (prevRaw !== currentJson) {
+        let prevSigs = [];
+        try { prevSigs = JSON.parse(prevRaw); } catch (e) {}
+        const changedItem = currentList.find(x => !prevSigs.includes(x.sig));
+        try { localStorage.setItem(storageKey, currentJson); } catch (e) {}
+
+        const msgBody = changedItem
+          ? changedItem.summary
+          : "Обновился список ваших рейсов (" + currentList.length + " шт.)";
+        sendSystemPush("ТРАНСМАШ · Обновление рейса (" + pinnedDriver + ")", msgBody, pinnedDriver);
+      }
+    }
+
+    function togglePinDriver(driverName) {
+      hapticTap(15);
+      if (pinnedDriver === driverName) {
+        try { localStorage.removeItem("transmash_snap_" + pinnedDriver); } catch (e) {}
+        pinnedDriver = "";
+        try { localStorage.removeItem("transmash_pinned_driver"); } catch (e) {}
+        showToast("Профиль откреплён");
+      } else {
+        pinnedDriver = driverName;
+        try {
+          localStorage.setItem("transmash_pinned_driver", driverName);
+          const snap = buildPinnedDriverSnapshot(driverName).map(x => x.sig).sort();
+          localStorage.setItem("transmash_snap_" + driverName, JSON.stringify(snap));
+        } catch (e) {}
+        requestPushPermissionIfNeeded();
+        playDispatchChime();
+        showToast("⭐ Закреплено! Уведомления об изменениях включены");
+      }
+      renderDriverList();
+      openDriverPage(driverName);
+    }
+
+    const ACCENT_PALETTES = {
+      blue:     { main: "#3b82f6", dark: "#1d4ed8", soft: "rgba(59, 130, 246, 0.18)", border: "rgba(56, 189, 248, 0.35)", glow: "rgba(59, 130, 246, 0.35)" },
+      emerald:  { main: "#10b981", dark: "#047857", soft: "rgba(16, 185, 129, 0.18)", border: "rgba(52, 211, 153, 0.38)", glow: "rgba(16, 185, 129, 0.35)" },
+      amber:    { main: "#f59e0b", dark: "#b45309", soft: "rgba(245, 158, 11, 0.18)", border: "rgba(251, 191, 36, 0.38)", glow: "rgba(245, 158, 11, 0.35)" },
+      violet:   { main: "#8b5cf6", dark: "#5b21b6", soft: "rgba(139, 92, 246, 0.18)", border: "rgba(167, 139, 250, 0.38)", glow: "rgba(139, 92, 246, 0.35)" },
+      cyan:     { main: "#06b6d4", dark: "#0e7490", soft: "rgba(6, 182, 212, 0.18)",  border: "rgba(34, 211, 238, 0.38)", glow: "rgba(6, 182, 212, 0.35)" },
+      dispatch: { main: "#38bdf8", dark: "#0284c7", soft: "rgba(56, 189, 248, 0.18)", border: "rgba(125, 211, 252, 0.42)", glow: "rgba(56, 189, 248, 0.36)" },
+      graphite: { main: "#94a3b8", dark: "#475569", soft: "rgba(148, 163, 184, 0.16)",border: "rgba(203, 213, 225, 0.34)", glow: "rgba(148, 163, 184, 0.28)" },
+      teal:     { main: "#14b8a6", dark: "#0f766e", soft: "rgba(20, 184, 166, 0.18)", border: "rgba(94, 234, 212, 0.38)", glow: "rgba(20, 184, 166, 0.34)" },
+      rose:     { main: "#fb7185", dark: "#be123c", soft: "rgba(251, 113, 133, 0.18)",border: "rgba(253, 164, 175, 0.38)", glow: "rgba(251, 113, 133, 0.34)" }
+    };
 
  function setAccentTheme(key) {
  const p = ACCENT_PALETTES[key] || ACCENT_PALETTES.blue;
@@ -1299,6 +1440,8 @@
  document.body.classList.toggle("compact-mode", compact);
  const cb = document.getElementById("compactModeToggle");
  if (cb) cb.checked = compact;
+ const alertCb = document.getElementById("driverAlertsToggle");
+ if (alertCb) alertCb.checked = driverAlertsEnabled;
  }
 
  function toggleAppTheme() {
@@ -1649,12 +1792,13 @@
  }
 
  renderQuickDates();
- renderDriverList();
- document.getElementById("loader").style.display = "none";
- if (!document.getElementById("page-details").classList.contains("active")) {
- document.getElementById("page-list").classList.add("active");
- }
- }
+        renderDriverList();
+        checkPinnedDriverUpdates();
+        document.getElementById("loader").style.display = "none";
+        if (!document.getElementById("page-details").classList.contains("active")) {
+          document.getElementById("page-list").classList.add("active");
+        }
+      }
 
  let lastSyncTs = Date.now();
 
