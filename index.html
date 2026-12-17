@@ -2146,13 +2146,21 @@ async function addPointToRoute(rowIndex, driverName) {
       return String(carStr || "").toLowerCase().replace(/\s+/g, "").trim();
     }
 
+    function extract3Digits(str) {
+      const m = String(str || "").match(/(\d{3})/);
+      return m ? m[1] : "";
+    }
+
     function isHeavyTonnageCarClient(carStr) {
       const clean = normalizeCarPlateKey(carStr);
       if (!clean) return false;
-      const digits3 = clean.replace(/\D/g, "").slice(0, 3);
+      const digits3 = extract3Digits(clean);
       return heavyTonnageCars.some(item => {
         const k = normalizeCarPlateKey(item);
-        return k && (clean === k || (digits3 && k.replace(/\D/g, "").slice(0, 3) === digits3));
+        if (!k) return false;
+        if (clean === k) return true;
+        const itemDigits3 = extract3Digits(k);
+        return digits3 && itemDigits3 && digits3 === itemDigits3;
       });
     }
 
@@ -2179,6 +2187,7 @@ async function addPointToRoute(rowIndex, driverName) {
     function renderHeavyCarsSettings() {
       const groupEl = document.getElementById("heavyCarsConfigGroup");
       const listEl = document.getElementById("heavyCarsChecklist");
+      const badgeEl = document.getElementById("heavyCarsCountBadge");
       if (!groupEl || !listEl) return;
 
       // Показываем настройку только в режиме диспетчера
@@ -2196,6 +2205,9 @@ async function addPointToRoute(rowIndex, driverName) {
       }
 
       const allCars = Array.from(carSet).sort((a, b) => a.localeCompare(b, "ru"));
+      const matchedCount = allCars.filter(c => isHeavyTonnageCarClient(c)).length;
+      if (badgeEl) badgeEl.innerText = matchedCount;
+
       if (allCars.length === 0) {
         listEl.innerHTML = `<span style="font-size:12px;color:#64748b;">Список машин загрузится вместе с расписанием</span>`;
         return;
