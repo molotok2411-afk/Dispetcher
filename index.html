@@ -1611,126 +1611,128 @@ let driverAlertsEnabled = localStorage.getItem("transmash_driver_alerts") !== "0
  }
 
  function renderDriverList() {
- const query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
- let driverInfo = {};
- let unassignedList = [];
- let totalCnt = 0, assignedCnt = 0, unassignedCnt = 0;
- let cargoCnt = 0, passCnt = 0;
+      const query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      let driverInfo = {};
+      let unassignedList = [];
+      let totalCnt = 0, assignedCnt = 0, unassignedCnt = 0;
+      let cargoCnt = 0, passCnt = 0;
 
- for (let i = 1; i < tableData.length; i++) {
- const row = getCell(tableData, i);
- if (!row || (!isFilled(getCell(row, 0)) && !isFilled(getCell(row, 6)))) continue;
+      for (let i = 1; i < tableData.length; i++) {
+        const row = getCell(tableData, i);
+        if (!row || (!isFilled(getCell(row, 0)) && !isFilled(getCell(row, 6)))) continue;
 
- const rowDateStr = isFilled(getCell(row, 0)) ? String(getCell(row, 0)).trim() : "";
- if (activeQuickDate !== "ALL" && rowDateStr !== activeQuickDate) continue;
+        const rowDateStr = isFilled(getCell(row, 0)) ? String(getCell(row, 0)).trim() : "";
+        if (activeQuickDate !== "ALL" && rowDateStr !== activeQuickDate) continue;
 
- const driverName = isFilled(getCell(row, 13)) ? String(getCell(row, 13)).trim() : "";
- const carNum = isFilled(getCell(row, 12)) ? String(getCell(row, 12)).trim() : "";
- const hasCargo = isFilled(getCell(row, 9));
- const hasPass = isFilled(getCell(row, 10));
- const urgent = isRowUrgent(row);
+        const driverName = isFilled(getCell(row, 13)) ? String(getCell(row, 13)).trim() : "";
+        const carNum = isFilled(getCell(row, 12)) ? String(getCell(row, 12)).trim() : "";
+        const hasCargo = isFilled(getCell(row, 9));
+        const hasPass = isFilled(getCell(row, 10));
+        const urgent = isRowUrgent(row);
 
- totalCnt++;
- if (driverName) assignedCnt++; else unassignedCnt++;
- if (hasCargo) cargoCnt++;
- if (hasPass) passCnt++;
+        totalCnt++;
+        if (driverName) assignedCnt++; else unassignedCnt++;
+        if (hasCargo) cargoCnt++;
+        if (hasPass) passCnt++;
 
- if (currentFilter === "assigned" && !driverName) continue;
- if (currentFilter === "unassigned" && driverName) continue;
- if (currentFilter === "cargo" && !hasCargo) continue;
- if (currentFilter === "pass" && !hasPass) continue;
+        if (currentFilter === "assigned" && !driverName) continue;
+        if (currentFilter === "unassigned" && driverName) continue;
+        if (currentFilter === "cargo" && !hasCargo) continue;
+        if (currentFilter === "pass" && !hasPass) continue;
 
- if (query) {
- const rowText = row.slice(0, 14).join(" ").toLowerCase();
- if (!rowText.includes(query)) continue;
- }
+        if (query) {
+          const rowText = row.slice(0, 14).join(" ").toLowerCase();
+          if (!rowText.includes(query)) continue;
+        }
 
- if (driverName) {
- if (!driverInfo[driverName]) {
- driverInfo[driverName] = {
- count: 0, hasUrgent: false,
- car: carNum, preview: [], daysFuel: {}
- };
- }
- driverInfo[driverName].count += 1;
- if (urgent) driverInfo[driverName].hasUrgent = true;
- if (!driverInfo[driverName].car && carNum) driverInfo[driverName].car = carNum;
+        if (driverName) {
+          if (!driverInfo[driverName]) {
+            driverInfo[driverName] = {
+              count: 0, hasUrgent: false,
+              cars: [], preview: [], daysFuel: {}
+            };
+          }
+          driverInfo[driverName].count += 1;
+          if (urgent) driverInfo[driverName].hasUrgent = true;
+          if (carNum && !driverInfo[driverName].cars.includes(carNum)) {
+            driverInfo[driverName].cars.push(carNum);
+          }
 
- const dKey = rowDateStr || "day";
- if (!driverInfo[driverName].daysFuel[dKey]) {
- const dFuel = String(getCell(row, 17) || getCell(row, 16) || "").trim();
- if (dFuel) driverInfo[driverName].daysFuel[dKey] = dFuel;
- }
- const extra = getTripCount(i) - 1;
- if (extra > 0 && driverInfo[driverName].daysFuel[dKey]) {
- driverInfo[driverName].daysFuel[dKey] = addExtraTripsToDaily(
- driverInfo[driverName].daysFuel[dKey],
- String(getCell(row, 16) || ""),
- extra
- );
- }
+          const dKey = (rowDateStr || "day") + "___" + carNum.toLowerCase().replace(/\s+/g, "");
+          if (!driverInfo[driverName].daysFuel[dKey]) {
+            const dFuel = String(getCell(row, 17) || getCell(row, 16) || "").trim();
+            if (dFuel) driverInfo[driverName].daysFuel[dKey] = dFuel;
+          }
+          const extra = getTripCount(i) - 1;
+          if (extra > 0 && driverInfo[driverName].daysFuel[dKey]) {
+            driverInfo[driverName].daysFuel[dKey] = addExtraTripsToDaily(
+              driverInfo[driverName].daysFuel[dKey],
+              String(getCell(row, 16) || ""),
+              extra
+            );
+          }
 
- if (isFilled(getCell(row, 6))) {
- splitSmartAddresses(getCell(row, 6)).forEach(pt => {
- if (pt && driverInfo[driverName].preview.length < 3) driverInfo[driverName].preview.push(pt);
- });
- }
- } else {
- const destination = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "Пункт не указан";
- unassignedList.push({ rowIndex: i, destination: destination, urgent: urgent });
- }
- }
+          if (isFilled(getCell(row, 6))) {
+            splitSmartAddresses(getCell(row, 6)).forEach(pt => {
+              if (pt && driverInfo[driverName].preview.length < 3) driverInfo[driverName].preview.push(pt);
+            });
+          }
+        } else {
+          const destination = isFilled(getCell(row, 6)) ? String(getCell(row, 6)).trim() : "Пункт не указан";
+          unassignedList.push({ rowIndex: i, destination: destination, urgent: urgent });
+        }
+      }
 
- document.getElementById("stat-total").innerText = totalCnt;
- document.getElementById("stat-assigned").innerText = assignedCnt;
- document.getElementById("stat-unassigned").innerText = unassignedCnt;
- document.getElementById("cnt-all").innerText = totalCnt;
- document.getElementById("cnt-unassigned").innerText = unassignedCnt;
- document.getElementById("cnt-cargo").innerText = cargoCnt;
- document.getElementById("cnt-pass").innerText = passCnt;
+      document.getElementById("stat-total").innerText = totalCnt;
+      document.getElementById("stat-assigned").innerText = assignedCnt;
+      document.getElementById("stat-unassigned").innerText = unassignedCnt;
+      document.getElementById("cnt-all").innerText = totalCnt;
+      document.getElementById("cnt-unassigned").innerText = unassignedCnt;
+      document.getElementById("cnt-cargo").innerText = cargoCnt;
+      document.getElementById("cnt-pass").innerText = passCnt;
 
- const sortedDrivers = Object.keys(driverInfo).sort((a, b) => {
- if (pinnedDriver) {
- if (a === pinnedDriver) return -1;
- if (b === pinnedDriver) return 1;
- }
- return a.localeCompare(b, "ru");
- });
+      const sortedDrivers = Object.keys(driverInfo).sort((a, b) => {
+        if (pinnedDriver) {
+          if (a === pinnedDriver) return -1;
+          if (b === pinnedDriver) return 1;
+        }
+        return a.localeCompare(b, "ru");
+      });
 
- const container = document.getElementById("driver-list-container");
- let html = "";
- let grandKm = 0, grandLit = 0;
+      const container = document.getElementById("driver-list-container");
+      let html = "";
+      let grandKm = 0, grandLit = 0;
 
- unassignedList.forEach(item => {
- html += `
- <button class="driver-btn" style="border-left: 4px solid #ef4444;" onclick="openUnassignedPage(${item.rowIndex})">
- <div class="driver-left-wrap">
- <div class="avatar-circle" style="background:linear-gradient(135deg,#ef4444,#b91c1c);">${ico3d("warn")}</div>
- <div class="driver-meta">
- <div class="driver-name-row">
- <span class="driver-name-txt" style="color:#f87171;">Не распределено</span>
- ${item.urgent ? '<span class="urgent-pill-mini">СРОЧНО</span>' : ""}
- </div>
- <span class="route-preview-mini">${escapeHtml(item.destination)}</span>
- </div>
- </div>
- <span class="badge-count" style="background:rgba(239,68,68,0.16); color:#fca5a5; border-color:rgba(239,68,68,0.35);">Открыть</span>
- </button>
- `;
- });
+      unassignedList.forEach(item => {
+        html += `
+          <button class="driver-btn" style="border-left: 4px solid #ef4444;" onclick="openUnassignedPage(${item.rowIndex})">
+            <div class="driver-left-wrap">
+              <div class="avatar-circle" style="background:linear-gradient(135deg,#ef4444,#b91c1c);">${ico3d("warn")}</div>
+              <div class="driver-meta">
+                <div class="driver-name-row">
+                  <span class="driver-name-txt" style="color:#f87171;">Не распределено</span>
+                  ${item.urgent ? '<span class="urgent-pill-mini">СРОЧНО</span>' : ""}
+                </div>
+                <span class="route-preview-mini">${escapeHtml(item.destination)}</span>
+              </div>
+            </div>
+            <span class="badge-count" style="background:rgba(239,68,68,0.16); color:#fca5a5; border-color:rgba(239,68,68,0.35);">Открыть</span>
+          </button>
+        `;
+      });
 
- html += sortedDrivers.map((driver, idx) => {
- const info = driverInfo[driver];
- const av = getAvatarProps(driver);
- const cnt = info.count;
- const label = cnt === 1 ? "1 рейс" : (cnt < 5 ? cnt + " рейса" : cnt + " рейсов");
- const delay = Math.min(idx * 30, 300);
- const isPinned = pinnedDriver && driver === pinnedDriver;
- const previewHtml = info.preview.length > 0
- ? `<div class="route-preview-mini">${ico3d("pin")} ${escapeHtml(info.preview.join(" → "))}</div>`
- : "";
+      html += sortedDrivers.map((driver, idx) => {
+        const info = driverInfo[driver];
+        const av = getAvatarProps(driver);
+        const cnt = info.count;
+        const label = cnt === 1 ? "1 рейс" : (cnt < 5 ? cnt + " рейса" : cnt + " рейсов");
+        const delay = Math.min(idx * 30, 300);
+        const isPinned = pinnedDriver && driver === pinnedDriver;
+        const previewHtml = info.preview.length > 0
+          ? `<div class="route-preview-mini">${ico3d("pin")} ${escapeHtml(info.preview.join(" → "))}</div>`
+          : "";
 
- let sumKm = 0, sumLit = 0, seasonTag = "";
+        let sumKm = 0, sumLit = 0, seasonTag = "";
         Object.values(info.daysFuel).forEach(str => {
           const kmM = str.match(/([\d.]+)\s*км/i);
           const litM = str.match(/([\d.]+)\s*л/i);
@@ -1742,10 +1744,10 @@ let driverAlertsEnabled = localStorage.getItem("transmash_driver_alerts") !== "0
 
         // Исключаем наёмный транспорт из общего километража и топлива парка
         const drvLow = String(driver || "").toLowerCase();
-        const carLow = String(info.car || "").toLowerCase();
-        const isExplicitHired = /(наем|наём|сторонн|ип\s)/i.test(drvLow + " " + carLow);
-        const isNotInOwnPark = (Array.isArray(knownCars) && knownCars.length > 0 && carLow)
-          ? !knownCars.some(kc => kc.toLowerCase().replace(/\s+/g, "") === carLow.replace(/\s+/g, ""))
+        const carsLow = info.cars.join(" ").toLowerCase();
+        const isExplicitHired = /(наем|наём|сторонн|ип\s)/i.test(drvLow + " " + carsLow);
+        const isNotInOwnPark = (Array.isArray(knownCars) && knownCars.length > 0 && info.cars.length > 0)
+          ? info.cars.every(c => !knownCars.some(kc => kc.toLowerCase().replace(/\s+/g, "") === c.toLowerCase().replace(/\s+/g, "")))
           : false;
         const isHired = isExplicitHired || isNotInOwnPark;
 
@@ -1753,56 +1755,60 @@ let driverAlertsEnabled = localStorage.getItem("transmash_driver_alerts") !== "0
           grandKm += sumKm;
           grandLit += sumLit;
         }
- let fuelBadgeHtml = "";
- if (sumKm > 0) {
- const rKm = Math.round(sumKm * 10) / 10;
- const rLit = Math.round(sumLit * 10) / 10;
- const litRow = rLit > 0 ? `<div style="margin-top:2px;">⛽ ~${rLit} л${seasonTag ? " (" + escapeHtml(seasonTag) + ")" : ""}</div>` : "";
- fuelBadgeHtml = `<div class="fuel-mini-box"><div>🛣 ~${rKm} км</div>${litRow}</div>`;
- }
 
+        let fuelBadgeHtml = "";
+        if (sumKm > 0) {
+          const rKm = Math.round(sumKm * 10) / 10;
+          const rLit = Math.round(sumLit * 10) / 10;
+          const litRow = rLit > 0 ? `<div style="margin-top:2px;">⛽ ~${rLit} л${seasonTag ? " (" + escapeHtml(seasonTag) + ")" : ""}</div>` : "";
+          fuelBadgeHtml = `<div class="fuel-mini-box"><div>🛣 ~${rKm} км</div>${litRow}</div>`;
+        }
 
- return `
- <button class="driver-btn ${isPinned ? "is-pinned" : ""}" style="animation-delay:${delay}ms;" onclick='openDriverPage(${JSON.stringify(driver)})'>
- <div class="driver-left-wrap">
- <div class="avatar-circle" style="background:${av.bg}; box-shadow: 0 4px 12px ${av.bg}55;">
- ${escapeHtml(av.initials)}
- </div>
- <div class="driver-meta">
- <div class="driver-name-row">
- <span class="driver-name-txt">${escapeHtml(driver)}</span>
- ${isPinned ? '<span class="my-profile-pill">⭐ Мой график</span>' : ""}
- ${info.hasUrgent ? '<span class="urgent-pill-mini">СРОЧНО</span>' : ""}
- </div>
- ${formatRuPlate(info.car)}
- ${previewHtml}
- </div>
- </div>
- <div style="display:flex; flex-direction:column; align-items:flex-end; flex-shrink:0; margin-left:8px;">
- <span class="badge-count">${label}</span>
- ${fuelBadgeHtml}
- </div>
- </button>
- `;
- }).join("");
+        const platesHtml = info.cars.length > 0
+          ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:2px;">${info.cars.map(c => formatRuPlate(c)).join("")}</div>`
+          : "";
 
- const strip = document.getElementById("shiftTelemetryStrip");
- const itemsEl = document.getElementById("telemetryItems");
- if (strip && itemsEl) {
- let tParts = [];
- if (sortedDrivers.length > 0) tParts.push(`<span class="telemetry-item">👷 Водителей: <b>${sortedDrivers.length}</b></span>`);
- if (grandKm > 0) tParts.push(`<span class="telemetry-item">🛣 Пробег: <b>~${Math.round(grandKm)} км</b></span>`);
- if (grandLit > 0) tParts.push(`<span class="telemetry-item">⛽ Топливо: <b>~${Math.round(grandLit)} л</b></span>`);
- if (tParts.length > 0) {
- itemsEl.innerHTML = tParts.join("");
- strip.style.display = "flex";
- } else {
- strip.style.display = "none";
- }
- }
+        return `
+          <button class="driver-btn ${isPinned ? "is-pinned" : ""}" style="animation-delay:${delay}ms;" onclick='openDriverPage(${JSON.stringify(driver)})'>
+            <div class="driver-left-wrap">
+              <div class="avatar-circle" style="background:${av.bg}; box-shadow: 0 4px 12px ${av.bg}55;">
+                ${escapeHtml(av.initials)}
+              </div>
+              <div class="driver-meta">
+                <div class="driver-name-row">
+                  <span class="driver-name-txt">${escapeHtml(driver)}</span>
+                  ${isPinned ? '<span class="my-profile-pill">⭐ Мой график</span>' : ""}
+                  ${info.hasUrgent ? '<span class="urgent-pill-mini">СРОЧНО</span>' : ""}
+                </div>
+                ${platesHtml}
+                ${previewHtml}
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:flex-end; flex-shrink:0; margin-left:8px;">
+              <span class="badge-count">${label}</span>
+              ${fuelBadgeHtml}
+            </div>
+          </button>
+        `;
+      }).join("");
 
- container.innerHTML = html || '<div class="status-msg">По выбранному фильтру рейсов не найдено</div>';
- }
+      const strip = document.getElementById("shiftTelemetryStrip");
+      const itemsEl = document.getElementById("telemetryItems");
+      if (strip && itemsEl) {
+        let tParts = [];
+        if (sortedDrivers.length > 0) tParts.push(`<span class="telemetry-item">👷 Водителей: <b>${sortedDrivers.length}</b></span>`);
+        if (grandKm > 0) tParts.push(`<span class="telemetry-item">🛣 Пробег: <b>~${Math.round(grandKm)} км</b></span>`);
+        if (grandLit > 0) tParts.push(`<span class="telemetry-item">⛽ Топливо: <b>~${Math.round(grandLit)} л</b></span>`);
+        if (tParts.length > 0) {
+          itemsEl.innerHTML = tParts.join("");
+          strip.style.display = "flex";
+        } else {
+          strip.style.display = "none";
+        }
+      }
+
+      container.innerHTML = html || '<div class="status-msg">По выбранному фильтру рейсов не найдено</div>';
+    }
 
  function onDateChange(val) {
  selectedDate = val;
@@ -2614,123 +2620,157 @@ async function addPointToRoute(rowIndex, driverName) {
  return html;
  }
 
- function openDriverPage(driverName) {
- hapticTap(15);
- const listPage = document.getElementById("page-list");
- const detailsPage = document.getElementById("page-details");
- const detailsContent = document.getElementById("driver-details-content");
+function openDriverPage(driverName) {
+      hapticTap(15);
+      const listPage = document.getElementById("page-list");
+      const detailsPage = document.getElementById("page-details");
+      const detailsContent = document.getElementById("driver-details-content");
 
- let daysMap = {};
- let dayOrder = [];
- for (let i = 1; i < tableData.length; i++) {
- const row = getCell(tableData, i);
- if (!row || (!isFilled(getCell(row, 0)) && !isFilled(getCell(row, 6)))) continue;
- if (String(getCell(row, 13)).trim() === driverName) {
- const dStr = isFilled(getCell(row, 0)) ? String(getCell(row, 0)).trim() : "Без даты";
- if (!daysMap[dStr]) {
- daysMap[dStr] = { cardsHtml: "", points: [], notes: [], coords: [], dayFuel: "", optCoords: "" };
- dayOrder.push(dStr);
- }
- const grp = daysMap[dStr];
- grp.cardsHtml += renderRecordCard(i, false);
+      let shiftsMap = {};
+      let shiftOrder = [];
+      let distinctDates = new Set();
 
- if (!grp.dayFuel) {
- const df = String(getCell(row, 17) || getCell(row, 16) || "").trim();
- if (df) grp.dayFuel = df;
- }
- const extra = getTripCount(i) - 1;
- if (extra > 0) {
- grp.dayFuel = addExtraTripsToDaily(grp.dayFuel, String(getCell(row, 16) || ""), extra);
- }
+      for (let i = 1; i < tableData.length; i++) {
+        const row = getCell(tableData, i);
+        if (!row || (!isFilled(getCell(row, 0)) && !isFilled(getCell(row, 6)))) continue;
+        if (String(getCell(row, 13)).trim() === driverName) {
+          const dStr = isFilled(getCell(row, 0)) ? String(getCell(row, 0)).trim() : "Без даты";
+          const carStr = isFilled(getCell(row, 12)) ? String(getCell(row, 12)).trim() : "";
+          const shiftKey = dStr + "___" + carStr.toLowerCase().replace(/\s+/g, "");
+          distinctDates.add(dStr);
 
- const rNote = isFilled(getCell(row, 7)) ? String(getCell(row, 7)).trim() : "";
- if (isFilled(getCell(row, 6))) {
- splitSmartAddresses(getCell(row, 6)).forEach(pt => {
- if (pt) {
- grp.points.push(pt);
- grp.notes.push(rNote);
- }
- });
- }
- const gpsStr = String(getCell(row, 15) || "").trim();
- if (gpsStr) gpsStr.split("~").forEach(c => { if (c) grp.coords.push(c); });
+          if (!shiftsMap[shiftKey]) {
+            shiftsMap[shiftKey] = {
+              date: dStr,
+              car: carStr,
+              cardsHtml: "",
+              points: [],
+              notes: [],
+              coords: [],
+              dayFuel: "",
+              optCoords: ""
+            };
+            shiftOrder.push(shiftKey);
+          }
 
- if (!grp.optCoords && getCell(row, 18)) {
- grp.optCoords = String(getCell(row, 18)).trim();
- }
- }
- }
+          const grp = shiftsMap[shiftKey];
+          grp.cardsHtml += renderRecordCard(i, false);
 
- const isPinned = pinnedDriver === driverName;
- let html = `
- <div class="driver-hero-row">
- <div class="driver-hero">${ico3d("truck", true)} <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(driverName)}</span></div>
- <button class="pin-driver-btn ${isPinned ? "pinned" : ""}" onclick='togglePinDriver(${JSON.stringify(driverName)})'>${isPinned ? "⭐ Мой график" : "☆ Закрепить"}</button>
- </div>`;
+          if (!grp.dayFuel) {
+            const df = String(getCell(row, 17) || getCell(row, 16) || "").trim();
+            if (df) grp.dayFuel = df;
+          }
+          const extra = getTripCount(i) - 1;
+          if (extra > 0) {
+            grp.dayFuel = addExtraTripsToDaily(grp.dayFuel, String(getCell(row, 16) || ""), extra);
+          }
 
- if (dayOrder.length === 0) {
- html += '<div class="status-msg">По этому водителю нет активных заявок.</div>';
- } else {
- dayOrder.forEach(dStr => {
- const grp = daysMap[dStr];
- if (dayOrder.length > 1) {
- html += `<div style="color:var(--text-muted);font-size:12.5px;font-weight:800;text-transform:uppercase;margin:16px 0 8px 4px;letter-spacing:0.5px;">${ico3d("calendar")} Смена за ${escapeHtml(dStr)}</div>`;
- }
+          const rNote = isFilled(getCell(row, 7)) ? String(getCell(row, 7)).trim() : "";
+          if (isFilled(getCell(row, 6))) {
+            splitSmartAddresses(getCell(row, 6)).forEach(pt => {
+              if (pt) {
+                grp.points.push(pt);
+                grp.notes.push(rNote);
+              }
+            });
+          }
+          const gpsStr = String(getCell(row, 15) || "").trim();
+          if (gpsStr) gpsStr.split("~").forEach(c => { if (c) grp.coords.push(c); });
 
- const totalPoints = grp.points.length;
- if (totalPoints > 0) {
- const host = "https:" + "//yandex.ru";
- const mapsPath = "/" + "maps/";
- let finalUrl = "";
+          if (!grp.optCoords && getCell(row, 18)) {
+            grp.optCoords = String(getCell(row, 18)).trim();
+          }
+        }
+      }
 
- if (grp.optCoords) {
- finalUrl = host + mapsPath + "?mode=routes&rtext=~" + grp.optCoords + "~55.781389,37.593611&rtt=auto";
- } else if (grp.coords.length > 0) {
- const basePt = [55.781389, 37.593611];
- const remaining = grp.coords.map(c => c.split(",").map(Number));
- const ordered = [];
- let cur = basePt;
+      const isPinned = pinnedDriver === driverName;
+      let html = `
+        <div class="driver-hero-row">
+          <div class="driver-hero">${ico3d("truck", true)} <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(driverName)}</span></div>
+          <button class="pin-driver-btn ${isPinned ? "pinned" : ""}" onclick='togglePinDriver(${JSON.stringify(driverName)})'>${isPinned ? "⭐ Мой график" : "☆ Закрепить"}</button>
+        </div>`;
 
- while (remaining.length > 0) {
- let bestIdx = 0;
- let bestDist = Infinity;
- for (let k = 0; k < remaining.length; k++) {
- const dLat = remaining[k][0] - cur[0];
- const dLon = remaining[k][1] - cur[1];
- const distSq = dLat * dLat + dLon * dLon;
- if (distSq < bestDist) {
- bestDist = distSq;
- bestIdx = k;
- }
- }
- cur = remaining.splice(bestIdx, 1)[0];
- ordered.push(cur[0] + "," + cur[1]);
- }
+      if (shiftOrder.length === 0) {
+        html += '<div class="status-msg">По этому водителю нет активных заявок.</div>';
+      } else {
+        const hasMultipleShifts = shiftOrder.length > 1;
+        const hasMultipleDates = distinctDates.size > 1;
 
- finalUrl = host + mapsPath + "?mode=routes&rtext=~" + ordered.join("~") + "~55.781389,37.593611&rtt=auto";
- } else {
- finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(grp.points[0], grp.notes[0]));
- }
+        shiftOrder.forEach(sKey => {
+          const grp = shiftsMap[sKey];
+          const dStr = grp.date;
+          const carLabel = grp.car ? ` · Авто: ${grp.car}` : "";
 
- const btnLabel = totalPoints === 1
- ? `${ico3d("compass")} Маршрут на ${escapeHtml(dStr)} (кругом с базой)`
- : `${ico3d("compass")} Единый маршрут на ${escapeHtml(dStr)} (${totalPoints} точек)`;
- html += `<a class="action-btn route-all-btn" href="${finalUrl}" target="_blank" rel="noopener">${btnLabel}</a>`;
+          if (hasMultipleShifts) {
+            const headerTxt = hasMultipleDates
+              ? `Смена за ${escapeHtml(dStr)}${escapeHtml(carLabel)}`
+              : `Выезд на авто ${escapeHtml(grp.car || "без номера")} (${escapeHtml(dStr)})`;
+            html += `<div style="color:var(--text-muted);font-size:12.5px;font-weight:800;text-transform:uppercase;margin:16px 0 8px 4px;letter-spacing:0.5px;">${ico3d("calendar")} ${headerTxt}</div>`;
+          }
 
- if (grp.dayFuel) {
- html += `<div class="day-fuel-banner">${ico3d("road")} Круг за ${escapeHtml(dStr)}: ${escapeHtml(grp.dayFuel.replace(" | ", " · "))}</div>`;
- }
- }
+          const isHeavy = (typeof isHeavyTonnageCarClient === "function") && isHeavyTonnageCarClient(grp.car);
+          const isSpring = (typeof isSpringRoadClosureClient === "function") && isSpringRoadClosureClient(dStr);
+          const rttMode = isHeavy ? "truck" : "auto";
 
- html += grp.cardsHtml;
- });
- }
+          if (isHeavy && isSpring) {
+            html += `<div style="margin-bottom:8px;padding:7px 11px;border-radius:10px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.45);color:#fbbf24;font-size:12px;font-weight:700;">⚠️ Весенняя просушка (${escapeHtml(grp.car)}): включён объезд закрытых дорог (грузовой маршрут)</div>`;
+          }
 
- detailsContent.innerHTML = html;
- listPage.classList.remove("active");
- detailsPage.classList.add("active");
- window.scrollTo(0, 0);
- }
+          const totalPoints = grp.points.length;
+          if (totalPoints > 0) {
+            const host = "https:" + "//yandex.ru";
+            const mapsPath = "/" + "maps/";
+            let finalUrl = "";
+
+            if (grp.optCoords) {
+              finalUrl = host + mapsPath + "?mode=routes&rtext=~" + grp.optCoords + "~55.781389,37.593611&rtt=" + rttMode;
+            } else if (grp.coords.length > 0) {
+              const basePt = [55.781389, 37.593611];
+              const remaining = grp.coords.map(c => c.split(",").map(Number));
+              const ordered = [];
+              let cur = basePt;
+
+              while (remaining.length > 0) {
+                let bestIdx = 0;
+                let bestDist = Infinity;
+                for (let k = 0; k < remaining.length; k++) {
+                  const dLat = remaining[k][0] - cur[0];
+                  const dLon = remaining[k][1] - cur[1];
+                  const distSq = dLat * dLat + dLon * dLon;
+                  if (distSq < bestDist) {
+                    bestDist = distSq;
+                    bestIdx = k;
+                  }
+                }
+                cur = remaining.splice(bestIdx, 1)[0];
+                ordered.push(cur[0] + "," + cur[1]);
+              }
+
+              finalUrl = host + mapsPath + "?mode=routes&rtext=~" + ordered.join("~") + "~55.781389,37.593611&rtt=" + rttMode;
+            } else {
+              finalUrl = host + mapsPath + "?mode=search&text=" + encodeURIComponent(refineAddressForMap(grp.points[0], grp.notes[0]));
+            }
+
+            const carSuffix = (hasMultipleShifts && grp.car) ? ` [${grp.car}]` : "";
+            const btnLabel = totalPoints === 1
+              ? `${ico3d("compass")} Маршрут на ${escapeHtml(dStr)}${escapeHtml(carSuffix)} (кругом с базой)`
+              : `${ico3d("compass")} Единый маршрут на ${escapeHtml(dStr)}${escapeHtml(carSuffix)} (${totalPoints} точек)`;
+            html += `<a class="action-btn route-all-btn" href="${finalUrl}" target="_blank" rel="noopener">${btnLabel}</a>`;
+
+            if (grp.dayFuel) {
+              html += `<div class="day-fuel-banner">${ico3d("road")} Круг за ${escapeHtml(dStr)}${escapeHtml(carSuffix)}: ${escapeHtml(grp.dayFuel.replace(" | ", " · "))}</div>`;
+            }
+          }
+
+          html += grp.cardsHtml;
+        });
+      }
+
+      detailsContent.innerHTML = html;
+      listPage.classList.remove("active");
+      detailsPage.classList.add("active");
+      window.scrollTo(0, 0);
+    }
 
  function openUnassignedPage(rowIndex) {
  hapticTap(15);
