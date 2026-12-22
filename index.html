@@ -3278,11 +3278,20 @@ let reverseGeocodeTimer = null;
     function loadThreeJsLib() {
       return new Promise((resolve, reject) => {
         if (window.THREE) return resolve();
-        const s = document.createElement("script");
-        s.src = ["https://cloudflare.com", "ajax", "libs", "three.js", "r128", "three.min.js"].join("/");
-        s.onload = () => resolve();
-        s.onerror = () => reject(new Error("Не удалось загрузить 3D-движок"));
-        document.head.appendChild(s);
+        const urls = [
+          ["https://cloudflare.com", "ajax", "libs", "three.js", "r128", "three.min.js"].join("/"),
+          ["https://jsdelivr.net", "npm", "three@0.128.0", "build", "three.min.js"].join("/")
+        ];
+        let idx = 0;
+        function tryNext() {
+          if (idx >= urls.length) return reject(new Error("Не удалось загрузить 3D-движок"));
+          const s = document.createElement("script");
+          s.src = urls[idx++];
+          s.onload = () => resolve();
+          s.onerror = () => tryNext();
+          document.head.appendChild(s);
+        }
+        tryNext();
       });
     }
 
