@@ -757,6 +757,19 @@
  body::before, .app-header::before, .app-header::after { display: none !important; }
  #leafletPickerMap { position: relative; z-index: 1; overflow: hidden; }
  #leafletPickerMap img { max-width: none !important; max-height: none !important; }
+
+  /* Компактная адаптация верхней шапки для мобильных экранов */
+    .header-left { flex: 1; min-width: 0; }
+    @media (max-width: 440px) {
+      .app-header { padding: 10px 12px; gap: 6px; }
+      .logo-badge { width: 35px; height: 35px; border-radius: 10px; }
+      .app-header h1 { font-size: 15.5px; }
+      .header-sub { font-size: 10.5px; }
+      .header-actions { gap: 5px; }
+      .icon-action-btn { width: 34px; height: 34px; border-radius: 10px; font-size: 14px; }
+      .refresh-btn { padding: 0 10px; height: 34px; border-radius: 10px; font-size: 12px; }
+      .refresh-btn .btn-lbl-txt { display: none; }
+    }
  </style>
 
  <script>
@@ -826,7 +839,7 @@
  <div class="header-actions">
  <button class="icon-action-btn" id="themeToggleBtn" onclick="toggleAppTheme()" title="День / Ночь">☀️</button>
  <button class="icon-action-btn" onclick="openCustomizer()" title="Настройки вида">⚙️</button>
- <button class="refresh-btn" onclick="loadData(true)" id="refreshBtn">Обновить</button>
+ <button class="refresh-btn" onclick="loadData(true)" id="refreshBtn" title="Обновить">🔄 <span class="btn-lbl-txt">Обновить</span></button>
  </div>
  </div>
 
@@ -2019,50 +2032,53 @@ async function addPointToRoute(rowIndex, driverName) {
  return;
  }
 
- try { localStorage.setItem(cacheKey, JSON.stringify(payload)); } catch (e) {}
- lastSyncTs = Date.now();
- if (liveDot) liveDot.classList.remove("offline");
- if (stEl) stEl.innerText = "Онлайн · обновлено только что";
+try { localStorage.setItem(cacheKey, JSON.stringify(payload)); } catch (e) {}
+        lastSyncTs = Date.now();
+        if (liveDot) liveDot.classList.remove("offline");
+        if (stEl) stEl.innerText = "Онлайн · обновлено только что";
 
- applyPayloadToUI(payload);
- if (isManual) showToast("✅ Расписание обновлено");
- } catch (err) {
- clearTimeout(timeoutId);
- const cachedRaw = localStorage.getItem(cacheKey);
- if (cachedRaw) {
- try {
- const cachedPayload = JSON.parse(cachedRaw);
- applyPayloadToUI(cachedPayload);
- if (liveDot) liveDot.classList.add("offline");
- if (stEl) stEl.innerText = "Офлайн-кэш (нет сети)";
- showToast("⚠️ Показана сохранённая копия");
- return;
- } catch (e) {}
- }
- document.getElementById("loader").innerHTML = '<div class="status-msg">❌ Нет связи с сервером. Проверьте интернет и нажмите «Обновить».</div>';
- } finally {
- if (btn) { btn.disabled = false; btn.innerText = "Обновить"; }
- }
- }
+        applyPayloadToUI(payload);
+        if (isManual) showToast("✅ Расписание обновлено");
+      } catch (err) {
+        clearTimeout(timeoutId);
+        const cachedRaw = localStorage.getItem(cacheKey);
+        if (cachedRaw) {
+          try {
+            const cachedPayload = JSON.parse(cachedRaw);
+            applyPayloadToUI(cachedPayload);
+            if (liveDot) liveDot.classList.add("offline");
+            if (stEl) stEl.innerText = "Офлайн-кэш (нет сети)";
+            showToast("⚠️ Показана сохранённая копия");
+            return;
+          } catch (e) {}
+        }
+        document.getElementById("loader").innerHTML = '<div class="status-msg">❌ Нет связи с сервером. Проверьте интернет и нажмите «Обновить».</div>';
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '🔄 <span class="btn-lbl-txt">Обновить</span>';
+        }
+      }
+    }
 
- setInterval(() => {
- const sec = Math.floor((Date.now() - lastSyncTs) / 1000);
- const stEl = document.getElementById("syncStatusTxt");
- const liveDot = document.getElementById("liveDot");
- if (stEl && liveDot && !liveDot.classList.contains("offline")) {
- if (sec < 60) stEl.innerText = "Онлайн · обновлено только что";
- else stEl.innerText = "Онлайн · " + Math.floor(sec / 60) + " мин назад";
- }
- if (!document.hidden && sec >= 180 && getSavedPin()) {
- lastSyncTs = Date.now();
- const bar = document.getElementById("syncProgressBar");
- if (bar) {
- bar.style.width = "75%";
- setTimeout(() => { bar.style.width = "100%"; setTimeout(() => { bar.style.width = "0%"; }, 350); }, 450);
- }
- loadData(false);
- }
- }, 15000);
+    setInterval(() => {
+      const sec = Math.floor((Date.now() - lastSyncTs) / 1000);
+      const stEl = document.getElementById("syncStatusTxt");
+      const liveDot = document.getElementById("liveDot");
+      if (stEl && liveDot && !liveDot.classList.contains("offline")) {
+        if (sec < 60) stEl.innerText = "Онлайн · обновлено только что";
+        else stEl.innerText = "Онлайн · " + Math.floor(sec / 60) + " мин назад";
+      }
+      if (!document.hidden && sec >= 180 && getSavedPin()) {
+        lastSyncTs = Date.now();
+        const bar = document.getElementById("syncProgressBar");
+        if (bar) {
+          bar.style.width = "75%";
+          setTimeout(() => { bar.style.width = "100%"; setTimeout(() => { bar.style.width = "0%"; }, 350); }, 450);
+        }
+        loadData(false);
+      }
+    }, 15000);
 
  function formatRuPlate(rawCar) {
  if (!rawCar) return "";
