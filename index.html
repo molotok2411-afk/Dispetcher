@@ -772,6 +772,67 @@
       .refresh-btn { padding: 0 10px; height: 34px; border-radius: 10px; font-size: 12px; }
       .refresh-btn .btn-lbl-txt { display: none; }
     }
+
+  /* Компактная, подтянутая вёрстка для всех смартфонов (включая Full HD+ / 2K / Retina) */
+    @media (hover: none) and (pointer: coarse), (max-width: 768px) {
+      html { font-size: 14px; }
+      .app-header { padding: 8px 12px; gap: 6px; }
+      .logo-badge { width: 32px; height: 32px; border-radius: 9px; }
+      .app-header h1 { font-size: 15px; }
+      .header-sub { font-size: 10px; }
+      .icon-action-btn { width: 32px; height: 32px; border-radius: 9px; font-size: 13px; }
+      .refresh-btn { height: 32px; padding: 0 9px; border-radius: 9px; font-size: 11.5px; }
+      .refresh-btn .btn-lbl-txt { display: none; }
+
+      .content-padding { padding: 8px 10px 20px; }
+      .date-bar { padding: 6px 9px; margin-bottom: 7px; border-radius: 10px; gap: 7px; }
+      .date-bar label { font-size: 11px; }
+      .date-select { padding: 5px 8px; font-size: 12px; border-radius: 8px; }
+
+      .quick-dates-row { margin-bottom: 7px; gap: 5px; }
+      .qdate-chip { padding: 4px 9px; font-size: 11px; border-radius: 8px; }
+
+      .kpi-grid { gap: 6px; margin-bottom: 7px; }
+      .kpi-card { padding: 7px 9px; border-radius: 11px; }
+      .kpi-val { font-size: calc(17px * var(--font-scale)); }
+      .kpi-lbl { font-size: 9.5px; margin-top: 2px; }
+
+      .shift-telemetry-strip { padding: 5px 9px; margin-bottom: 7px; font-size: 11px; border-radius: 9px; }
+      .telemetry-items { gap: 7px; }
+
+      .search-wrap { margin-bottom: 7px; }
+      .search-box { padding: 8px 34px 8px 11px; font-size: 12.5px; border-radius: 10px; }
+
+      .filter-tabs { gap: 5px; margin-bottom: 8px; padding-bottom: 2px; }
+      .tab-chip { padding: 5px 9px; font-size: 11px; }
+      .tab-badge { font-size: 10px; padding: 1px 5px; }
+
+      .driver-list { gap: 6px; }
+      .driver-btn { padding: 8px 10px; border-radius: 12px; }
+      .driver-left-wrap { gap: 8px; }
+      .avatar-circle { width: 34px; height: 34px; border-radius: 10px; font-size: 12.5px; }
+      .driver-meta { gap: 2px; }
+      .driver-name-txt { font-size: calc(13.5px * var(--font-scale)); }
+      .route-preview-mini { font-size: 11px; }
+      .badge-count { padding: 2px 7px; font-size: 10.5px; border-radius: 6px; }
+      .fuel-mini-box { font-size: 9.5px; padding: 2px 5px; margin-top: 2px; }
+
+      .driver-hero { font-size: 17px; }
+      .pin-driver-btn { padding: 5px 9px; font-size: 11px; border-radius: 9px; }
+      .day-fuel-banner { padding: 7px 10px; font-size: 12px; margin-bottom: 9px; border-radius: 10px; }
+
+      .info-card { padding: 10px 11px; margin-bottom: 9px; border-radius: 13px; }
+      .card-top-bar { margin-bottom: 8px; }
+      .date-pill { padding: 4px 8px; font-size: 11px; }
+      .tl-item { margin-bottom: 6px; }
+      .map-link { padding: 6px 9px; font-size: calc(12.5px * var(--font-scale)); border-radius: 9px; }
+      .specs-grid { gap: 5px; margin: 8px 0; }
+      .spec-pill { padding: 4px 8px; font-size: 11.5px; }
+      .detail-row { font-size: calc(12.5px * var(--font-scale)); margin: 6px 0; }
+      .call-btn { padding: 9px 12px; font-size: 13px; border-radius: 10px; margin-top: 8px; }
+      .footer-mini-btn { padding: 8px 6px; font-size: 11.5px; border-radius: 9px; }
+      .action-btn { padding: 9px 12px; font-size: 13px; border-radius: 11px; margin-bottom: 8px; }
+    }
  </style>
 
  <script>
