@@ -773,65 +773,75 @@
       .refresh-btn .btn-lbl-txt { display: none; }
     }
 
-  /* Компактная, подтянутая вёрстка для всех смартфонов (включая Full HD+ / 2K / Retina) */
-    @media (hover: none) and (pointer: coarse), (max-width: 768px) {
-      html { font-size: 14px; }
-      .app-header { padding: 8px 12px; gap: 6px; }
-      .logo-badge { width: 32px; height: 32px; border-radius: 9px; }
-      .app-header h1 { font-size: 15px; }
-      .header-sub { font-size: 10px; }
-      .icon-action-btn { width: 32px; height: 32px; border-radius: 9px; font-size: 13px; }
-      .refresh-btn { height: 32px; padding: 0 9px; border-radius: 9px; font-size: 11.5px; }
+  /* Компактная шапка на узких экранах */
+    .header-left { flex: 1; min-width: 0; }
+    @media (max-width: 440px) {
+      .app-header { padding: 10px 12px; gap: 6px; }
+      .logo-badge { width: 35px; height: 35px; border-radius: 10px; }
+      .app-header h1 { font-size: 15.5px; }
+      .header-sub { font-size: 10.5px; }
+      .header-actions { gap: 5px; }
+      .icon-action-btn { width: 34px; height: 34px; border-radius: 10px; font-size: 14px; }
+      .refresh-btn { padding: 0 10px; height: 34px; border-radius: 10px; font-size: 12px; }
       .refresh-btn .btn-lbl-txt { display: none; }
+    }
 
-      .content-padding { padding: 8px 10px 20px; }
-      .date-bar { padding: 6px 9px; margin-bottom: 7px; border-radius: 10px; gap: 7px; }
-      .date-bar label { font-size: 11px; }
-      .date-select { padding: 5px 8px; font-size: 12px; border-radius: 8px; }
+    /* Режим "📲 Компакт (плотно)" — включается в настройках для экранов с высоким разрешением */
+    body.ui-compact .app-header { padding: 8px 12px; gap: 6px; }
+    body.ui-compact .logo-badge { width: 32px; height: 32px; border-radius: 9px; }
+    body.ui-compact .app-header h1 { font-size: 15px; }
+    body.ui-compact .header-sub { font-size: 10px; }
+    body.ui-compact .icon-action-btn { width: 32px; height: 32px; border-radius: 9px; font-size: 13px; }
+    body.ui-compact .refresh-btn { height: 32px; padding: 0 9px; border-radius: 9px; font-size: 11.5px; }
 
-      .quick-dates-row { margin-bottom: 7px; gap: 5px; }
-      .qdate-chip { padding: 4px 9px; font-size: 11px; border-radius: 8px; }
+    body.ui-compact .content-padding { padding: 8px 10px 20px; }
+    body.ui-compact .date-bar { padding: 6px 9px; margin-bottom: 7px; border-radius: 10px; gap: 7px; }
+    body.ui-compact .date-bar label { font-size: 11px; }
+    body.ui-compact .date-select { padding: 5px 8px; font-size: 12px; border-radius: 8px; }
 
-      .kpi-grid { gap: 6px; margin-bottom: 7px; }
-      .kpi-card { padding: 7px 9px; border-radius: 11px; }
-      .kpi-val { font-size: calc(17px * var(--font-scale)); }
-      .kpi-lbl { font-size: 9.5px; margin-top: 2px; }
+    body.ui-compact .quick-dates-row { margin-bottom: 7px; gap: 5px; }
+    body.ui-compact .qdate-chip { padding: 4px 9px; font-size: 11px; border-radius: 8px; }
 
-      .shift-telemetry-strip { padding: 5px 9px; margin-bottom: 7px; font-size: 11px; border-radius: 9px; }
-      .telemetry-items { gap: 7px; }
+    body.ui-compact .kpi-grid { gap: 6px; margin-bottom: 7px; }
+    body.ui-compact .kpi-card { padding: 7px 9px; border-radius: 11px; }
+    body.ui-compact .kpi-val { font-size: calc(17px * var(--font-scale)); }
+    body.ui-compact .kpi-lbl { font-size: 9.5px; margin-top: 2px; }
 
-      .search-wrap { margin-bottom: 7px; }
-      .search-box { padding: 8px 34px 8px 11px; font-size: 12.5px; border-radius: 10px; }
+    body.ui-compact .shift-telemetry-strip { padding: 5px 9px; margin-bottom: 7px; font-size: 11px; border-radius: 9px; }
+    body.ui-compact .telemetry-items { gap: 7px; }
 
-      .filter-tabs { gap: 5px; margin-bottom: 8px; padding-bottom: 2px; }
-      .tab-chip { padding: 5px 9px; font-size: 11px; }
-      .tab-badge { font-size: 10px; padding: 1px 5px; }
+    body.ui-compact .search-wrap { margin-bottom: 7px; }
+    body.ui-compact .search-box { padding: 8px 34px 8px 11px; font-size: 12.5px; border-radius: 10px; }
 
-      .driver-list { gap: 6px; }
-      .driver-btn { padding: 8px 10px; border-radius: 12px; }
-      .driver-left-wrap { gap: 8px; }
-      .avatar-circle { width: 34px; height: 34px; border-radius: 10px; font-size: 12.5px; }
-      .driver-meta { gap: 2px; }
-      .driver-name-txt { font-size: calc(13.5px * var(--font-scale)); }
-      .route-preview-mini { font-size: 11px; }
-      .badge-count { padding: 2px 7px; font-size: 10.5px; border-radius: 6px; }
-      .fuel-mini-box { font-size: 9.5px; padding: 2px 5px; margin-top: 2px; }
+    body.ui-compact .filter-tabs { gap: 5px; margin-bottom: 8px; padding-bottom: 2px; }
+    body.ui-compact .tab-chip { padding: 5px 9px; font-size: 11px; }
+    body.ui-compact .tab-badge { font-size: 10px; padding: 1px 5px; }
 
-      .driver-hero { font-size: 17px; }
-      .pin-driver-btn { padding: 5px 9px; font-size: 11px; border-radius: 9px; }
-      .day-fuel-banner { padding: 7px 10px; font-size: 12px; margin-bottom: 9px; border-radius: 10px; }
+    body.ui-compact .driver-list { gap: 6px; }
+    body.ui-compact .driver-btn { padding: 8px 10px; border-radius: 12px; }
+    body.ui-compact .driver-left-wrap { gap: 8px; }
+    body.ui-compact .avatar-circle { width: 34px; height: 34px; border-radius: 10px; font-size: 12.5px; }
+    body.ui-compact .driver-meta { gap: 2px; }
+    body.ui-compact .driver-name-txt { font-size: calc(13.5px * var(--font-scale)); }
+    body.ui-compact .route-preview-mini { font-size: 11px; }
+    body.ui-compact .badge-count { padding: 2px 7px; font-size: 10.5px; border-radius: 6px; }
+    body.ui-compact .fuel-mini-box { font-size: 9.5px; padding: 2px 5px; margin-top: 2px; }
 
-      .info-card { padding: 10px 11px; margin-bottom: 9px; border-radius: 13px; }
-      .card-top-bar { margin-bottom: 8px; }
-      .date-pill { padding: 4px 8px; font-size: 11px; }
-      .tl-item { margin-bottom: 6px; }
-      .map-link { padding: 6px 9px; font-size: calc(12.5px * var(--font-scale)); border-radius: 9px; }
-      .specs-grid { gap: 5px; margin: 8px 0; }
-      .spec-pill { padding: 4px 8px; font-size: 11.5px; }
-      .detail-row { font-size: calc(12.5px * var(--font-scale)); margin: 6px 0; }
-      .call-btn { padding: 9px 12px; font-size: 13px; border-radius: 10px; margin-top: 8px; }
-      .footer-mini-btn { padding: 8px 6px; font-size: 11.5px; border-radius: 9px; }
-      .action-btn { padding: 9px 12px; font-size: 13px; border-radius: 11px; margin-bottom: 8px; }
+    body.ui-compact .driver-hero { font-size: 17px; }
+    body.ui-compact .pin-driver-btn { padding: 5px 9px; font-size: 11px; border-radius: 9px; }
+    body.ui-compact .day-fuel-banner { padding: 7px 10px; font-size: 12px; margin-bottom: 9px; border-radius: 10px; }
+
+    body.ui-compact .info-card { padding: 10px 11px; margin-bottom: 9px; border-radius: 13px; }
+    body.ui-compact .card-top-bar { margin-bottom: 8px; }
+    body.ui-compact .date-pill { padding: 4px 8px; font-size: 11px; }
+    body.ui-compact .tl-item { margin-bottom: 6px; }
+    body.ui-compact .map-link { padding: 6px 9px; font-size: calc(12.5px * var(--font-scale)); border-radius: 9px; }
+    body.ui-compact .specs-grid { gap: 5px; margin: 8px 0; }
+    body.ui-compact .spec-pill { padding: 4px 8px; font-size: 11.5px; }
+    body.ui-compact .detail-row { font-size: calc(12.5px * var(--font-scale)); margin: 6px 0; }
+    body.ui-compact .call-btn { padding: 9px 12px; font-size: 13px; border-radius: 10px; margin-top: 8px; }
+    body.ui-compact .footer-mini-btn { padding: 8px 6px; font-size: 11.5px; border-radius: 9px; }
+    body.ui-compact .action-btn { padding: 9px 12px; font-size: 13px; border-radius: 11px; margin-bottom: 8px; }
     }
  </style>
 
@@ -977,6 +987,14 @@
  <button class="action-btn back-btn" onclick="openListPage()"><span id="ico-back"></span> Вернуться к списку</button>
  <div id="driver-details-content"></div>
  </div>
+ </div>
+ </div>
+
+ <div class="cust-group">
+ <span class="cust-label">Плотность интерфейса</span>
+ <div class="seg-control" style="grid-template-columns: repeat(2, 1fr);">
+ <button class="seg-btn" id="ui-standard" onclick="setUiDensity('standard')">📱 Стандарт (крупно)</button>
+ <button class="seg-btn" id="ui-compact" onclick="setUiDensity('compact')">📲 Компакт (плотно)</button>
  </div>
  </div>
 
@@ -1508,6 +1526,16 @@ let driverAlertsEnabled = localStorage.getItem("transmash_driver_alerts") !== "0
  });
  }
 
+  function setUiDensity(mode) {
+ const valid = mode === "compact" ? "compact" : "standard";
+ document.body.classList.toggle("ui-compact", valid === "compact");
+ try { localStorage.setItem("transmash_ui_density", valid); } catch (e) {}
+ ["standard", "compact"].forEach(m => {
+ const btn = document.getElementById("ui-" + m);
+ if (btn) btn.classList.toggle("active", m === valid);
+ });
+ }
+
  function toggleCompactMode(enabled) {
  document.body.classList.toggle("compact-mode", !!enabled);
  try { localStorage.setItem("transmash_compact", enabled ? "1" : "0"); } catch (e) {}
@@ -1557,26 +1585,27 @@ let driverAlertsEnabled = localStorage.getItem("transmash_driver_alerts") !== "0
  }
 
  function applySavedTheme() {
- const saved = localStorage.getItem("transmash_theme") || "night";
- const btn = document.getElementById("themeToggleBtn");
- if (saved === "day") {
- document.body.classList.add("day-theme");
- if (btn) btn.innerText = "🌙";
- } else {
- document.body.classList.remove("day-theme");
- if (btn) btn.innerText = "☀️";
- }
- setGraphicsMode(localStorage.getItem("transmash_gfx_mode") || "auto");
- setAccentTheme(localStorage.getItem("transmash_accent") || "blue");
- setBgStyle(localStorage.getItem("transmash_bg_style") || "routes");
- setFontScale(localStorage.getItem("transmash_font_scale") || "normal");
- const compact = localStorage.getItem("transmash_compact") === "1";
- document.body.classList.toggle("compact-mode", compact);
- const cb = document.getElementById("compactModeToggle");
- if (cb) cb.checked = compact;
- const alertCb = document.getElementById("driverAlertsToggle");
- if (alertCb) alertCb.checked = driverAlertsEnabled;
- }
+      const saved = localStorage.getItem("transmash_theme") || "night";
+      const btn = document.getElementById("themeToggleBtn");
+      if (saved === "day") {
+        document.body.classList.add("day-theme");
+        if (btn) btn.innerText = "🌙";
+      } else {
+        document.body.classList.remove("day-theme");
+        if (btn) btn.innerText = "☀️";
+      }
+      setGraphicsMode(localStorage.getItem("transmash_gfx_mode") || "auto");
+      setAccentTheme(localStorage.getItem("transmash_accent") || "blue");
+      setBgStyle(localStorage.getItem("transmash_bg_style") || "routes");
+      setUiDensity(localStorage.getItem("transmash_ui_density") || "standard");
+      setFontScale(localStorage.getItem("transmash_font_scale") || "normal");
+      const compact = localStorage.getItem("transmash_compact") === "1";
+      document.body.classList.toggle("compact-mode", compact);
+      const cb = document.getElementById("compactModeToggle");
+      if (cb) cb.checked = compact;
+      const alertCb = document.getElementById("driverAlertsToggle");
+      if (alertCb) alertCb.checked = driverAlertsEnabled;
+    }
 
  function toggleAppTheme() {
  hapticTap(15);
