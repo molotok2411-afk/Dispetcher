@@ -1315,9 +1315,9 @@
  }
 
  function isRowUrgent(row) {
- const rawAddr = String(getCell(row, 6) || "");
- const note = String(getCell(row, 7) || "");
- return /срочн/i.test(note) || /!!!/.test(rawAddr);
+   const rawAddr = String(getCell(row, 6) || "");
+   const note = String(getCell(row, 7) || "");
+   return /(?:^|[^а-яё])срочн/i.test(note + " " + rawAddr);
  }
 
 let driverAlertsEnabled = localStorage.getItem("transmash_driver_alerts") !== "0";
